@@ -1,7 +1,8 @@
-const CACHE = 'fluxcore3d-v3';
+const CACHE = 'fluxcore3d-v5';
 const ASSETS = [
   './',
   './index.html',
+  './cantero-splash.js',
   './manifest.json',
   './icon.svg',
   './icon-192.png',
