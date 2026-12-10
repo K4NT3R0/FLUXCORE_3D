@@ -1,1 +1,313 @@
+name: FluxCore 3D Android Builder (APK + AAB)
 
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+    inputs:
+      subir_a_google_play:
+        description: "Subir AAB automaticamente a Google Play (requiere secreto GOOGLE_PLAY_SERVICE_ACCOUNT_JSON)"
+        type: choice
+        default: "no"
+        options:
+          - "no"
+          - "internal"
+          - "alpha"
+          - "production"
+      notas_version:
+        description: "Notas breves de esta version para Google Play (es-ES)"
+        type: string
+        default: "Primera version oficial de FluxCore 3D: puzzle tactil 3D, compuertas de flujo, audio ASMR y Nucleo Diario."
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar Java 17 para Android
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar Capacitor 6, AdMob y Three.js (Offline Bundle)
+        run: |
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6 @capacitor/app@6 three@0.149.0 sharp
+
+          mkdir -p www
+          for f in index.html privacidad.html manifest.json sw.js icon.svg icon.png icon-192.png icon-512.png icon-maskable-512.png; do
+            if [ -f "$f" ]; then cp "$f" www/; fi
+          done
+          # Empaquetar three.min.js en local para funcionamiento 100% offline en Android
+          cp node_modules/three/build/three.min.js www/three.min.js
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.k4nt3r0.fluxcore3d",
+            "appName": "FluxCore 3D",
+            "webDir": "www",
+            "android": {
+              "backgroundColor": "#050a18"
+            }
+          }
+          EOF
+
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+
+      - name: Generar iconos adaptativos Android desde icon.png
+        run: |
+          cat << 'EOF' > inject-android-icons.js
+          const sharp = require('sharp');
+          const fs = require('fs');
+          const path = require('path');
+
+          async function run() {
+            if (!fs.existsSync('icon.png')) return;
+            const resDir = path.join('android', 'app', 'src', 'main', 'res');
+            const bgHex = '#050a18';
+            const sizes = [
+              { dir: 'mipmap-mdpi', sz: 48, fg: 108 },
+              { dir: 'mipmap-hdpi', sz: 72, fg: 162 },
+              { dir: 'mipmap-xhdpi', sz: 96, fg: 216 },
+              { dir: 'mipmap-xxhdpi', sz: 144, fg: 324 },
+              { dir: 'mipmap-xxxhdpi', sz: 192, fg: 432 }
+            ];
+
+            for (const s of sizes) {
+              const outDir = path.join(resDir, s.dir);
+              fs.mkdirSync(outDir, { recursive: true });
+              await sharp('icon.png').resize(s.sz, s.sz).png().toFile(path.join(outDir, 'ic_launcher.png'));
+              await sharp('icon.png').resize(s.sz, s.sz).png().toFile(path.join(outDir, 'ic_launcher_round.png'));
+
+              const inner = Math.round(s.fg * 0.72);
+              const pad = Math.floor((s.fg - inner) / 2);
+              const fgBuf = await sharp('icon.png').resize(inner, inner).png().toBuffer();
+              await sharp({
+                create: { width: s.fg, height: s.fg, channels: 4, background: bgHex }
+              })
+                .composite([{ input: fgBuf, top: pad, left: pad }])
+                .png()
+                .toFile(path.join(outDir, 'ic_launcher_foreground.png'));
+            }
+
+            const valDir = path.join(resDir, 'values');
+            fs.mkdirSync(valDir, { recursive: true });
+            fs.writeFileSync(
+              path.join(valDir, 'ic_launcher_background.xml'),
+              '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#050a18</color>\n</resources>\n'
+            );
+          }
+          run().catch(e => { console.error(e); process.exit(1); });
+          EOF
+          node inject-android-icons.js
+
+      - name: Configurar SDK 24-36, AdMob, Orientacion Vertical y ProGuard
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+        run: |
+          python3 - << 'EOF'
+          import os, re
+
+          # 1. AndroidManifest.xml (AD_ID + AdMob APPLICATION_ID + Portrait lock + Hardware Acceleration)
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              content = f.read()
+
+          ad_perm = '<uses-permission android:name="com.google.android.gms.permission.AD_ID" />'
+          if "com.google.android.gms.permission.AD_ID" not in content:
+              content = content.replace("<application", f"    {ad_perm}\n\n    <application", 1)
+
+          # Usa el secreto ADMOB_APP_ID si esta configurado; si no, inyecta el ID real de FluxCore 3D
+          app_id = os.environ.get("ADMOB_APP_ID", "").strip()
+          if not app_id or "~" not in app_id:
+              app_id = "ca-app-pub-6672720525194990~7508966994"
+
+          meta_tag = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}"/>'
+          if "com.google.android.gms.ads.APPLICATION_ID" not in content:
+              content = content.replace("</application>", f"        {meta_tag}\n    </application>")
+
+          if 'android:screenOrientation' not in content:
+              content = content.replace(
+                  'android:name=".MainActivity"',
+                  'android:name=".MainActivity"\n            android:screenOrientation="portrait"\n            android:hardwareAccelerated="true"',
+                  1
+              )
+
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(content)
+
+          # 2. android/variables.gradle (SDK 24-36)
+          vars_path = "android/variables.gradle"
+          with open(vars_path, "r", encoding="utf-8") as f:
+              v = f.read()
+          v = re.sub(r"minSdkVersion[ \t]*=[ \t]*\d+", "minSdkVersion = 24", v)
+          v = re.sub(r"compileSdkVersion[ \t]*=[ \t]*\d+", "compileSdkVersion = 36", v)
+          v = re.sub(r"targetSdkVersion[ \t]*=[ \t]*\d+", "targetSdkVersion = 36", v)
+          with open(vars_path, "w", encoding="utf-8") as f:
+              f.write(v)
+
+          # 3. android/gradle.properties
+          prop_path = "android/gradle.properties"
+          if os.path.exists(prop_path):
+              with open(prop_path, "r", encoding="utf-8") as f:
+                  props = f.read()
+              if "android.suppressUnsupportedCompileSdk" not in props:
+                  with open(prop_path, "a", encoding="utf-8") as f:
+                      f.write("\nandroid.suppressUnsupportedCompileSdk=36\n")
+
+          # 4. android/app/build.gradle (versionCode, versionName, R8 optimization)
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              g = f.read()
+          run_num = int(os.environ.get("RUN_NUMBER", "1"))
+          vc = 10 + run_num
+          g = re.sub(r"versionCode[ \t]+\d+", f"versionCode {vc}", g)
+          g = re.sub(r'versionName[ \t]+"[^"]+"', f'versionName "1.1.{run_num}"', g)
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(g)
+
+          # 5. ProGuard rules protecting Capacitor 6 & AdMob
+          pg_path = "android/app/proguard-rules.pro"
+          with open(pg_path, "a", encoding="utf-8") as f:
+              f.write("\n-keep class com.getcapacitor.** { *; }\n-keep class com.getcapacitor.community.admob.** { *; }\n")
+          EOF
+
+          cat << 'EOF' > android/app/src/main/java/com/k4nt3r0/fluxcore3d/MainActivity.java
+          package com.k4nt3r0.fluxcore3d;
+
+          import android.graphics.Color;
+          import android.os.Bundle;
+          import android.view.View;
+          import androidx.core.graphics.Insets;
+          import androidx.core.view.ViewCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().setStatusBarColor(Color.parseColor("#050a18"));
+                  getWindow().setNavigationBarColor(Color.parseColor("#050a18"));
+
+                  View content = findViewById(android.R.id.content);
+                  if (content != null) {
+                      ViewCompat.setOnApplyWindowInsetsListener(content, (v, windowInsets) -> {
+                          Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                          v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                          return WindowInsetsCompat.CONSUMED;
+                      });
+                  }
+
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                      getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+                      getBridge().getWebView().evaluateJavascript("window._nativeInsetsPadded = true;", null);
+                  }
+              }
+          }
+          EOF
+
+      - name: Preparar Llave Digital y Compilar APK + AAB
+        id: build_android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          GP_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          GP_TRACK_INPUT: ${{ inputs.subir_a_google_play }}
+        run: |
+          PASS="${KEYSTORE_PASSWORD:-${KEY_PASSWORD:-FluxCore3D2026!}}"
+          KS_PATH="$PWD/android/app/release.keystore"
+          rm -f "$KS_PATH"
+          USING_PERMANENT="false"
+          DETECTED_ALIAS="${KEY_ALIAS:-}"
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d ' \n\r\t' | base64 -d > "$KS_PATH"
+            if [ -z "$DETECTED_ALIAS" ]; then
+              DETECTED_ALIAS=$(keytool -list -keystore "$KS_PATH" -storepass "$PASS" | awk -F',' '/PrivateKeyEntry|KeyEntry/ {print $1; exit}' | tr -d ' \r\n')
+            fi
+            if [ -z "$DETECTED_ALIAS" ]; then
+              echo "::error::KEYSTORE_PASSWORD / KEY_PASSWORD no abre KEYSTORE_BASE64 o no contiene una clave privada valida."
+              exit 1
+            fi
+            USING_PERMANENT="true"
+            echo "Clave permanente verificada. Alias detectado: $DETECTED_ALIAS"
+          else
+            echo "::warning::Sin KEYSTORE_BASE64 en secretos: se genera clave temporal (ideal para probar APK; configura KEYSTORE_BASE64 antes de subir a Google Play)."
+            DETECTED_ALIAS="fluxcore3d"
+            keytool -genkeypair -v -keystore "$KS_PATH" -alias "$DETECTED_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=K4NT3R0, OU=Apps, O=Ediciones Cantero, L=Cadiz, S=Andalucia, C=ES"
+          fi
+
+          keytool -export -rfc -keystore "$KS_PATH" -alias "$DETECTED_ALIAS" -file upload_certificate.pem -storepass "$PASS"
+
+          TARGET_TRACK="${GP_TRACK_INPUT:-no}"
+          CAN_AUTO_PLAY="false"
+          if [ "$USING_PERMANENT" = "true" ] && [ -n "$GP_JSON" ] && [ "$TARGET_TRACK" != "no" ]; then
+            CAN_AUTO_PLAY="true"
+          fi
+          echo "can_auto_play=$CAN_AUTO_PLAY" >> "$GITHUB_OUTPUT"
+          echo "target_track=$TARGET_TRACK" >> "$GITHUB_OUTPUT"
+
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          ./gradlew bundleRelease \
+            -Pandroid.injected.signing.store.file="$KS_PATH" \
+            -Pandroid.injected.signing.store.password="$PASS" \
+            -Pandroid.injected.signing.key.alias="$DETECTED_ALIAS" \
+            -Pandroid.injected.signing.key.password="$PASS"
+
+      - name: Subir APK instalable
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluxCore3D-APK-Instalable
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Subir AAB FIRMADO para Google Play
+        uses: actions/upload-artifact@v4
+        with:
+          name: FluxCore3D-GooglePlay-AAB-FIRMADO
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Subir Certificado PEM
+        uses: actions/upload-artifact@v4
+        with:
+          name: Certificado-PEM-GooglePlay
+          path: upload_certificate.pem
+
+      - name: Preparar notas de version para Google Play
+        if: steps.build_android.outputs.can_auto_play == 'true'
+        env:
+          NOTES_ES: ${{ inputs.notas_version }}
+        run: |
+          mkdir -p whatsnew
+          TXT="${NOTES_ES:-Primera version oficial de FluxCore 3D: puzzle tactil 3D, compuertas de flujo, audio ASMR y Nucleo Diario.}"
+          printf "%s\n" "$TXT" > whatsnew/whatsnew-es-ES
+          printf "FluxCore 3D: tactile 3D layer dismantling puzzle with Flow Gates, ASMR audio and Daily Core.\n" > whatsnew/whatsnew-en-US
+
+      - name: Subir AAB automaticamente a Google Play Console
+        if: steps.build_android.outputs.can_auto_play == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.k4nt3r0.fluxcore3d
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: ${{ steps.build_android.outputs.target_track }}
+          status: completed
+          whatsNewDirectory: whatsnew
