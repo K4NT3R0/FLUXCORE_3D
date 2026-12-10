@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050a18" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FLUXCORE 3D</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg-top: #040916;
+      --bg-mid: #0a1530;
+      --bg-bot: #050a18;
+      --panel: rgba(13, 25, 52, 0.78);
+      --panel-border: rgba(125, 211, 252, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --gold: #fbbf24;
+      --rose: #f43f5e;
+      --emerald: #10b981;
+      --violet: #a855f7;
+      --ad-banner-h: 0px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 44%, #102452 0%, #071129 52%, #030712 100%);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      touch-action: none;
+    }
+
+    #app {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: max(10px, var(--safe-top));
+      padding-bottom: calc(max(8px, var(--safe-bot)) + var(--ad-banner-h));
+      overflow: hidden;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #gl-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* TOP HUD */
+    .hud-top {
+      position: relative;
+      z-index: 10;
+      padding: 4px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: var(--text);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .pill-btn:active { transform: scale(0.94); }
+
+    .level-badge {
+      background: linear-gradient(135deg, rgba(34,211,238,0.22), rgba(59,130,246,0.16));
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+    .level-badge.daily-active {
+      background: linear-gradient(135deg, rgba(251,191,36,0.28), rgba(245,158,11,0.18));
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fef08a;
+    }
+
+    .coin-pill { color: #fde68a; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.14s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .notif-dot {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      animation: dotPulse 1.5s infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.7; }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* FLOW GATES */
+    .gates-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .flow-gate {
+      flex: 0 1 156px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 16px;
+      background: rgba(9, 18, 40, 0.84);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .flow-gate.pulse-pop {
+      transform: scale(1.09);
+    }
+
+    .gate-orb {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      box-shadow: inset 0 2px 5px rgba(255,255,255,0.45), 0 0 14px currentColor;
+      border: 1.5px solid rgba(255,255,255,0.45);
+    }
+
+    .gate-pips {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .gate-pip {
+      width: 14px;
+      height: 14px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
+    }
+    .gate-pip.filled {
+      transform: scale(1.1);
+      border-color: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .gate-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      min-width: 22px;
+      text-align: right;
+    }
+
+    /* PROGRESS + COMBO STRIP */
+    .sub-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 20px;
+    }
+
+    .progress-track {
+      width: 150px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    .remaining-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+
+    #combo-banner {
+      position: fixed;
+      top: 138px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.75);
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251,191,36,0.95), rgba(249,115,22,0.95));
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      box-shadow: 0 6px 24px rgba(251,191,36,0.5);
+      transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #combo-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* TUTORIAL HINT OVERLAY */
+    #hint-chip {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, 118px);
+      z-index: 12;
+      pointer-events: none;
+      background: rgba(6, 15, 36, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+    #hint-chip.show { opacity: 1; }
+
+    /* BOTTOM HUD (TRAY + BOOSTERS) */
+    .hud-bottom {
+      position: relative;
+      z-index: 10;
+      padding: 0 12px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      pointer-events: none;
+    }
+
+    .tray-shell {
+      width: 100%;
+      max-width: 392px;
+      padding: 9px 10px;
+      border-radius: 20px;
+      background: rgba(9, 18, 40, 0.86);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      pointer-events: auto;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .tray-shell.danger {
+      border-color: rgba(244, 63, 94, 0.9);
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.55), 0 10px 28px rgba(0, 0, 0, 0.5);
+      animation: dangerPulse 0.85s ease-in-out infinite;
+    }
+
+    @keyframes dangerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.018); }
+    }
+
+    .tray-slot {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .tray-slot.locked-extra {
+      background: linear-gradient(135deg, rgba(251,191,36,0.12), rgba(245,158,11,0.06));
+      border: 1.5px dashed rgba(251, 191, 36, 0.55);
+      cursor: pointer;
+      flex-direction: column;
+      gap: 1px;
+      color: #fde68a;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .tray-slot.locked-extra small {
+      font-size: 8px;
+      letter-spacing: 0.3px;
+      opacity: 0.9;
+    }
+
+    .tray-block {
+      width: 78%;
+      height: 78%;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow: inset 0 3px 6px rgba(255,255,255,0.42), 0 4px 12px rgba(0,0,0,0.4);
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .tray-block.fusing {
+      animation: fuseOut 0.28s ease-out forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.3); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fuseOut {
+      0% { transform: scale(1); filter: brightness(1.6); opacity: 1; }
+      60% { transform: scale(1.28); filter: brightness(2.2); opacity: 1; }
+      100% { transform: scale(0); opacity: 0; }
+    }
+
+    /* BOOSTERS BAR */
+    .boosters-row {
+      width: 100%;
+      max-width: 392px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .booster-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 8px;
+      border-radius: 15px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .booster-btn:active { transform: scale(0.94); }
+    .booster-btn .b-icon { font-size: 16px; }
+    .booster-btn .b-badge {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #020617;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .booster-btn .b-badge.ad-badge {
+      background: linear-gradient(135deg, var(--gold), #f59e0b);
+    }
+
+    /* FLOATING FLYING CHIP OVERLAY */
+    #fx-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .fly-chip {
+      position: fixed;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(255,255,255,0.65);
+      box-shadow: inset 0 3px 6px rgba(255,255,255,0.45), 0 0 18px currentColor;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .spark {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 20, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #101e3f 0%, #091228 100%);
+      border: 1.5px solid rgba(125, 211, 252, 0.25);
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: modalPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.86) translateY(14px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-icon {
+      font-size: 46px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    .modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+    .modal-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+    .stat-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--cyan);
+    }
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(135deg, #22d3ee, #0284c7);
+      color: #020617;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(34, 211, 238, 0.35);
+      transition: transform 0.14s ease;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-gold {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1c1917;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.38);
+      transition: transform 0.14s ease;
+    }
+    .btn-gold:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .btn-ghost:active { transform: scale(0.97); }
+
+    /* SETTINGS & RELICS LIST */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .toggle {
+      width: 46px;
+      height: 26px;
+      border-radius: 99px;
+      background: #334155;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      border: none;
+    }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+    .toggle.on { background: var(--cyan); }
+    .toggle.on::after { transform: translateX(20px); }
+
+    .relic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+    .relic-card {
+      padding: 10px 6px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .relic-card.unlocked {
+      background: linear-gradient(145deg, rgba(34,211,238,0.16), rgba(251,191,36,0.12));
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    .relic-ico { font-size: 26px; }
+    .relic-card:not(.unlocked) .relic-ico { filter: grayscale(1) opacity(0.3); }
+    .relic-name { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .relic-card.unlocked .relic-name { color: #fef08a; }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: calc(158px + var(--ad-banner-h));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s ease;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* LOADING SPLASH */
+    #boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at 50% 45%, #12285a 0%, #050a18 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.35s ease;
+    }
+    #boot-splash.hide { opacity: 0; pointer-events: none; }
+    .boot-logo {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+    .boot-logo span { color: var(--gold); }
+    .boot-bar {
+      width: 140px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+    }
+    .boot-bar i {
+      display: block;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      animation: bootSlide 0.9s ease-in-out infinite;
+    }
+    @keyframes bootSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Boot Splash -->
+  <div id="boot-splash">
+    <div class="boot-logo">FLUXCORE <span>3D</span></div>
+    <div class="boot-bar"><i></i></div>
+  </div>
+
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-wrap"><canvas id="gl-canvas"></canvas></div>
+  <div id="fx-layer"></div>
+  <div id="combo-banner">COMBO x2</div>
+  <div id="hint-chip"></div>
+  <div id="toast"></div>
+
+  <!-- HUD Shell -->
+  <div id="app">
+    <header class="hud-top">
+      <div class="top-bar">
+        <div class="pill level-badge" id="pill-level">
+          <span id="lbl-mode-icon">💠</span>
+          <span id="lbl-level">NIVEL 1</span>
+        </div>
+
+        <div class="top-actions">
+          <button class="pill pill-btn coin-pill" id="btn-vault" title="Bóveda de Reliquias">
+            <span>💎</span><span id="lbl-coins">120</span>
+          </button>
+          <button class="icon-btn" id="btn-daily" aria-label="Núcleo Diario" title="Núcleo Diario">
+            <span>☀️</span>
+            <span class="notif-dot" id="daily-dot"></span>
+          </button>
+          <button class="icon-btn" id="btn-settings" aria-label="Ajustes" title="Ajustes">⚙️</button>
+        </div>
+      </div>
+
+      <div class="gates-row" id="gates-row">
+        <div class="flow-gate" id="gate-0">
+          <div class="gate-orb" id="gate-0-orb"></div>
+          <div class="gate-pips" id="gate-0-pips">
+            <div class="gate-pip"></div><div class="gate-pip"></div><div class="gate-pip"></div>
+          </div>
+          <div class="gate-tag" id="gate-0-tag">0/3</div>
+        </div>
+        <div class="flow-gate" id="gate-1">
+          <div class="gate-orb" id="gate-1-orb"></div>
+          <div class="gate-pips" id="gate-1-pips">
+            <div class="gate-pip"></div><div class="gate-pip"></div><div class="gate-pip"></div>
+          </div>
+          <div class="gate-tag" id="gate-1-tag">0/3</div>
+        </div>
+      </div>
+
+      <div class="sub-strip">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="remaining-lbl" id="lbl-remaining">24</div>
+      </div>
+    </header>
+
+    <footer class="hud-bottom">
+      <div class="tray-shell" id="tray-shell"></div>
+
+      <div class="boosters-row">
+        <button class="booster-btn" id="btn-undo">
+          <span class="b-icon">↩️</span>
+          <span data-i18n="undo">Deshacer</span>
+          <span class="b-badge" id="badge-undo">3</span>
+        </button>
+        <button class="booster-btn" id="btn-magnet">
+          <span class="b-icon">🧲</span>
+          <span data-i18n="magnet">Imán</span>
+          <span class="b-badge" id="badge-magnet">2</span>
+        </button>
+        <button class="booster-btn" id="btn-shuffle">
+          <span class="b-icon">🔀</span>
+          <span data-i18n="shuffle">Barajar</span>
+          <span class="b-badge" id="badge-shuffle">2</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div class="modal-backdrop" id="modal-win">
+    <div class="modal-card">
+      <div class="modal-icon" id="win-icon">✨</div>
+      <div class="modal-title" id="win-title">¡NÚCLEO LIBERADO!</div>
+      <div class="modal-sub" id="win-sub">Has desmontado toda la estructura.</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="win-coins">+45</div><div class="stat-lbl" data-i18n="coins">Gemas</div></div>
+        <div class="stat-box"><div class="stat-val" id="win-combo">x3</div><div class="stat-lbl" data-i18n="maxCombo">Combo Máx</div></div>
+        <div class="stat-box"><div class="stat-val" id="win-time">0:42</div><div class="stat-lbl" data-i18n="time">Tiempo</div></div>
+      </div>
+      <div class="btn-stack">
+        <button class="btn-gold" id="btn-win-double">🎬 x2 Gemas (Anuncio)</button>
+        <button class="btn-primary" id="btn-win-next">Siguiente Nivel ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESCUE / TRAY FULL MODAL -->
+  <div class="modal-backdrop" id="modal-rescue">
+    <div class="modal-card">
+      <div class="modal-icon">⚡</div>
+      <div class="modal-title" id="rescue-title">¡CASI LO LOGRAS!</div>
+      <div class="modal-sub" id="rescue-sub">Tu bandeja de estasis se ha llenado. Despeja 3 piezas y desbloquea el 7.º hueco para continuar.</div>
+      <div class="btn-stack">
+        <button class="btn-gold" id="btn-rescue-ad">🎬 Rescate Gratis (+7.º Hueco)</button>
+        <button class="btn-primary" id="btn-rescue-coins">💎 Despejar por 80 Gemas</button>
+        <button class="btn-ghost" id="btn-rescue-retry">🔄 Reintentar nivel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-title" style="margin-bottom:14px;" data-i18n="settings">Ajustes</div>
+      <div class="setting-row">
+        <span data-i18n="sound">🔊 Sonido ASMR</span>
+        <button class="toggle on" id="tog-sound"></button>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="haptics">📳 Vibración háptica</span>
+        <button class="toggle on" id="tog-haptics"></button>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="langLbl">🌐 Idioma</span>
+        <button class="pill pill-btn" id="btn-lang" style="padding:4px 10px;font-size:12px;">ES</button>
+      </div>
+      <div class="btn-stack" style="margin-top:12px;">
+        <button class="btn-ghost" id="btn-restart-level" data-i18n="restart">🔄 Reiniciar nivel actual</button>
+        <button class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
+        <button class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
+      </div>
+      <p style="font-size:11px;color:#64748b;margin-top:12px;">FluxCore 3D v1.1 · Ediciones Cantero (K4NT3R0)</p>
+    </div>
+  </div>
+
+  <!-- DAILY CORE MODAL -->
+  <div class="modal-backdrop" id="modal-daily">
+    <div class="modal-card">
+      <div class="modal-icon">☀️</div>
+      <div class="modal-title" data-i18n="dailyTitle">NÚCLEO DIARIO</div>
+      <div class="modal-sub" id="daily-sub">Un núcleo 3D único cada día, idéntico en todo el mundo.</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="daily-streak-val">0</div><div class="stat-lbl" data-i18n="streak">Racha</div></div>
+        <div class="stat-box"><div class="stat-val" id="daily-date-val">--</div><div class="stat-lbl" data-i18n="today">Hoy</div></div>
+        <div class="stat-box"><div class="stat-val" id="daily-status-val">⏳</div><div class="stat-lbl" data-i18n="status">Estado</div></div>
+      </div>
+      <div class="btn-stack">
+        <button class="btn-gold" id="btn-play-daily" data-i18n="playDaily">Jugar Núcleo de Hoy</button>
+        <button class="btn-ghost" id="btn-play-classic" data-i18n="backClassic">Volver al Modo Campaña</button>
+        <button class="btn-ghost" id="btn-close-daily" data-i18n="close">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELICS VAULT MODAL -->
+  <div class="modal-backdrop" id="modal-vault">
+    <div class="modal-card">
+      <div class="modal-title" style="margin-bottom:4px;" data-i18n="vaultTitle">BÓVEDA DE RELIQUIAS</div>
+      <div class="modal-sub" id="vault-sub">Completa niveles para desbloquear artefactos energéticos.</div>
+      <div class="relic-grid" id="relic-grid"></div>
+      <div class="btn-stack">
+        <button class="btn-primary" id="btn-close-vault" data-i18n="close">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST AD SIMULATION MODAL (ONLY WHEN RUNNING IN WEB BROWSER WITHOUT CAPACITOR) -->
+  <div class="modal-backdrop" id="modal-sim-ad">
+    <div class="modal-card">
+      <div class="modal-icon">🎬</div>
+      <div class="modal-title" data-i18n="simAdTitle">Anuncio Bonificado (Prueba Web)</div>
+      <div class="modal-sub" id="sim-ad-sub">En Android instalado con AdMob se mostrará un anuncio de vídeo real...</div>
+      <div style="font-size:28px;font-weight:900;color:var(--gold);margin:10px 0;" id="sim-ad-timer">2s</div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // =========================================================================
+    // 1. GOOGLE ADMOB BRIDGE (CAPACITOR 6 + UMP GDPR + TEST WEB FALLBACK)
+    //    Cuenta Editor: Ediciones Cantero / K4NT3R0 (pub-6672720525194990)
+    // =========================================================================
+    // IDs oficiales de produccion de FLUXCORE 3D en Google AdMob (pub-6672720525194990)
+    const ADMOB_CONFIG = {
+      PUBLISHER_ID: 'pub-6672720525194990',
+      APP_ID: 'ca-app-pub-6672720525194990~7508966994',
+      BANNER_ID: 'ca-app-pub-6672720525194990/8219413436',
+      INTERSTITIAL_ID: 'ca-app-pub-6672720525194990/3378150292',
+      REWARDED_ID: 'ca-app-pub-6672720525194990/2213563232',
+      IS_TESTING: false
+    };
+
+    const INTERSTITIAL_MIN_LEVEL = 5;
+    const INTERSTITIAL_COOLDOWN_MS = 120000; // 120 segundos mínimo entre intersticiales
+
+    const AdBridge = (() => {
+      let initialized = false;
+      let bannerShown = false;
+      let bannerFailCount = 0;
+      let interstitialReady = false;
+      let rewardedReady = false;
+      let showingAd = false;
+      let lastInterstitialTs = 0;
+      let rewardGranted = false;
+
+      const getPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+
+      function setBannerPadding(px) {
+        document.documentElement.style.setProperty('--ad-banner-h', (px > 0 ? px : 0) + 'px');
+        window.dispatchEvent(new Event('resize'));
+      }
+
+      async function preloadInterstitial() {
+        const AdMob = getPlugin();
+        if (!AdMob || !initialized) return;
+        try {
+          await AdMob.prepareInterstitial({
+            adId: ADMOB_CONFIG.INTERSTITIAL_ID,
+            isTesting: ADMOB_CONFIG.IS_TESTING
+          });
+          interstitialReady = true;
+        } catch (e) {
+          interstitialReady = false;
+        }
+      }
+
+      async function preloadRewarded() {
+        const AdMob = getPlugin();
+        if (!AdMob || !initialized) return;
+        try {
+          await AdMob.prepareRewardVideoAd({
+            adId: ADMOB_CONFIG.REWARDED_ID,
+            isTesting: ADMOB_CONFIG.IS_TESTING
+          });
+          rewardedReady = true;
+        } catch (e) {
+          rewardedReady = false;
+        }
+      }
+
+      async function showBottomBanner() {
+        const AdMob = getPlugin();
+        if (!AdMob || !initialized || bannerShown) return;
+        if (window.FluxState && window.FluxState.adsRemoved) return;
+        try {
+          const safeMargin = !window._nativeInsetsPadded ? 12 : 0;
+          await AdMob.showBanner({
+            adId: ADMOB_CONFIG.BANNER_ID,
+            adSize: bannerFailCount >= 2 ? 'BANNER' : 'ADAPTIVE_BANNER',
+            position: 'BOTTOM_CENTER',
+            margin: safeMargin,
+            isTesting: ADMOB_CONFIG.IS_TESTING
+          });
+          bannerShown = true;
+          setBannerPadding(58 + safeMargin);
+        } catch (e) {
+          bannerShown = false;
+          bannerFailCount++;
+          setBannerPadding(0);
+          if (bannerFailCount <= 3) setTimeout(showBottomBanner, 4000);
+        }
+      }
+
+      async function boot() {
+        const AdMob = getPlugin();
+        if (!AdMob) return;
+        try {
+          if (typeof AdMob.requestConsentInfo === 'function') {
+            const consent = await AdMob.requestConsentInfo({});
+            if (consent && consent.isConsentFormAvailable && consent.status === 'REQUIRED') {
+              await AdMob.showConsentForm();
+            }
+          }
+        } catch (e) {}
+
+        try {
+          await AdMob.initialize({ initializeForTesting: ADMOB_CONFIG.IS_TESTING });
+          initialized = true;
+          if (typeof AdMob.addListener === 'function') {
+            AdMob.addListener('bannerAdLoaded', () => {
+              bannerShown = true;
+              bannerFailCount = 0;
+            });
+            AdMob.addListener('bannerAdSizeChanged', info => {
+              if (info && info.height > 0) setBannerPadding(info.height + 6);
+            });
+            AdMob.addListener('bannerAdFailedToLoad', () => {
+              bannerShown = false;
+              setBannerPadding(0);
+            });
+            AdMob.addListener('interstitialAdDismissed', () => {
+              interstitialReady = false;
+              preloadInterstitial();
+            });
+            AdMob.addListener('onRewardedVideoAdReward', () => {
+              rewardGranted = true;
+            });
+            AdMob.addListener('onRewardedVideoAdDismissed', () => {
+              rewardedReady = false;
+              preloadRewarded();
+            });
+          }
+          preloadInterstitial();
+          preloadRewarded();
+          setTimeout(showBottomBanner, 1500);
+        } catch (e) {}
+      }
+
+      function runWebSimReward(onReward) {
+        const modal = document.getElementById('modal-sim-ad');
+        const timerEl = document.getElementById('sim-ad-timer');
+        modal.classList.add('open');
+        let sec = 2;
+        timerEl.textContent = sec + 's';
+        const iv = setInterval(() => {
+          sec--;
+          if (sec <= 0) {
+            clearInterval(iv);
+            modal.classList.remove('open');
+            if (typeof onReward === 'function') onReward();
+          } else {
+            timerEl.textContent = sec + 's';
+          }
+        }, 900);
+      }
+
+      async function showRewardedAd(placement, onReward, onFail) {
+        if (showingAd) return;
+        const AdMob = getPlugin();
+        if (!AdMob || !initialized) {
+          runWebSimReward(onReward);
+          return;
+        }
+        showingAd = true;
+        rewardGranted = false;
+        try {
+          if (!rewardedReady) {
+            await Promise.race([preloadRewarded(), new Promise(r => setTimeout(r, 2500))]);
+          }
+          if (rewardedReady) {
+            const res = await AdMob.showRewardVideoAd();
+            rewardedReady = false;
+            if (rewardGranted || (res && (res.amount > 0 || res.type))) {
+              if (typeof onReward === 'function') onReward();
+            } else if (typeof onFail === 'function') {
+              onFail();
+            }
+          } else {
+            if (typeof onFail === 'function') onFail();
+          }
+        } catch (e) {
+          rewardedReady = false;
+          if (typeof onFail === 'function') onFail();
+        } finally {
+          showingAd = false;
+          setTimeout(preloadRewarded, 800);
+        }
+      }
+
+      async function showInterstitialAd(currentLevel, onClose) {
+        const done = () => { if (typeof onClose === 'function') onClose(); };
+        if (window.FluxState && window.FluxState.adsRemoved) return done();
+        if (currentLevel < INTERSTITIAL_MIN_LEVEL) return done();
+        const now = Date.now();
+        if (now - lastInterstitialTs < INTERSTITIAL_COOLDOWN_MS) return done();
+
+        const AdMob = getPlugin();
+        if (!AdMob || !initialized || showingAd || !interstitialReady) return done();
+
+        showingAd = true;
+        try {
+          await AdMob.showInterstitial();
+          interstitialReady = false;
+          lastInterstitialTs = Date.now();
+        } catch (e) {
+          interstitialReady = false;
+        } finally {
+          showingAd = false;
+          done();
+          setTimeout(preloadInterstitial, 800);
+        }
+      }
+
+      async function openAdPrivacy(toastFn) {
+        const AdMob = getPlugin();
+        if (!AdMob) {
+          toastFn('Disponible en la app instalada en Android');
+          return;
+        }
+        try {
+          if (typeof AdMob.showPrivacyOptionsForm === 'function') {
+            await AdMob.showPrivacyOptionsForm();
+          } else if (typeof AdMob.showConsentForm === 'function') {
+            await AdMob.showConsentForm();
+          }
+        } catch (e) {
+          toastFn('Opciones de privacidad no requeridas en tu región');
+        }
+      }
+
+      return { boot, showRewardedAd, showInterstitialAd, openAdPrivacy, showBottomBanner };
+    })();
+
+    window.MonetizationBridge = AdBridge;
+    window.FluxCoreAds = AdBridge;
+
+    // =========================================================================
+    // 2. I18N (ESPAÑOL + ENGLISH)
+    // =========================================================================
+    const I18N = {
+      es: {
+        level: 'NIVEL',
+        daily: 'DIARIO',
+        undo: 'Deshacer',
+        magnet: 'Imán',
+        shuffle: 'Barajar',
+        coins: 'Gemas',
+        maxCombo: 'Combo Máx',
+        time: 'Tiempo',
+        winTitle: '¡NÚCLEO LIBERADO!',
+        winDaily: '¡NÚCLEO DIARIO COMPLETADO!',
+        winSub: 'Estructura desmontada con precisión.',
+        doubleBtn: '🎬 x2 Gemas (Anuncio)',
+        nextBtn: 'Siguiente Nivel ▶',
+        backCampaign: 'Volver a Campaña ▶',
+        rescueTitle: '¡CASI LO LOGRAS!',
+        rescueSub: 'Bandeja llena. Despeja un trío al instante y abre el 7.º hueco.',
+        rescueAd: '🎬 Rescate Gratis (+7.º Hueco)',
+        rescueCoins: '💎 Despejar por 80 Gemas',
+        retry: '🔄 Reintentar nivel',
+        settings: 'Ajustes',
+        sound: '🔊 Sonido ASMR',
+        haptics: '📳 Vibración háptica',
+        langLbl: '🌐 Idioma',
+        restart: '🔄 Reiniciar nivel actual',
+        adPrivacy: '🛡️ Privacidad de anuncios',
+        close: 'Continuar',
+        dailyTitle: 'NÚCLEO DIARIO',
+        dailySub: 'Un núcleo 3D único cada día, idéntico en todo el mundo.',
+        streak: 'Racha',
+        today: 'Hoy',
+        status: 'Estado',
+        playDaily: 'Jugar Núcleo de Hoy',
+        backClassic: 'Volver al Modo Campaña',
+        vaultTitle: 'BÓVEDA DE RELIQUIAS',
+        vaultSub: 'Cada 3 niveles desbloqueas un artefacto energético.',
+        hintDrag: '👆 Arrastra para girar · Toca bloques exteriores',
+        hintGate: '✨ ¡Los colores de arriba entran directo sin gastar bandeja!',
+        hintFrozen: '❄️ Despeja 2 bloques vecinos para descongelar el hielo',
+        hintMystery: '❓ Expón caras libres para revelar bloques misteriosos',
+        blockedMsg: 'Bloqueado — despeja primero un eje exterior',
+        frozenMsg: 'Congelado — extrae bloques adyacentes',
+        noUndo: 'Nada que deshacer todavía',
+        noCoins: 'Gemas insuficientes — prueba con anuncio gratis',
+        adUnavailable: 'Anuncio no disponible ahora, inténtalo de nuevo',
+        extraSlotOk: '¡7.º hueco desbloqueado para esta partida!',
+        shuffled: 'Colores reorganizados ✨',
+        magnetUsed: '¡Imán activado! 🧲',
+        dailyDone: 'Completado',
+        dailyPending: 'Pendiente',
+        simAdTitle: 'Anuncio Bonificado (Prueba Web)'
+      },
+      en: {
+        level: 'LEVEL',
+        daily: 'DAILY',
+        undo: 'Undo',
+        magnet: 'Magnet',
+        shuffle: 'Shuffle',
+        coins: 'Gems',
+        maxCombo: 'Max Combo',
+        time: 'Time',
+        winTitle: 'CORE UNLOCKED!',
+        winDaily: 'DAILY CORE COMPLETE!',
+        winSub: 'Structure dismantled with precision.',
+        doubleBtn: '🎬 x2 Gems (Ad)',
+        nextBtn: 'Next Level ▶',
+        backCampaign: 'Back to Campaign ▶',
+        rescueTitle: 'SO CLOSE!',
+        rescueSub: 'Stasis tray is full. Clear a trio instantly and unlock the 7th slot.',
+        rescueAd: '🎬 Free Rescue (+7th Slot)',
+        rescueCoins: '💎 Clear for 80 Gems',
+        retry: '🔄 Retry Level',
+        settings: 'Settings',
+        sound: '🔊 ASMR Audio',
+        haptics: '📳 Haptic Feedback',
+        langLbl: '🌐 Language',
+        restart: '🔄 Restart Current Level',
+        adPrivacy: '🛡️ Ad Privacy',
+        close: 'Continue',
+        dailyTitle: 'DAILY CORE',
+        dailySub: 'One unique seeded 3D core every day, identical worldwide.',
+        streak: 'Streak',
+        today: 'Today',
+        status: 'Status',
+        playDaily: 'Play Today’s Core',
+        backClassic: 'Back to Campaign',
+        vaultTitle: 'RELICS VAULT',
+        vaultSub: 'Unlock a glowing energy relic every 3 completed levels.',
+        hintDrag: '👆 Drag to rotate · Tap outer blocks to extract',
+        hintGate: '✨ Top Flow Gate colors skip the tray completely!',
+        hintFrozen: '❄️ Extract 2 neighboring blocks to shatter ice',
+        hintMystery: '❓ Expose free sides to reveal mystery blocks',
+        blockedMsg: 'Blocked — clear an outer axis first',
+        frozenMsg: 'Frozen — extract adjacent blocks',
+        noUndo: 'Nothing to undo yet',
+        noCoins: 'Not enough gems — try free ad rescue',
+        adUnavailable: 'Ad unavailable right now, try again',
+        extraSlotOk: '7th tray slot unlocked for this round!',
+        shuffled: 'Colors shuffled ✨',
+        magnetUsed: 'Magnet activated! 🧲',
+        dailyDone: 'Done',
+        dailyPending: 'Ready',
+        simAdTitle: 'Rewarded Ad (Web Test)'
+      }
+    };
+
+    // =========================================================================
+    // 3. PROCEDURAL ASMR WEB AUDIO SYNTHESIZER + HAPTICS
+    // =========================================================================
+    const SoundEngine = (() => {
+      let ctx = null;
+      const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+
+      function ensure() {
+        if (!window.FluxState || !window.FluxState.sound) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function haptic(pattern) {
+        if (!window.FluxState || !window.FluxState.haptics) return;
+        try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+      }
+
+      function playExtract(isGate) {
+        haptic(12);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isGate ? 640 : 480, now);
+        osc.frequency.exponentialRampToValueAtTime(isGate ? 980 : 210, now + 0.085);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      function playBlocked() {
+        haptic([14, 28, 14]);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(72, now + 0.11);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      function playFuse(comboIdx) {
+        haptic([18, 22, 32]);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const base = PENTATONIC[Math.min(comboIdx, PENTATONIC.length - 1)];
+        [base, base * 1.25, base * 1.5].forEach((freq, i) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = i === 0 ? 'triangle' : 'sine';
+          const t0 = now + i * 0.035;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.14 / (i + 1), t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.3);
+        });
+      }
+
+      function playIceCrack() {
+        haptic(16);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(1850, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.07);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      }
+
+      function playWin() {
+        haptic([25, 35, 25, 35, 65]);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+        notes.forEach((f, idx) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          const t0 = now + idx * 0.075;
+          osc.frequency.setValueAtTime(f, t0);
+          gain.gain.setValueAtTime(0.16, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.45);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.48);
+        });
+      }
+
+      return { playExtract, playBlocked, playFuse, playIceCrack, playWin, haptic };
+    })();
+
+    // =========================================================================
+    // 4. PERSISTENT STATE (100% OFFLINE LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'fluxcore3d_save_v1';
+    const DEFAULT_STATE = {
+      level: 1,
+      coins: 120,
+      undoCount: 3,
+      magnetCount: 2,
+      shuffleCount: 2,
+      dailyStreak: 0,
+      lastDailyDate: '',
+      sound: true,
+      haptics: true,
+      lang: (navigator.language || 'es').toLowerCase().startsWith('en') ? 'en' : 'es',
+      adsRemoved: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    const State = loadState();
+    window.FluxState = State;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(State)); } catch (e) {}
+    }
+
+    function t(key) {
+      return (I18N[State.lang] && I18N[State.lang][key]) || I18N.es[key] || key;
+    }
+
+    function getTodayKey() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}${m}${day}`;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let r = Math.imul(a ^ (a >>> 15), 1 | a);
+        r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // =========================================================================
+    // 5. COLOR PALETTE & RELICS CATALOG
+    // =========================================================================
+    const PALETTE = [
+      { id: 0, name: 'Cyan',    hex: '#22d3ee', num: 0x22d3ee, dark: '#0891b2' },
+      { id: 1, name: 'Rose',    hex: '#f43f5e', num: 0xf43f5e, dark: '#be123c' },
+      { id: 2, name: 'Emerald', hex: '#10b981', num: 0x10b981, dark: '#047857' },
+      { id: 3, name: 'Violet',  hex: '#a855f7', num: 0xa855f7, dark: '#7e22ce' },
+      { id: 4, name: 'Amber',   hex: '#f59e0b', num: 0xf59e0b, dark: '#b45309' },
+      { id: 5, name: 'Cobalt',  hex: '#3b82f6', num: 0x3b82f6, dark: '#1d4ed8' }
+    ];
+
+    const RELICS = [
+      { ico: '💠', name: 'Prisma Alpha', lvl: 3 },
+      { ico: '⚡', name: 'Bobina Flux',  lvl: 6 },
+      { ico: '❄️', name: 'Cristal Cero', lvl: 9 },
+      { ico: '🔮', name: 'Orbe Cuántico', lvl: 12 },
+      { ico: '🌟', name: 'Núcleo Solar', lvl: 15 },
+      { ico: '🛸', name: 'Anillo Orbital', lvl: 18 },
+      { ico: '👑', name: 'Corona Áurea', lvl: 21 },
+      { ico: '🌌', name: 'Singularidad', lvl: 24 },
+      { ico: '🔥', name: 'Fénix Térmico', lvl: 27 }
+    ];
+
+    // =========================================================================
+    // 6. UI HELPERS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    function applyI18n() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        el.textContent = t(k);
+      });
+      document.getElementById('btn-lang').textContent = State.lang.toUpperCase();
+      document.getElementById('tog-sound').classList.toggle('on', !!State.sound);
+      document.getElementById('tog-haptics').classList.toggle('on', !!State.haptics);
+      updateTopHud();
+    }
+
+    // =========================================================================
+    // 7. THREE.JS 3D ENGINE + GAME LOGIC
+    // =========================================================================
+    let scene, camera, renderer, coreGroup, goldenCore, coreRing, ambientStars;
+    let blockGeo, iceGeo;
+    let colorMaterials = [];
+    let mysteryMaterial, iceMaterial;
+    let raycaster, pointerNdc;
+
+    // Active round state
+    let isDailyMode = false;
+    let gridMap = new Map();       // "x,y,z" -> BlockObj
+    let activeMeshes = [];         // Array of THREE.Mesh for fast raycasting
+    let gridRadius = 2;            // Bounding coordinate range
+    let totalBlocksInitial = 0;
+    let blocksCleared = 0;
+    let gates = [
+      { colorId: 0, count: 0, pending: 0 },
+      { colorId: 1, count: 0, pending: 0 }
+    ];
+    let tray = [];                 // [{ id, colorId, settled }]
+    let trayMax = 6;
+    let extraSlotUnlocked = false;
+    let undoStack = [];
+    let flyingCount = 0;
+    let isRoundOver = false;
+    let roundStartTime = 0;
+    let comboCount = 0;
+    let maxCombo = 1;
+    let lastFuseTime = 0;
+    let lastWinReward = 0;
+    let doubledWin = false;
+    let hasRotatedOnce = false;
+    let uidCounter = 1;
+
+    // Pointer / inertial rotation state
+    let isDragging = false;
+    let downX = 0, downY = 0, downTime = 0;
+    let lastX = 0, lastY = 0;
+    let totalMove = 0;
+    let velX = 0, velY = 0;
+    let shakeBlocks = [];          // [{ mesh, origPos, t }]
+    let pulseScale = 0;
+
+    const DIRS = [
+      [1, 0, 0], [-1, 0, 0],
+      [0, 1, 0], [0, -1, 0],
+      [0, 0, 1], [0, 0, -1]
+    ];
+
+    function keyOf(x, y, z) { return `${x},${y},${z}`; }
+
+    function createFaceTexture(hexBg, symbol) {
+      const cv = document.createElement('canvas');
+      cv.width = 128;
+      cv.height = 128;
+      const g = cv.getContext('2d');
+      g.fillStyle = hexBg;
+      g.fillRect(0, 0, 128, 128);
+
+      // Subtle beveled border glow
+      g.strokeStyle = 'rgba(255,255,255,0.42)';
+      g.lineWidth = 8;
+      g.strokeRect(8, 8, 112, 112);
+
+      // Inner recessed ceramic square
+      g.fillStyle = 'rgba(255,255,255,0.14)';
+      g.beginPath();
+      g.roundRect ? g.roundRect(24, 24, 80, 80, 16) : g.rect(24, 24, 80, 80);
+      g.fill();
+
+      if (symbol) {
+        g.fillStyle = 'rgba(255,255,255,0.88)';
+        g.font = 'bold 54px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(symbol, 64, 68);
+      } else {
+        // Subtle glossy dot indicator
+        g.fillStyle = 'rgba(255,255,255,0.34)';
+        g.beginPath();
+        g.arc(64, 64, 11, 0, Math.PI * 2);
+        g.fill();
+      }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function buildRoundedBlockGeometry(size) {
+      const s = size * 0.44;
+      const r = size * 0.11;
+      const shape = new THREE.Shape();
+      shape.moveTo(-s + r, -s);
+      shape.lineTo(s - r, -s);
+      shape.quadraticCurveTo(s, -s, s, -s + r);
+      shape.lineTo(s, s - r);
+      shape.quadraticCurveTo(s, s, s - r, s);
+      shape.lineTo(-s + r, s);
+      shape.quadraticCurveTo(-s, s, -s, s - r);
+      shape.lineTo(-s, -s + r);
+      shape.quadraticCurveTo(-s, -s, -s + r, -s);
+
+      const extrude = new THREE.ExtrudeGeometry(shape, {
+        depth: size * 0.72,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: size * 0.08,
+        bevelThickness: size * 0.08
+      });
+      extrude.center();
+      return extrude;
+    }
+
+    function initThree() {
+      const canvas = document.getElementById('gl-canvas');
+      scene = new THREE.Scene();
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera.position.set(0, 0.4, 9.4);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+
+      // Efficient mobile-friendly lighting (no heavy shadow maps)
+      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 0.95));
+      const dir1 = new THREE.DirectionalLight(0xffffff, 1.05);
+      dir1.position.set(6, 10, 9);
+      scene.add(dir1);
+      const dir2 = new THREE.DirectionalLight(0x38bdf8, 0.55);
+      dir2.position.set(-7, -5, -4);
+      scene.add(dir2);
+
+      // Shared geometries & materials
+      blockGeo = buildRoundedBlockGeometry(0.92);
+      iceGeo = new THREE.BoxGeometry(0.97, 0.97, 0.97);
+
+      colorMaterials = PALETTE.map(p => new THREE.MeshStandardMaterial({
+        map: createFaceTexture(p.hex, ''),
+        roughness: 0.24,
+        metalness: 0.14,
+        emissive: new THREE.Color(p.num),
+        emissiveIntensity: 0.09
+      }));
+
+      mysteryMaterial = new THREE.MeshStandardMaterial({
+        map: createFaceTexture('#475569', '?'),
+        roughness: 0.32,
+        metalness: 0.55,
+        emissive: new THREE.Color(0x334155),
+        emissiveIntensity: 0.12
+      });
+
+      iceMaterial = new THREE.MeshStandardMaterial({
+        color: 0xa5f3fc,
+        emissive: 0x0891b2,
+        emissiveIntensity: 0.25,
+        transparent: true,
+        opacity: 0.48,
+        roughness: 0.1,
+        metalness: 0.1
+      });
+
+      coreGroup = new THREE.Group();
+      scene.add(coreGroup);
+
+      // Central Golden Flux Core
+      const gGeo = new THREE.OctahedronGeometry(0.46, 0);
+      const gMat = new THREE.MeshStandardMaterial({
+        color: 0xfde047,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.9,
+        roughness: 0.15,
+        metalness: 0.6
+      });
+      goldenCore = new THREE.Mesh(gGeo, gMat);
+      coreGroup.add(goldenCore);
+
+      const ringGeo = new THREE.TorusGeometry(0.68, 0.035, 10, 36);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 });
+      coreRing = new THREE.Mesh(ringGeo, ringMat);
+      coreGroup.add(coreRing);
+
+      // Subtle floating background energy motes
+      const starGeo = new THREE.BufferGeometry();
+      const starPos = new Float32Array(70 * 3);
+      for (let i = 0; i < 70; i++) {
+        starPos[i * 3] = (Math.random() - 0.5) * 18;
+        starPos[i * 3 + 1] = (Math.random() - 0.5) * 24;
+        starPos[i * 3 + 2] = -3 - Math.random() * 10;
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      ambientStars = new THREE.Points(
+        starGeo,
+        new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.075, transparent: true, opacity: 0.45 })
+      );
+      scene.add(ambientStars);
+
+      raycaster = new THREE.Raycaster();
+      pointerNdc = new THREE.Vector2();
+
+      bindPointerEvents(canvas);
+      window.addEventListener('resize', onResize);
+      animate();
+    }
+
+    function onResize() {
+      if (!renderer || !camera) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      adjustCameraDistance();
+    }
+
+    function adjustCameraDistance() {
+      if (!camera) return;
+      const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
+      const baseZ = gridRadius >= 2 ? 10.6 : 8.4;
+      camera.position.z = aspect < 0.55 ? baseZ * 1.12 : baseZ;
+    }
+
+    // =========================================================================
+    // 8. SCULPTURAL 3D LEVEL GENERATOR (GUARANTEED MULTIPLE OF 3 PER COLOR)
+    // =========================================================================
+    function buildSculptureCoords(levelNum, rng) {
+      const coords = [];
+      const template = levelNum === 1 ? 0
+        : levelNum === 2 ? 1
+        : levelNum === 3 ? 2
+        : levelNum === 4 ? 3
+        : (levelNum % 7);
+
+      if (template === 0) {
+        // 3x3x3 Cube Shell (24 blocks -> clean onboarding)
+        gridRadius = 1;
+        for (let x = -1; x <= 1; x++)
+          for (let y = -1; y <= 1; y++)
+            for (let z = -1; z <= 1; z++) {
+              if (x === 0 && y === 0 && z === 0) continue;
+              coords.push([x, y, z]);
+            }
+      } else if (template === 1) {
+        // 3x3x3 + 4 axial crystal tips (30 blocks)
+        gridRadius = 2;
+        for (let x = -1; x <= 1; x++)
+          for (let y = -1; y <= 1; y++)
+            for (let z = -1; z <= 1; z++)
+              if (!(x === 0 && y === 0 && z === 0)) coords.push([x, y, z]);
+        [[2,0,0],[-2,0,0],[0,2,0],[0,-2,0]].forEach(p => coords.push(p));
+      } else if (template === 2) {
+        // 3D Star Cross (30 blocks)
+        gridRadius = 2;
+        for (let x = -2; x <= 2; x++)
+          for (let y = -2; y <= 2; y++)
+            for (let z = -2; z <= 2; z++) {
+              if (x === 0 && y === 0 && z === 0) continue;
+              const d = Math.abs(x) + Math.abs(y) + Math.abs(z);
+              if (d <= 2 || (Math.abs(x) <= 1 && Math.abs(y) <= 1 && Math.abs(z) <= 1)) {
+                coords.push([x, y, z]);
+              }
+            }
+      } else if (template === 3) {
+        // Crystal Diamond / Octahedron (36 blocks)
+        gridRadius = 2;
+        for (let x = -2; x <= 2; x++)
+          for (let y = -2; y <= 2; y++)
+            for (let z = -2; z <= 2; z++) {
+              if (x === 0 && y === 0 && z === 0) continue;
+              if (Math.abs(x) + Math.abs(y) + Math.abs(z) <= 3 && Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) <= 2) {
+                coords.push([x, y, z]);
+              }
+            }
+      } else if (template === 4) {
+        // Twin Towers / Prism (42 blocks)
+        gridRadius = 2;
+        for (let x = -1; x <= 1; x++)
+          for (let y = -2; y <= 2; y++)
+            for (let z = -1; z <= 1; z++) {
+              if (x === 0 && y === 0 && z === 0) continue;
+              coords.push([x, y, z]);
+            }
+      } else if (template === 5) {
+        // Hollow Ring Fortress (48 blocks)
+        gridRadius = 2;
+        for (let x = -2; x <= 2; x++)
+          for (let y = -1; y <= 1; y++)
+            for (let z = -2; z <= 2; z++) {
+              if (x === 0 && y === 0 && z === 0) continue;
+              if (Math.abs(x) === 2 && Math.abs(z) === 2) continue;
+              coords.push([x, y, z]);
+            }
+      } else {
+        // Grand Core (54-60 blocks)
+        gridRadius = 2;
+        for (let x = -2; x <= 2; x++)
+          for (let y = -2; y <= 2; y++)
+            for (let z = -2; z <= 2; z++) {
+              if (x === 0 && y === 0 && z === 0) continue;
+              const sum = Math.abs(x) + Math.abs(y) + Math.abs(z);
+              if (sum <= 4) coords.push([x, y, z]);
+            }
+      }
+
+      // Target block count scales smoothly with level, always strictly divisible by 3!
+      const cap = levelNum === 1 ? 24 : Math.min(60, 24 + Math.floor((levelNum - 1) * 3));
+      // Sort furthest-first so if we trim to cap or mod 3, structure stays centered and symmetrical
+      coords.sort((a, b) => (b[0]*b[0]+b[1]*b[1]+b[2]*b[2]) - (a[0]*a[0]+a[1]*a[1]+a[2]*a[2]));
+      let trimmed = coords.length > cap ? coords.slice(coords.length - cap) : coords.slice();
+      while (trimmed.length % 3 !== 0) {
+        trimmed.shift(); // Drop outermost spare 1 or 2 blocks
+      }
+
+      // Shuffle slightly within equal radius shells using seeded RNG
+      for (let i = trimmed.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const distI = trimmed[i][0]**2 + trimmed[i][1]**2 + trimmed[i][2]**2;
+        const distJ = trimmed[j][0]**2 + trimmed[j][1]**2 + trimmed[j][2]**2;
+        if (Math.abs(distI - distJ) <= 1) {
+          [trimmed[i], trimmed[j]] = [trimmed[j], trimmed[i]];
+        }
+      }
+      return trimmed;
+    }
+
+    function clearSceneBlocks() {
+      activeMeshes.forEach(m => {
+        if (m.userData && m.userData.iceMesh) {
+          coreGroup.remove(m.userData.iceMesh);
+        }
+        coreGroup.remove(m);
+      });
+      activeMeshes = [];
+      gridMap.clear();
+      shakeBlocks = [];
+    }
+
+    function loadRound(daily) {
+      isDailyMode = !!daily;
+      isRoundOver = false;
+      flyingCount = 0;
+      tray = [];
+      trayMax = 6;
+      extraSlotUnlocked = false;
+      undoStack = [];
+      comboCount = 0;
+      maxCombo = 1;
+      lastFuseTime = 0;
+      doubledWin = false;
+      roundStartTime = Date.now();
+      velX = 0;
+      velY = 0;
+
+      closeAllModals();
+      clearSceneBlocks();
+
+      const lvlNum = isDailyMode ? (10 + (parseInt(getTodayKey().slice(-2), 10) % 12)) : State.level;
+      const seed = isDailyMode
+        ? parseInt(getTodayKey(), 10) * 1337
+        : (State.level * 7919 + 424242);
+      const rng = mulberry32(seed);
+
+      const coords = buildSculptureCoords(lvlNum, rng);
+      const numColors = lvlNum <= 4 ? 4 : (lvlNum <= 11 ? 5 : 6);
+      const totalTrios = coords.length / 3;
+
+      // Build exact multiple-of-3 color bag
+      const colorCounts = new Array(numColors).fill(0);
+      for (let tIdx = 0; tIdx < totalTrios; tIdx++) {
+        colorCounts[tIdx % numColors] += 3;
+      }
+
+      // Distribute colors in wave order from outer layer inward so initial outer layer has abundant trios
+      const colorPool = [];
+      const activeC = colorCounts.map((cnt, id) => ({ id, cnt }));
+      while (colorPool.length < coords.length) {
+        for (let i = 0; i < activeC.length; i++) {
+          if (activeC[i].cnt >= 3) {
+            colorPool.push(activeC[i].id, activeC[i].id, activeC[i].id);
+            activeC[i].cnt -= 3;
+          }
+        }
+      }
+
+      // Light local shuffle inside waves of 9 so colors look vibrant and organic without burying singletons
+      for (let w = 0; w < colorPool.length; w += 9) {
+        const end = Math.min(w + 9, colorPool.length);
+        for (let i = end - 1; i > w; i--) {
+          const j = w + Math.floor(rng() * (i - w + 1));
+          [colorPool[i], colorPool[j]] = [colorPool[j], colorPool[i]];
+        }
+      }
+
+      // Spawn meshes
+      const spacing = 1.02;
+      const frozenQuota = (!isDailyMode && lvlNum < 6) ? 0 : Math.min(6, Math.floor(coords.length * 0.12));
+      const mysteryQuota = (!isDailyMode && lvlNum < 12) ? 0 : Math.min(6, Math.floor(coords.length * 0.14));
+      let frozenPlaced = 0;
+      let mysteryPlaced = 0;
+
+      coords.forEach((pos, idx) => {
+        const [x, y, z] = pos;
+        const colorId = colorPool[idx];
+        const distSq = x*x + y*y + z*z;
+
+        // Place special blocks slightly away from immediate corners so opening moves are always crisp
+        let frozen = 0;
+        let mystery = false;
+        if (frozenPlaced < frozenQuota && idx > 5 && idx % 5 === 0) {
+          frozen = 2;
+          frozenPlaced++;
+        } else if (mysteryPlaced < mysteryQuota && distSq <= 2 && idx % 4 === 1) {
+          mystery = true;
+          mysteryPlaced++;
+        }
+
+        const mesh = new THREE.Mesh(blockGeo, mystery ? mysteryMaterial : colorMaterials[colorId]);
+        mesh.position.set(x * spacing, y * spacing, z * spacing);
+
+        let iceMesh = null;
+        if (frozen > 0) {
+          iceMesh = new THREE.Mesh(iceGeo, iceMaterial);
+          iceMesh.position.copy(mesh.position);
+          coreGroup.add(iceMesh);
+        }
+
+        const blockObj = {
+          id: uidCounter++,
+          x, y, z,
+          colorId,
+          frozen,
+          mystery,
+          mesh,
+          iceMesh
+        };
+        mesh.userData = blockObj;
+        coreGroup.add(mesh);
+        activeMeshes.push(mesh);
+        gridMap.set(keyOf(x, y, z), blockObj);
+      });
+
+      totalBlocksInitial = coords.length;
+      blocksCleared = 0;
+
+      // Reset core orientation to nice isometric showcase angle
+      coreGroup.rotation.set(0.45, -0.62, 0);
+      adjustCameraDistance();
+
+      // Pick 2 distinct starting Flow Gate colors guaranteed to be exposed on outer layer!
+      const exposedCounts = countExposedColors();
+      const sortedExposed = Object.keys(exposedCounts)
+        .map(k => ({ id: Number(k), n: exposedCounts[k] }))
+        .sort((a, b) => b.n - a.n);
+
+      const g0 = sortedExposed[0] ? sortedExposed[0].id : 0;
+      const g1 = sortedExposed[1] ? sortedExposed[1].id : ((g0 + 1) % numColors);
+      gates = [
+        { colorId: g0, count: 0, pending: 0 },
+        { colorId: g1, count: 0, pending: 0 }
+      ];
+
+      updateTopHud();
+      renderGates();
+      renderTray();
+      updateProgress();
+      showLevelHint(lvlNum);
+    }
+
+    function showLevelHint(lvlNum) {
+      const chip = document.getElementById('hint-chip');
+      let msg = '';
+      if (!isDailyMode && lvlNum === 1) msg = t('hintDrag');
+      else if (!isDailyMode && lvlNum === 2) msg = t('hintGate');
+      else if (!isDailyMode && lvlNum === 6) msg = t('hintFrozen');
+      else if (!isDailyMode && lvlNum === 12) msg = t('hintMystery');
+
+      if (msg) {
+        chip.textContent = msg;
+        chip.classList.add('show');
+        clearTimeout(chip._t);
+        chip._t = setTimeout(() => chip.classList.remove('show'), 5200);
+      } else {
+        chip.classList.remove('show');
+      }
+    }
+
+    // =========================================================================
+    // 9. SPATIAL EXTRACTION RULES & ANTI-DEADLOCK FLOW GATES
+    // =========================================================================
+    function getFreeDirections(x, y, z) {
+      const free = [];
+      for (let d = 0; d < DIRS.length; d++) {
+        const [dx, dy, dz] = DIRS[d];
+        let clear = true;
+        for (let step = 1; step <= gridRadius * 2 + 1; step++) {
+          const nx = x + dx * step;
+          const ny = y + dy * step;
+          const nz = z + dz * step;
+          if (Math.abs(nx) > gridRadius + 1 || Math.abs(ny) > gridRadius + 1 || Math.abs(nz) > gridRadius + 1) break;
+          if (gridMap.has(keyOf(nx, ny, nz))) {
+            clear = false;
+            break;
+          }
+        }
+        if (clear) free.push([dx, dy, dz]);
+      }
+      return free;
+    }
+
+    function countExposedColors() {
+      const counts = {};
+      gridMap.forEach(b => {
+        if (b.frozen > 0) return;
+        if (getFreeDirections(b.x, b.y, b.z).length > 0) {
+          counts[b.colorId] = (counts[b.colorId] || 0) + 1;
+        }
+      });
+      return counts;
+    }
+
+    function countRemainingByColor() {
+      const counts = {};
+      gridMap.forEach(b => {
+        counts[b.colorId] = (counts[b.colorId] || 0) + 1;
+      });
+      return counts;
+    }
+
+    function pickNextGateColor(otherGateColorId) {
+      const exposed = countExposedColors();
+      const remaining = countRemainingByColor();
+      const trayCounts = {};
+      tray.forEach(it => { trayCounts[it.colorId] = (trayCounts[it.colorId] || 0) + 1; });
+
+      // Total available of a color across grid + tray (must be >= 3 to fill a full gate!)
+      const candidates = [];
+      PALETTE.forEach(p => {
+        const tot = (remaining[p.id] || 0) + (trayCounts[p.id] || 0);
+        if (tot >= 3 && p.id !== otherGateColorId) {
+          candidates.push({
+            id: p.id,
+            score: (exposed[p.id] || 0) * 10 + (trayCounts[p.id] || 0) * 6 + (remaining[p.id] || 0)
+          });
+        }
+      });
+
+      if (candidates.length === 0) {
+        // Fallback: allow matching other gate if only 1 color left with >= 6 blocks
+        const otherTotal = (remaining[otherGateColorId] || 0) + (trayCounts[otherGateColorId] || 0);
+        if (otherTotal >= 6) return otherGateColorId;
+        return null; // Gate sleeps when < 3 blocks of any unused color remain
+      }
+      candidates.sort((a, b) => b.score - a.score);
+      return candidates[0].id;
+    }
+
+    function vacuumTrayIntoGate(gateIndex) {
+      const g = gates[gateIndex];
+      if (g.colorId === null) return;
+      while (g.count + g.pending < 3) {
+        const idx = tray.findIndex(it => it.colorId === g.colorId && it.settled);
+        if (idx === -1) break;
+        tray.splice(idx, 1);
+        g.count++;
+        blocksCleared++;
+        pulseGate(gateIndex);
+        if (g.count >= 3) {
+          completeGate(gateIndex);
+          break;
+        }
+      }
+      renderTray();
+      renderGates();
+      updateProgress();
+    }
+
+    function onBlockTapped(block) {
+      if (isRoundOver) return;
+      if (!gridMap.has(keyOf(block.x, block.y, block.z))) return;
+
+      // Frozen check
+      if (block.frozen > 0) {
+        triggerBlockShake(block.mesh);
+        SoundEngine.playBlocked();
+        showToast(t('frozenMsg'));
+        return;
+      }
+
+      const freeDirs = getFreeDirections(block.x, block.y, block.z);
+      if (freeDirs.length === 0) {
+        triggerBlockShake(block.mesh);
+        SoundEngine.playBlocked();
+        showToast(t('blockedMsg'));
+        return;
+      }
+
+      // Mystery block: reveal immediately if still covered
+      if (block.mystery) {
+        block.mystery = false;
+        block.mesh.material = colorMaterials[block.colorId];
+        SoundEngine.playIceCrack();
+        const scr = projectToScreen(block.mesh);
+        spawnSparks(scr.x, scr.y, PALETTE[block.colorId].hex, 8);
+        return;
+      }
+
+      // Check destination: Flow Gate first, else Stasis Tray
+      let targetGateIdx = -1;
+      for (let i = 0; i < gates.length; i++) {
+        if (gates[i].colorId === block.colorId && (gates[i].count + gates[i].pending) < 3) {
+          targetGateIdx = i;
+          break;
+        }
+      }
+
+      // If going to tray, verify space isn't already full
+      if (targetGateIdx === -1 && tray.length >= trayMax) {
+        checkTrayLoss();
+        return;
+      }
+
+      // Compute screen position BEFORE removing mesh
+      const startPos = projectToScreen(block.mesh);
+      removeBlockFromGrid(block);
+
+      // Thaw adjacent frozen blocks & reveal adjacent mystery blocks
+      processNeighborsAfterExtract(block.x, block.y, block.z);
+
+      if (targetGateIdx !== -1) {
+        const g = gates[targetGateIdx];
+        g.pending++;
+        SoundEngine.playExtract(true);
+        const gateEl = document.getElementById(`gate-${targetGateIdx}`);
+        const rect = gateEl.getBoundingClientRect();
+        const destX = rect.left + rect.width / 2;
+        const destY = rect.top + rect.height / 2;
+
+        undoStack.push({
+          type: 'gate',
+          gateIdx: targetGateIdx,
+          gateColor: g.colorId,
+          block: { x: block.x, y: block.y, z: block.z, colorId: block.colorId }
+        });
+
+        flyingCount++;
+        flyChipAnimation(startPos.x, startPos.y, destX, destY, PALETTE[block.colorId].hex, () => {
+          flyingCount--;
+          g.pending = Math.max(0, g.pending - 1);
+          g.count++;
+          blocksCleared++;
+          pulseGate(targetGateIdx);
+          spawnSparks(destX, destY, PALETTE[block.colorId].hex, 9);
+          if (g.count >= 3) {
+            completeGate(targetGateIdx);
+          } else {
+            renderGates();
+          }
+          updateProgress();
+          checkWinCondition();
+        });
+      } else {
+        // Reserve tray slot synchronously
+        SoundEngine.playExtract(false);
+        const item = { id: uidCounter++, colorId: block.colorId, settled: false };
+        // Insert grouped next to same color in tray!
+        let insertAt = -1;
+        for (let i = tray.length - 1; i >= 0; i--) {
+          if (tray[i].colorId === block.colorId) {
+            insertAt = i + 1;
+            break;
+          }
+        }
+        if (insertAt === -1) {
+          tray.push(item);
+          insertAt = tray.length - 1;
+        } else {
+          tray.splice(insertAt, 0, item);
+        }
+
+        undoStack.push({
+          type: 'tray',
+          trayItemId: item.id,
+          block: { x: block.x, y: block.y, z: block.z, colorId: block.colorId }
+        });
+
+        renderTray();
+        const slotEl = document.querySelectorAll('#tray-shell .tray-slot')[insertAt];
+        const rect = slotEl ? slotEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight - 100, width: 40, height: 40 };
+        const destX = rect.left + rect.width / 2;
+        const destY = rect.top + rect.height / 2;
+
+        flyingCount++;
+        flyChipAnimation(startPos.x, startPos.y, destX, destY, PALETTE[block.colorId].hex, () => {
+          flyingCount--;
+          item.settled = true;
+          renderTray();
+          resolveTrayTrios();
+          checkWinCondition();
+          if (!isRoundOver && flyingCount === 0) checkTrayLoss();
+        });
+      }
+    }
+
+    function removeBlockFromGrid(block) {
+      gridMap.delete(keyOf(block.x, block.y, block.z));
+      const idx = activeMeshes.indexOf(block.mesh);
+      if (idx !== -1) activeMeshes.splice(idx, 1);
+      coreGroup.remove(block.mesh);
+      if (block.iceMesh) {
+        coreGroup.remove(block.iceMesh);
+        block.iceMesh = null;
+      }
+      pulseScale = 0.24;
+    }
+
+    function processNeighborsAfterExtract(x, y, z) {
+      for (let d = 0; d < DIRS.length; d++) {
+        const nb = gridMap.get(keyOf(x + DIRS[d][0], y + DIRS[d][1], z + DIRS[d][2]));
+        if (!nb) continue;
+        if (nb.frozen > 0) {
+          nb.frozen--;
+          SoundEngine.playIceCrack();
+          if (nb.frozen <= 0 && nb.iceMesh) {
+            const p = projectToScreen(nb.mesh);
+            spawnSparks(p.x, p.y, '#67e8f9', 10);
+            coreGroup.remove(nb.iceMesh);
+            nb.iceMesh = null;
+          } else if (nb.iceMesh) {
+            nb.iceMesh.scale.setScalar(0.95);
+          }
+        }
+        if (nb.mystery) {
+          let freeAdj = 0;
+          for (let k = 0; k < DIRS.length; k++) {
+            if (!gridMap.has(keyOf(nb.x + DIRS[k][0], nb.y + DIRS[k][1], nb.z + DIRS[k][2]))) freeAdj++;
+          }
+          if (freeAdj >= 2) {
+            nb.mystery = false;
+            nb.mesh.material = colorMaterials[nb.colorId];
+            const p = projectToScreen(nb.mesh);
+            spawnSparks(p.x, p.y, PALETTE[nb.colorId].hex, 8);
+          }
+        }
+      }
+    }
+
+    function registerCombo(bonusCoins) {
+      const now = Date.now();
+      if (now - lastFuseTime <= 4200) {
+        comboCount++;
+      } else {
+        comboCount = 1;
+      }
+      lastFuseTime = now;
+      if (comboCount > maxCombo) maxCombo = comboCount;
+      SoundEngine.playFuse(comboCount - 1);
+
+      State.coins += bonusCoins + (comboCount > 1 ? comboCount * 2 : 0);
+      saveState();
+      updateTopHud();
+
+      if (comboCount >= 2) {
+        const cb = document.getElementById('combo-banner');
+        cb.textContent = `COMBO x${comboCount}! +${bonusCoins + comboCount * 2} 💎`;
+        cb.classList.add('show');
+        clearTimeout(cb._t);
+        cb._t = setTimeout(() => cb.classList.remove('show'), 1400);
+      }
+    }
+
+    function completeGate(gateIdx) {
+      const g = gates[gateIdx];
+      const gateEl = document.getElementById(`gate-${gateIdx}`);
+      const r = gateEl.getBoundingClientRect();
+      spawnSparks(r.left + r.width / 2, r.top + r.height / 2, PALETTE[g.colorId].hex, 16);
+      registerCombo(8);
+      // Clear undo entries tied to this completed gate
+      undoStack = undoStack.filter(u => !(u.type === 'gate' && u.gateIdx === gateIdx));
+
+      const otherIdx = gateIdx === 0 ? 1 : 0;
+      const nextColor = pickNextGateColor(gates[otherIdx].colorId);
+      g.colorId = nextColor;
+      g.count = 0;
+      g.pending = 0;
+      renderGates();
+      if (nextColor !== null) {
+        setTimeout(() => vacuumTrayIntoGate(gateIdx), 180);
+      }
+    }
+
+    function resolveTrayTrios() {
+      const counts = {};
+      tray.forEach(it => {
+        if (it.settled) counts[it.colorId] = (counts[it.colorId] || 0) + 1;
+      });
+      for (const cidStr of Object.keys(counts)) {
+        const cid = Number(cidStr);
+        if (counts[cid] >= 3) {
+          let removed = 0;
+          const removedIds = new Set();
+          tray = tray.filter(it => {
+            if (it.settled && it.colorId === cid && removed < 3) {
+              removed++;
+              removedIds.add(it.id);
+              return false;
+            }
+            return true;
+          });
+          undoStack = undoStack.filter(u => !(u.type === 'tray' && removedIds.has(u.trayItemId)));
+          blocksCleared += 3;
+          registerCombo(5);
+          const trayRect = document.getElementById('tray-shell').getBoundingClientRect();
+          spawnSparks(trayRect.left + trayRect.width / 2, trayRect.top + trayRect.height / 2, PALETTE[cid].hex, 16);
+          renderTray();
+          updateProgress();
+        }
+      }
+    }
+
+    function checkWinCondition() {
+      if (isRoundOver) return;
+      if (gridMap.size === 0 && tray.length === 0 && flyingCount === 0) {
+        isRoundOver = true;
+        SoundEngine.playWin();
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        spawnSparks(cx, cy, '#fde047', 26);
+        spawnSparks(cx, cy, '#22d3ee', 20);
+
+        const elapsedSec = Math.max(1, Math.round((Date.now() - roundStartTime) / 1000));
+        const mins = Math.floor(elapsedSec / 60);
+        const secs = String(elapsedSec % 60).padStart(2, '0');
+
+        lastWinReward = isDailyMode ? 90 : (30 + Math.min(40, State.level * 2));
+        State.coins += lastWinReward;
+
+        if (isDailyMode) {
+          const today = getTodayKey();
+          if (State.lastDailyDate !== today) {
+            State.dailyStreak++;
+            State.lastDailyDate = today;
+          }
+        } else {
+          State.level++;
+        }
+        saveState();
+        updateTopHud();
+
+        document.getElementById('win-icon').textContent = isDailyMode ? '☀️' : '✨';
+        document.getElementById('win-title').textContent = isDailyMode ? t('winDaily') : t('winTitle');
+        document.getElementById('win-sub').textContent = t('winSub');
+        document.getElementById('win-coins').textContent = `+${lastWinReward}`;
+        document.getElementById('win-combo').textContent = `x${maxCombo}`;
+        document.getElementById('win-time').textContent = `${mins}:${secs}`;
+        document.getElementById('btn-win-double').style.display = 'block';
+        document.getElementById('btn-win-double').textContent = t('doubleBtn');
+        document.getElementById('btn-win-next').textContent = isDailyMode ? t('backCampaign') : t('nextBtn');
+
+        setTimeout(() => document.getElementById('modal-win').classList.add('open'), 450);
+      }
+    }
+
+    function checkTrayLoss() {
+      if (isRoundOver || flyingCount > 0) return;
+      // Double check if any settled trio exists first
+      resolveTrayTrios();
+      if (tray.length >= trayMax) {
+        isRoundOver = true;
+        SoundEngine.playBlocked();
+        document.getElementById('rescue-title').textContent = t('rescueTitle');
+        document.getElementById('rescue-sub').textContent = t('rescueSub');
+        document.getElementById('btn-rescue-ad').textContent = t('rescueAd');
+        document.getElementById('btn-rescue-coins').textContent = t('rescueCoins');
+        document.getElementById('btn-rescue-retry').textContent = t('retry');
+        document.getElementById('modal-rescue').classList.add('open');
+      }
+    }
+
+    // =========================================================================
+    // 10. BOOSTERS & MATHEMATICALLY SAFE RESCUE (PRESERVES MOD-3 INVARIANT!)
+    // =========================================================================
+    function executeSafeRescue(unlockExtraSlot) {
+      closeAllModals();
+      isRoundOver = false;
+      if (unlockExtraSlot && !extraSlotUnlocked) {
+        extraSlotUnlocked = true;
+        trayMax = 7;
+      }
+      // Complete 1 or 2 full trios using the most numerous colors in tray + matching blocks from core!
+      for (let pass = 0; pass < 2; pass++) {
+        if (tray.length === 0) break;
+        const counts = {};
+        tray.forEach(it => { counts[it.colorId] = (counts[it.colorId] || 0) + 1; });
+        const bestCid = Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]);
+        const inTray = counts[bestCid];
+        const neededFromCore = Math.max(0, 3 - inTray);
+
+        // Verify enough in core
+        const matchingInCore = [];
+        gridMap.forEach(b => { if (b.colorId === bestCid) matchingInCore.push(b); });
+        if (matchingInCore.length < neededFromCore) break;
+
+        // Pull needed blocks straight out of core
+        for (let k = 0; k < neededFromCore; k++) {
+          const b = matchingInCore[k];
+          const p = projectToScreen(b.mesh);
+          spawnSparks(p.x, p.y, PALETTE[bestCid].hex, 8);
+          removeBlockFromGrid(b);
+          processNeighborsAfterExtract(b.x, b.y, b.z);
+        }
+        // Remove matching items from tray (up to 3)
+        let rem = 0;
+        tray = tray.filter(it => {
+          if (it.colorId === bestCid && rem < inTray) { rem++; return false; }
+          return true;
+        });
+        blocksCleared += 3;
+      }
+
+      undoStack = [];
+      SoundEngine.playFuse(3);
+      renderTray();
+      updateProgress();
+      checkWinCondition();
+    }
+
+    function useUndo() {
+      if (isRoundOver || flyingCount > 0) return;
+      if (undoStack.length === 0) {
+        showToast(t('noUndo'));
+        return;
+      }
+      if (State.undoCount <= 0) {
+        AdBridge.showRewardedAd('undo', () => {
+          State.undoCount += 2;
+          saveState();
+          updateTopHud();
+          useUndo();
+        }, () => showToast(t('adUnavailable')));
+        return;
+      }
+
+      const last = undoStack.pop();
+      if (last.type === 'tray') {
+        const idx = tray.findIndex(it => it.id === last.trayItemId);
+        if (idx === -1) { showToast(t('noUndo')); return; }
+        tray.splice(idx, 1);
+      } else if (last.type === 'gate') {
+        const g = gates[last.gateIdx];
+        if (g.colorId !== last.gateColor || g.count <= 0) { showToast(t('noUndo')); return; }
+        g.count--;
+        blocksCleared = Math.max(0, blocksCleared - 1);
+      }
+
+      State.undoCount--;
+      saveState();
+
+      // Re-spawn block in its exact grid position
+      const { x, y, z, colorId } = last.block;
+      const spacing = 1.02;
+      const mesh = new THREE.Mesh(blockGeo, colorMaterials[colorId]);
+      mesh.position.set(x * spacing, y * spacing, z * spacing);
+      const blockObj = { id: uidCounter++, x, y, z, colorId, frozen: 0, mystery: false, mesh, iceMesh: null };
+      mesh.userData = blockObj;
+      coreGroup.add(mesh);
+      activeMeshes.push(mesh);
+      gridMap.set(keyOf(x, y, z), blockObj);
+
+      SoundEngine.playExtract(false);
+      renderGates();
+      renderTray();
+      updateProgress();
+      updateTopHud();
+    }
+
+    function useMagnet() {
+      if (isRoundOver || flyingCount > 0 || gridMap.size === 0) return;
+      if (State.magnetCount <= 0) {
+        AdBridge.showRewardedAd('magnet', () => {
+          State.magnetCount += 1;
+          saveState();
+          updateTopHud();
+          useMagnet();
+        }, () => showToast(t('adUnavailable')));
+        return;
+      }
+
+      // Target: highest-count color in tray, else active gate 0 color, else first color in grid
+      let targetCid = null;
+      if (tray.length > 0) {
+        const counts = {};
+        tray.forEach(it => { counts[it.colorId] = (counts[it.colorId] || 0) + 1; });
+        targetCid = Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]);
+      } else if (gates[0].colorId !== null) {
+        targetCid = gates[0].colorId;
+      } else {
+        targetCid = gridMap.values().next().value.colorId;
+      }
+
+      const inTray = tray.filter(it => it.colorId === targetCid).length;
+      const need = Math.max(0, 3 - inTray);
+      const matchingCore = [];
+      gridMap.forEach(b => { if (b.colorId === targetCid) matchingCore.push(b); });
+      if (matchingCore.length < need) {
+        showToast(t('noUndo'));
+        return;
+      }
+
+      State.magnetCount--;
+      saveState();
+
+      for (let i = 0; i < need; i++) {
+        const b = matchingCore[i];
+        const p = projectToScreen(b.mesh);
+        spawnSparks(p.x, p.y, PALETTE[targetCid].hex, 10);
+        removeBlockFromGrid(b);
+        processNeighborsAfterExtract(b.x, b.y, b.z);
+      }
+      let rem = 0;
+      tray = tray.filter(it => {
+        if (it.colorId === targetCid && rem < inTray) { rem++; return false; }
+        return true;
+      });
+      undoStack = [];
+      blocksCleared += 3;
+      registerCombo(6);
+      showToast(t('magnetUsed'));
+      renderTray();
+      updateProgress();
+      updateTopHud();
+      checkWinCondition();
+    }
+
+    function useShuffle() {
+      if (isRoundOver || flyingCount > 0 || gridMap.size < 2) return;
+      if (State.shuffleCount <= 0) {
+        AdBridge.showRewardedAd('shuffle', () => {
+          State.shuffleCount += 1;
+          saveState();
+          updateTopHud();
+          useShuffle();
+        }, () => showToast(t('adUnavailable')));
+        return;
+      }
+
+      State.shuffleCount--;
+      saveState();
+
+      const blocks = Array.from(gridMap.values());
+      const colors = blocks.map(b => b.colorId);
+      // Fisher-Yates shuffle keeping exact same color counts (mod 3 preserved 100%!)
+      for (let i = colors.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [colors[i], colors[j]] = [colors[j], colors[i]];
+      }
+      blocks.forEach((b, idx) => {
+        b.colorId = colors[idx];
+        if (!b.mystery) b.mesh.material = colorMaterials[b.colorId];
+      });
+      undoStack = [];
+      velY = 0.28; // Satisfying spin impulse
+      SoundEngine.playFuse(1);
+      showToast(t('shuffled'));
+      updateTopHud();
+    }
+
+    // =========================================================================
+    // 11. RENDERING HUD, GATES, TRAY & 2D FLIGHT FX
+    // =========================================================================
+    function updateTopHud() {
+      const pill = document.getElementById('pill-level');
+      pill.classList.toggle('daily-active', isDailyMode);
+      document.getElementById('lbl-mode-icon').textContent = isDailyMode ? '☀️' : '💠';
+      document.getElementById('lbl-level').textContent = isDailyMode ? t('daily') : `${t('level')} ${State.level}`;
+      document.getElementById('lbl-coins').textContent = State.coins;
+
+      const dot = document.getElementById('daily-dot');
+      dot.style.display = (State.lastDailyDate === getTodayKey()) ? 'none' : 'block';
+
+      const setBadge = (id, count) => {
+        const el = document.getElementById(id);
+        if (count > 0) {
+          el.textContent = count;
+          el.classList.remove('ad-badge');
+        } else {
+          el.textContent = '🎬';
+          el.classList.add('ad-badge');
+        }
+      };
+      setBadge('badge-undo', State.undoCount);
+      setBadge('badge-magnet', State.magnetCount);
+      setBadge('badge-shuffle', State.shuffleCount);
+    }
+
+    function renderGates() {
+      gates.forEach((g, idx) => {
+        const el = document.getElementById(`gate-${idx}`);
+        const orb = document.getElementById(`gate-${idx}-orb`);
+        const pips = document.getElementById(`gate-${idx}-pips`).children;
+        const tag = document.getElementById(`gate-${idx}-tag`);
+
+        if (g.colorId === null) {
+          el.style.opacity = '0.35';
+          orb.style.background = '#334155';
+          orb.style.color = '#334155';
+          tag.textContent = '✓';
+          for (let i = 0; i < 3; i++) {
+            pips[i].classList.remove('filled');
+            pips[i].style.background = '';
+          }
+          return;
+        }
+        el.style.opacity = '1';
+        const p = PALETTE[g.colorId];
+        el.style.borderColor = p.hex + '66';
+        orb.style.background = p.hex;
+        orb.style.color = p.hex;
+        tag.textContent = `${g.count}/3`;
+        for (let i = 0; i < 3; i++) {
+          const filled = i < g.count;
+          pips[i].classList.toggle('filled', filled);
+          pips[i].style.background = filled ? p.hex : '';
+          pips[i].style.color = p.hex;
+        }
+      });
+    }
+
+    function pulseGate(idx) {
+      const el = document.getElementById(`gate-${idx}`);
+      el.classList.remove('pulse-pop');
+      void el.offsetWidth;
+      el.classList.add('pulse-pop');
+      setTimeout(() => el.classList.remove('pulse-pop'), 220);
+    }
+
+    function renderTray() {
+      const shell = document.getElementById('tray-shell');
+      shell.innerHTML = '';
+      shell.classList.toggle('danger', tray.length >= trayMax - 1 && tray.length > 0);
+
+      for (let i = 0; i < 7; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'tray-slot';
+
+        if (i === 6 && !extraSlotUnlocked) {
+          slot.classList.add('locked-extra');
+          slot.innerHTML = '<span>+1</span><small>🎬</small>';
+          slot.onclick = () => {
+            if (isRoundOver) return;
+            AdBridge.showRewardedAd('extra_slot', () => {
+              extraSlotUnlocked = true;
+              trayMax = 7;
+              SoundEngine.playFuse(2);
+              showToast(t('extraSlotOk'));
+              renderTray();
+            }, () => showToast(t('adUnavailable')));
+          };
+        } else if (tray[i]) {
+          const blk = document.createElement('div');
+          blk.className = 'tray-block';
+          const col = PALETTE[tray[i].colorId];
+          blk.style.background = `linear-gradient(145deg, ${col.hex}, ${col.dark})`;
+          blk.style.opacity = tray[i].settled ? '1' : '0.28';
+          slot.appendChild(blk);
+        }
+        shell.appendChild(slot);
+      }
+    }
+
+    function updateProgress() {
+      const pct = totalBlocksInitial > 0 ? Math.min(100, Math.round((blocksCleared / totalBlocksInitial) * 100)) : 0;
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('lbl-remaining').textContent = gridMap.size;
+    }
+
+    function projectToScreen(mesh) {
+      const v = new THREE.Vector3();
+      mesh.getWorldPosition(v);
+      v.project(camera);
+      return {
+        x: (v.x * 0.5 + 0.5) * window.innerWidth,
+        y: (-v.y * 0.5 + 0.5) * window.innerHeight
+      };
+    }
+
+    function flyChipAnimation(x0, y0, x1, y1, hexColor, onDone) {
+      const chip = document.createElement('div');
+      chip.className = 'fly-chip';
+      chip.style.background = hexColor;
+      chip.style.color = hexColor;
+      document.getElementById('fx-layer').appendChild(chip);
+
+      const dur = 240;
+      const start = performance.now();
+      const midX = (x0 + x1) / 2 + (x0 < window.innerWidth / 2 ? -35 : 35);
+      const midY = Math.min(y0, y1) - 42;
+
+      function step(now) {
+        const u = Math.min(1, (now - start) / dur);
+        const ease = 1 - Math.pow(1 - u, 3);
+        const inv = 1 - ease;
+        const cx = inv * inv * x0 + 2 * inv * ease * midX + ease * ease * x1;
+        const cy = inv * inv * y0 + 2 * inv * ease * midY + ease * ease * y1;
+        const sc = 1.12 - 0.32 * ease;
+        chip.style.transform = `translate3d(${cx - 15}px, ${cy - 15}px, 0) scale(${sc}) rotate(${ease * 140}deg)`;
+        if (u < 1) {
+          requestAnimationFrame(step);
+        } else {
+          chip.remove();
+          if (typeof onDone === 'function') onDone();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function spawnSparks(x, y, hexColor, count) {
+      const fx = document.getElementById('fx-layer');
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('div');
+        s.className = 'spark';
+        s.style.background = hexColor;
+        s.style.boxShadow = `0 0 8px ${hexColor}`;
+        fx.appendChild(s);
+
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 28 + Math.random() * 44;
+        const dx = Math.cos(ang) * dist;
+        const dy = Math.sin(ang) * dist;
+        const start = performance.now();
+        const dur = 340 + Math.random() * 140;
+
+        function anim(now) {
+          const u = Math.min(1, (now - start) / dur);
+          const e = 1 - Math.pow(1 - u, 2);
+          s.style.transform = `translate3d(${x + dx * e}px, ${y + dy * e}px, 0) scale(${1 - u})`;
+          s.style.opacity = String(1 - u);
+          if (u < 1) requestAnimationFrame(anim);
+          else s.remove();
+        }
+        requestAnimationFrame(anim);
+      }
+    }
+
+    function triggerBlockShake(mesh) {
+      const existing = shakeBlocks.find(s => s.mesh === mesh);
+      if (existing) {
+        existing.t = 1;
+      } else {
+        shakeBlocks.push({ mesh, origPos: mesh.position.clone(), t: 1 });
+      }
+    }
+
+    // =========================================================================
+    // 12. POINTER INPUT (SMOOTH TRACKBALL ROTATION VS PRECISION TAP)
+    // =========================================================================
+    function bindPointerEvents(canvas) {
+      const axisY = new THREE.Vector3(0, 1, 0);
+      const axisX = new THREE.Vector3(1, 0, 0);
+
+      canvas.addEventListener('pointerdown', e => {
+        isDragging = true;
+        downX = lastX = e.clientX;
+        downY = lastY = e.clientY;
+        downTime = performance.now();
+        totalMove = 0;
+        velX = 0;
+        velY = 0;
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        totalMove += Math.hypot(dx, dy);
+
+        if (totalMove >= 8) {
+          const rotY = dx * 0.0082;
+          const rotX = dy * 0.0082;
+          coreGroup.rotateOnWorldAxis(axisY, rotY);
+          coreGroup.rotateOnWorldAxis(axisX, rotX);
+          velY = rotY;
+          velX = rotX;
+          if (!hasRotatedOnce) {
+            hasRotatedOnce = true;
+            document.getElementById('hint-chip').classList.remove('show');
+          }
+        }
+      });
+
+      const handleUp = e => {
+        if (!isDragging) return;
+        isDragging = false;
+        const dt = performance.now() - downTime;
+        if (totalMove < 10 && dt < 320) {
+          // Precision Raycast tap!
+          const rect = canvas.getBoundingClientRect();
+          pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNdc, camera);
+          const hits = raycaster.intersectObjects(activeMeshes, false);
+          if (hits.length > 0 && hits[0].object && hits[0].object.userData) {
+            onBlockTapped(hits[0].object.userData);
+          }
+        }
+      };
+
+      canvas.addEventListener('pointerup', handleUp);
+      canvas.addEventListener('pointercancel', () => { isDragging = false; });
+    }
+
+    // =========================================================================
+    // 13. MAIN 60 FPS ANIMATION LOOP
+    // =========================================================================
+    const worldAxisY = new THREE.Vector3(0, 1, 0);
+    const worldAxisX = new THREE.Vector3(1, 0, 0);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const nowSec = performance.now() * 0.001;
+
+      if (!isDragging) {
+        if (Math.abs(velY) > 0.0004 || Math.abs(velX) > 0.0004) {
+          coreGroup.rotateOnWorldAxis(worldAxisY, velY);
+          coreGroup.rotateOnWorldAxis(worldAxisX, velX);
+          velY *= 0.92;
+          velX *= 0.92;
+        } else if (!isRoundOver) {
+          // Very gentle living idle float rotation
+          coreGroup.rotateOnWorldAxis(worldAxisY, 0.0014);
+        }
+      }
+
+      // Golden Core heartbeat & orbital ring spin
+      if (goldenCore) {
+        goldenCore.rotation.y = nowSec * 1.4;
+        goldenCore.rotation.x = nowSec * 0.85;
+        const s = 1 + Math.sin(nowSec * 3.4) * 0.08 + pulseScale;
+        goldenCore.scale.setScalar(s);
+        pulseScale *= 0.86;
+      }
+      if (coreRing) {
+        coreRing.rotation.x = nowSec * 1.2;
+        coreRing.rotation.z = nowSec * 0.7;
+      }
+      if (ambientStars) {
+        ambientStars.rotation.y = nowSec * 0.03;
+      }
+
+      // Update blocked-tap shake effects
+      for (let i = shakeBlocks.length - 1; i >= 0; i--) {
+        const sb = shakeBlocks[i];
+        sb.t -= 0.08;
+        if (sb.t <= 0) {
+          sb.mesh.position.copy(sb.origPos);
+          shakeBlocks.splice(i, 1);
+        } else {
+          const amp = sb.t * 0.09;
+          sb.mesh.position.x = sb.origPos.x + Math.sin(sb.t * 36) * amp;
+          sb.mesh.position.y = sb.origPos.y + Math.cos(sb.t * 30) * amp * 0.5;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 14. MODALS & CONTROLS BINDING
+    // =========================================================================
+    function closeAllModals() {
+      document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+    }
+
+    function openDailyModal() {
+      const today = getTodayKey();
+      const done = State.lastDailyDate === today;
+      document.getElementById('daily-streak-val').textContent = `🔥 ${State.dailyStreak}`;
+      document.getElementById('daily-date-val').textContent = `${today.slice(6,8)}/${today.slice(4,6)}`;
+      document.getElementById('daily-status-val').textContent = done ? '✅' : '⏳';
+      document.getElementById('daily-sub').textContent = t('dailySub');
+      document.getElementById('modal-daily').classList.add('open');
+    }
+
+    function openVaultModal() {
+      const grid = document.getElementById('relic-grid');
+      grid.innerHTML = '';
+      RELICS.forEach(r => {
+        const unlocked = State.level > r.lvl;
+        const card = document.createElement('div');
+        card.className = 'relic-card' + (unlocked ? ' unlocked' : '');
+        card.innerHTML = `<div class="relic-ico">${r.ico}</div><div class="relic-name">${unlocked ? r.name : `${t('level')} ${r.lvl}`}</div>`;
+        grid.appendChild(card);
+      });
+      document.getElementById('modal-vault').classList.add('open');
+    }
+
+    function bindUiEvents() {
+      document.getElementById('btn-undo').onclick = useUndo;
+      document.getElementById('btn-magnet').onclick = useMagnet;
+      document.getElementById('btn-shuffle').onclick = useShuffle;
+
+      document.getElementById('btn-daily').onclick = openDailyModal;
+      document.getElementById('btn-vault').onclick = openVaultModal;
+      document.getElementById('btn-settings').onclick = () => document.getElementById('modal-settings').classList.add('open');
+
+      document.getElementById('btn-close-settings').onclick = closeAllModals;
+      document.getElementById('btn-close-daily').onclick = closeAllModals;
+      document.getElementById('btn-close-vault').onclick = closeAllModals;
+
+      document.getElementById('btn-play-daily').onclick = () => loadRound(true);
+      document.getElementById('btn-play-classic').onclick = () => loadRound(false);
+
+      document.getElementById('tog-sound').onclick = () => {
+        State.sound = !State.sound;
+        saveState();
+        applyI18n();
+      };
+      document.getElementById('tog-haptics').onclick = () => {
+        State.haptics = !State.haptics;
+        saveState();
+        applyI18n();
+        if (State.haptics) SoundEngine.haptic(18);
+      };
+      document.getElementById('btn-lang').onclick = () => {
+        State.lang = State.lang === 'es' ? 'en' : 'es';
+        saveState();
+        applyI18n();
+      };
+      document.getElementById('btn-restart-level').onclick = () => loadRound(isDailyMode);
+      document.getElementById('btn-ad-privacy').onclick = () => AdBridge.openAdPrivacy(showToast);
+
+      // Win modal buttons
+      document.getElementById('btn-win-double').onclick = () => {
+        if (doubledWin) return;
+        AdBridge.showRewardedAd('double_win', () => {
+          doubledWin = true;
+          State.coins += lastWinReward;
+          saveState();
+          updateTopHud();
+          document.getElementById('win-coins').textContent = `+${lastWinReward * 2}`;
+          document.getElementById('btn-win-double').style.display = 'none';
+          SoundEngine.playFuse(4);
+        }, () => showToast(t('adUnavailable')));
+      };
+      document.getElementById('btn-win-next').onclick = () => {
+        const lvl = State.level;
+        AdBridge.showInterstitialAd(lvl, () => loadRound(false));
+      };
+
+      // Rescue modal buttons
+      document.getElementById('btn-rescue-ad').onclick = () => {
+        AdBridge.showRewardedAd('rescue', () => executeSafeRescue(true), () => showToast(t('adUnavailable')));
+      };
+      document.getElementById('btn-rescue-coins').onclick = () => {
+        if (State.coins < 80) {
+          showToast(t('noCoins'));
+          return;
+        }
+        State.coins -= 80;
+        saveState();
+        updateTopHud();
+        executeSafeRescue(false);
+      };
+      document.getElementById('btn-rescue-retry').onclick = () => {
+        AdBridge.showInterstitialAd(State.level, () => loadRound(isDailyMode));
+      };
+
+      // Android hardware back button (Capacitor App plugin)
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.addListener('backButton', () => {
+          const anyOpen = document.querySelector('.modal-backdrop.open');
+          if (anyOpen && anyOpen.id !== 'modal-win' && anyOpen.id !== 'modal-rescue') {
+            closeAllModals();
+          } else if (!anyOpen) {
+            window.Capacitor.Plugins.App.exitApp();
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 15. BOOTSTRAP THREE.JS (LOCAL OFFLINE BUNDLE -> CDN FALLBACK)
+    // =========================================================================
+    function startApp() {
+      initThree();
+      bindUiEvents();
+      applyI18n();
+      loadRound(false);
+      AdBridge.boot();
+
+      const splash = document.getElementById('boot-splash');
+      setTimeout(() => splash.classList.add('hide'), 320);
+      setTimeout(() => splash.remove(), 750);
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    }
+
+    function loadScriptChain(urls, idx) {
+      if (window.THREE) { startApp(); return; }
+      if (idx >= urls.length) {
+        document.getElementById('boot-splash').innerHTML = '<div style="padding:24px;text-align:center;color:#fca5a5;">No se pudo cargar el motor 3D. Comprueba tu conexión.</div>';
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = urls[idx];
+      s.onload = () => { if (window.THREE) startApp(); else loadScriptChain(urls, idx + 1); };
+      s.onerror = () => loadScriptChain(urls, idx + 1);
+      document.head.appendChild(s);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadScriptChain([
+        'three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js',
+        'https://unpkg.com/three@0.149.0/build/three.min.js'
+      ], 0);
+    });
+  })();
+  </script>
+</body>
+</html>
