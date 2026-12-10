@@ -872,7 +872,7 @@
         <button class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
         <button class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
       </div>
-      <p style="font-size:11px;color:#64748b;margin-top:12px;">FluxCore 3D v1.1 · Ediciones Cantero (K4NT3R0)</p>
+      <p style="font-size:11px;color:#64748b;margin-top:12px;">FluxCore 3D v1.2 · Ediciones Cantero (K4NT3R0)</p>
     </div>
   </div>
 
@@ -1598,6 +1598,19 @@
         bevelThickness: size * 0.08
       });
       extrude.center();
+      extrude.computeBoundingBox();
+      const uvAttr = extrude.attributes.uv;
+      if (uvAttr && extrude.boundingBox) {
+        const bb = extrude.boundingBox;
+        const sx = Math.max(0.001, bb.max.x - bb.min.x);
+        const sy = Math.max(0.001, bb.max.y - bb.min.y);
+        for (let i = 0; i < uvAttr.count; i++) {
+          const u = (uvAttr.getX(i) - bb.min.x) / sx;
+          const v = (uvAttr.getY(i) - bb.min.y) / sy;
+          uvAttr.setXY(i, Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v)));
+        }
+        uvAttr.needsUpdate = true;
+      }
       return extrude;
     }
 
@@ -1610,7 +1623,11 @@
       camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
       camera.position.set(0, 0.4, 9.4);
 
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      } catch (e) {
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true });
+      }
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1692,6 +1709,8 @@
 
       raycaster = new THREE.Raycaster();
       pointerNdc = new THREE.Vector2();
+      worldAxisY = new THREE.Vector3(0, 1, 0);
+      worldAxisX = new THREE.Vector3(1, 0, 0);
 
       bindPointerEvents(canvas);
       window.addEventListener('resize', onResize);
@@ -2811,11 +2830,12 @@
     // =========================================================================
     // 13. MAIN 60 FPS ANIMATION LOOP
     // =========================================================================
-    const worldAxisY = new THREE.Vector3(0, 1, 0);
-    const worldAxisX = new THREE.Vector3(1, 0, 0);
+    let worldAxisY = null;
+    let worldAxisX = null;
 
     function animate() {
       requestAnimationFrame(animate);
+      if (document.hidden) return;
       const nowSec = performance.now() * 0.001;
 
       if (!isDragging) {
@@ -2980,26 +3000,46 @@
     // =========================================================================
     // 15. BOOTSTRAP THREE.JS (LOCAL OFFLINE BUNDLE -> CDN FALLBACK)
     // =========================================================================
-    function startApp() {
-      initThree();
-      bindUiEvents();
-      applyI18n();
-      loadRound(false);
-      AdBridge.boot();
-
+    function showBootError(msg) {
       const splash = document.getElementById('boot-splash');
-      setTimeout(() => splash.classList.add('hide'), 320);
-      setTimeout(() => splash.remove(), 750);
+      if (!splash) return;
+      splash.innerHTML =
+        '<div style="padding:24px;text-align:center;max-width:320px;">' +
+        '<div style="font-size:20px;font-weight:900;color:#fbbf24;margin-bottom:10px;">FLUXCORE 3D</div>' +
+        '<div style="font-size:13px;color:#fca5a5;margin-bottom:16px;line-height:1.45;">' + msg + '</div>' +
+        '<button onclick="location.reload()" style="padding:11px 22px;border-radius:12px;border:none;background:#22d3ee;color:#020617;font-weight:800;font-size:14px;">Reintentar</button>' +
+        '</div>';
+    }
 
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+    let appStarted = false;
+    function startApp() {
+      if (appStarted) return;
+      appStarted = true;
+      try {
+        initThree();
+        bindUiEvents();
+        applyI18n();
+        loadRound(false);
+        try { AdBridge.boot(); } catch (adErr) {}
+
+        const splash = document.getElementById('boot-splash');
+        if (splash) {
+          setTimeout(() => splash.classList.add('hide'), 280);
+          setTimeout(() => { if (splash.parentNode) splash.remove(); }, 720);
+        }
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+          navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+      } catch (err) {
+        showBootError('Error al iniciar el motor 3D: ' + (err && err.message ? err.message : String(err)));
       }
     }
 
     function loadScriptChain(urls, idx) {
       if (window.THREE) { startApp(); return; }
       if (idx >= urls.length) {
-        document.getElementById('boot-splash').innerHTML = '<div style="padding:24px;text-align:center;color:#fca5a5;">No se pudo cargar el motor 3D. Comprueba tu conexión.</div>';
+        showBootError('No se pudo cargar el motor 3D (Three.js). Comprueba tu conexión o reinstala el paquete.');
         return;
       }
       const s = document.createElement('script');
@@ -3009,13 +3049,19 @@
       document.head.appendChild(s);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function bootEngine() {
       loadScriptChain([
         'three.min.js',
         'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js',
         'https://unpkg.com/three@0.149.0/build/three.min.js'
       ], 0);
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootEngine);
+    } else {
+      bootEngine();
+    }
   })();
   </script>
 </body>
