@@ -53,6 +53,8 @@
     #app {
       position: fixed;
       inset: 0;
+      z-index: 12;
+      pointer-events: none;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -87,8 +89,8 @@
     /* TOP HUD */
     .hud-top {
       position: relative;
-      z-index: 10;
-      padding: 4px 14px 0;
+      z-index: 20;
+      padding: 6px 16px 0;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -101,6 +103,7 @@
       justify-content: space-between;
       gap: 8px;
       pointer-events: auto;
+      touch-action: manipulation;
     }
 
     .pill {
@@ -122,6 +125,9 @@
 
     .pill-btn {
       cursor: pointer;
+      min-height: 38px;
+      pointer-events: auto;
+      touch-action: manipulation;
       transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
     }
     .pill-btn:active { transform: scale(0.94); }
@@ -139,19 +145,25 @@
     .coin-pill { color: #fde68a; }
 
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
       border-radius: 50%;
       border: 1px solid var(--panel-border);
       background: var(--panel);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: var(--text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      font-size: 19px;
       cursor: pointer;
       position: relative;
+      z-index: 25;
+      pointer-events: auto;
+      touch-action: manipulation;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
       transition: transform 0.14s ease;
     }
@@ -427,6 +439,7 @@
     }
 
     .booster-btn {
+      touch-action: manipulation;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -532,6 +545,10 @@
     .modal-card {
       width: 100%;
       max-width: 365px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
       border-radius: 24px;
       background: linear-gradient(180deg, #101f44 0%, #091228 100%);
       border: 1.5px solid rgba(125, 211, 252, 0.28);
@@ -840,14 +857,14 @@
         </div>
 
         <div class="top-actions">
-          <button class="pill pill-btn coin-pill" id="btn-vault" title="Bóveda de Reliquias">
+          <button type="button" class="pill pill-btn coin-pill" id="btn-vault" title="Bóveda de Reliquias">
             <span>💎</span><span id="lbl-coins">120</span>
           </button>
-          <button class="icon-btn" id="btn-daily" aria-label="Núcleo Diario" title="Núcleo Diario">
+          <button type="button" class="icon-btn" id="btn-daily" aria-label="Núcleo Diario" title="Núcleo Diario">
             <span>☀️</span>
             <span class="notif-dot" id="daily-dot"></span>
           </button>
-          <button class="icon-btn" id="btn-settings" aria-label="Ajustes" title="Ajustes">⚙️</button>
+          <button type="button" class="icon-btn" id="btn-settings" aria-label="Ajustes" title="Ajustes">⚙️</button>
         </div>
       </div>
 
@@ -963,7 +980,7 @@
         <button class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
         <button class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
       </div>
-      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v1.4 · Ediciones Kantero (K4NT3R0)</p>
+      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v1.5 · Ediciones Kantero (K4NT3R0)</p>
     </div>
   </div>
 
@@ -1548,7 +1565,14 @@
         });
       }
 
-      return { playExtract, playBlocked, playFuse, playIceCrack, playCoreCharge, playShootingStarFanfare, haptic };
+      function suspend() {
+        try { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); } catch (e) {}
+      }
+      function resume() {
+        try { if (ctx && ctx.state === 'suspended' && window.FluxState && window.FluxState.sound) ctx.resume().catch(() => {}); } catch (e) {}
+      }
+
+      return { playExtract, playBlocked, playFuse, playIceCrack, playCoreCharge, playShootingStarFanfare, haptic, suspend, resume };
     })();
 
     // =========================================================================
@@ -3235,13 +3259,14 @@
       document.getElementById('lbl-remaining').textContent = gridMap.size;
     }
 
+    let _tmpProjVec = null;
     function projectToScreen(mesh) {
-      const v = new THREE.Vector3();
-      mesh.getWorldPosition(v);
-      v.project(camera);
+      if (!_tmpProjVec) _tmpProjVec = new THREE.Vector3();
+      mesh.getWorldPosition(_tmpProjVec);
+      _tmpProjVec.project(camera);
       return {
-        x: (v.x * 0.5 + 0.5) * window.innerWidth,
-        y: (-v.y * 0.5 + 0.5) * window.innerHeight
+        x: (_tmpProjVec.x * 0.5 + 0.5) * window.innerWidth,
+        y: (-_tmpProjVec.y * 0.5 + 0.5) * window.innerHeight
       };
     }
 
@@ -3399,11 +3424,63 @@
     }
 
     // =========================================================================
-    // 14. MAIN 60 FPS ANIMATION LOOP (INCLUDING SHOOTING-STAR CORE LAUNCH)
+    // 14. MAIN 60 FPS ANIMATION LOOP + LIFECYCLE PAUSE (MEMORIA P90 2027)
     // =========================================================================
+    let mainRafId = 0;
+    let isAppPaused = false;
+
+    function pauseEngineForBackground() {
+      if (isAppPaused) return;
+      isAppPaused = true;
+      isDragging = false;
+      velX = 0;
+      velY = 0;
+      if (mainRafId) {
+        cancelAnimationFrame(mainRafId);
+        mainRafId = 0;
+      }
+      if (celebLoopId) {
+        cancelAnimationFrame(celebLoopId);
+        celebLoopId = 0;
+      }
+      celebParticles = [];
+      cometTrail = [];
+      if (celebCtx && celebCanvas) {
+        celebCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+      const fx = document.getElementById('fx-layer');
+      if (fx && flyingCount === 0) fx.innerHTML = '';
+      SoundEngine.suspend();
+    }
+
+    function resumeEngineFromBackground() {
+      if (!isAppPaused) return;
+      isAppPaused = false;
+      SoundEngine.resume();
+      if (!mainRafId && renderer && scene && camera) {
+        mainRafId = requestAnimationFrame(animate);
+      }
+      if (celebActive && !celebLoopId) {
+        renderCelebrationCanvas();
+      }
+    }
+
+    window._onAppBackground = pauseEngineForBackground;
+    window._onAppForeground = resumeEngineFromBackground;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pauseEngineForBackground();
+      else resumeEngineFromBackground();
+    });
+    window.addEventListener('pagehide', pauseEngineForBackground);
+    window.addEventListener('pageshow', resumeEngineFromBackground);
+
     function animate() {
-      requestAnimationFrame(animate);
-      if (document.hidden) return;
+      if (isAppPaused || document.hidden) {
+        mainRafId = 0;
+        return;
+      }
+      mainRafId = requestAnimationFrame(animate);
       const nowMs = performance.now();
       const nowSec = nowMs * 0.001;
 
@@ -3538,21 +3615,58 @@
       document.getElementById('modal-vault').classList.add('open');
     }
 
-    function bindUiEvents() {
-      document.getElementById('btn-undo').onclick = useUndo;
-      document.getElementById('btn-magnet').onclick = useMagnet;
-      document.getElementById('btn-shuffle').onclick = useShuffle;
-
-      document.getElementById('btn-daily').onclick = openDailyModal;
-      document.getElementById('btn-vault').onclick = openVaultModal;
-      document.getElementById('btn-settings').onclick = () => {
-        renderPalettePreview();
-        document.getElementById('modal-settings').classList.add('open');
+    function bindTap(id, handler) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let lastFire = 0;
+      const fire = e => {
+        if (e) e.stopPropagation();
+        const now = performance.now();
+        if (now - lastFire < 240) return;
+        lastFire = now;
+        handler(e);
       };
+      el.addEventListener('pointerdown', e => {
+        e.stopPropagation();
+        isDragging = false;
+      });
+      el.addEventListener('pointerup', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        fire(e);
+      });
+      el.addEventListener('click', fire);
+    }
 
-      document.getElementById('btn-close-settings').onclick = closeAllModals;
-      document.getElementById('btn-close-daily').onclick = closeAllModals;
-      document.getElementById('btn-close-vault').onclick = closeAllModals;
+    function openSettingsModal() {
+      try { renderPalettePreview(); } catch (e) {}
+      const sel = document.getElementById('sel-color-mode');
+      if (sel) sel.value = State.colorMode || 'vivid';
+      const modal = document.getElementById('modal-settings');
+      if (modal) modal.classList.add('open');
+    }
+
+    function bindUiEvents() {
+      bindTap('btn-undo', useUndo);
+      bindTap('btn-magnet', useMagnet);
+      bindTap('btn-shuffle', useShuffle);
+
+      bindTap('btn-daily', openDailyModal);
+      bindTap('btn-vault', openVaultModal);
+      bindTap('btn-settings', openSettingsModal);
+
+      bindTap('btn-close-settings', closeAllModals);
+      bindTap('btn-close-daily', closeAllModals);
+      bindTap('btn-close-vault', closeAllModals);
+
+      // Permitir cerrar Ajustes / Diario / Boveda tocando fuera de la tarjeta
+      ['modal-settings', 'modal-daily', 'modal-vault'].forEach(mid => {
+        const bd = document.getElementById(mid);
+        if (bd) {
+          bd.addEventListener('click', e => {
+            if (e.target === bd) closeAllModals();
+          });
+        }
+      });
 
       document.getElementById('btn-play-daily').onclick = () => loadRound(true);
       document.getElementById('btn-play-classic').onclick = () => loadRound(false);
@@ -3629,6 +3743,10 @@
           const anyOpen = document.querySelector('.modal-backdrop.open');
           if (anyOpen && anyOpen.id !== 'modal-win' && anyOpen.id !== 'modal-rescue') closeAllModals();
           else if (!anyOpen) window.Capacitor.Plugins.App.exitApp();
+        });
+        window.Capacitor.Plugins.App.addListener('appStateChange', state => {
+          if (state && state.isActive === false) pauseEngineForBackground();
+          else resumeEngineFromBackground();
         });
       }
     }

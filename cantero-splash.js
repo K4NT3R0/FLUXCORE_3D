@@ -2,7 +2,7 @@
   'use strict';
 
   /* =========================================================================
-     EDICIONES KANTERO / CANTERO — ANIMATED SPLASH SCREEN (1,5 s EXACTOS)
+     EDICIONES KANTERO — ANIMATED SPLASH SCREEN (1,5 s EXACTOS)
      Adaptado a la estética y texturas de FLUXCORE 3D
      ========================================================================= */
   const USER_CFG = window.CANTERO_SPLASH_CONFIG || {};
@@ -781,15 +781,35 @@
   /* =========================================================================
      FINALIZACIÓN Y EVENTO PÚBLICO
      ========================================================================= */
+  function releaseSplashBitmaps() {
+    // Liberar bitmaps temporales tras los 1,5 s para cumplimiento estricto de Memoria P90 (<200 MB)
+    try {
+      maskCanvas.width = 1; maskCanvas.height = 1;
+      compCanvas.width = 1; compCanvas.height = 1;
+      canvas.width = 1; canvas.height = 1;
+      if (logoSource && !logoIsOriginalImg) {
+        logoSource.width = 1; logoSource.height = 1;
+        logoSource = null;
+      }
+    } catch (_) {}
+  }
+
   function finishSplash() {
     if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
     if (reducedTimer !== null) { clearTimeout(reducedTimer); reducedTimer = null; }
     stopAllAudio();
     overlay.style.opacity = '0';
     overlay.classList.add('is-hidden');
+    releaseSplashBitmaps();
     window._canteroSplashDone = true;
     window.dispatchEvent(new CustomEvent('cantero-splash-end'));
   }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && !overlay.classList.contains('is-hidden')) {
+      finishSplash();
+    }
+  });
 
   function drawLogoOnCtx(targetCtx, x, y, w, h) {
     if (!logoSource) return;
