@@ -224,8 +224,14 @@ jobs:
                   1
               )
 
-          # Inyectar signingConfigs leyendo variables de entorno (seguro para PKCS12 y simbolos como '!' o '$')
+          # Inyectar signingConfig DENTRO de buildTypes.release PRIMERO, y luego signingConfigs antes de buildTypes
           if "signingConfigs {" not in g:
+              g = re.sub(
+                  r"(buildTypes\s*\{\s*release\s*\{)",
+                  r"\1\n            signingConfig signingConfigs.release",
+                  g,
+                  count=1
+              )
               sc_block = "\n".join([
                   "    signingConfigs {",
                   "        release {",
@@ -241,15 +247,11 @@ jobs:
                   "    buildTypes {"
               ])
               g = g.replace("    buildTypes {", sc_block, 1)
-              g = re.sub(
-                  r"(release\s*\{)",
-                  r"\1\n            signingConfig signingConfigs.release",
-                  g,
-                  count=1
-              )
 
           with open(gradle_path, "w", encoding="utf-8") as f:
               f.write(g)
+          assert "signingConfig signingConfigs.release" in g.split("buildTypes")[1], "signingConfig mal ubicado!"
+          assert "signingConfig " not in g.split("buildTypes")[0], "signingConfig mal ubicado dentro de signingConfigs!"
 
           # 6. proguard-rules.pro (R8 >25% ofuscacion sin romper Capacitor 6, AdMob 6, UMP ni puentes JS)
           pg_rules = "\n".join([
