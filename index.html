@@ -16,8 +16,8 @@
       --bg-top: #040916;
       --bg-mid: #0a1530;
       --bg-bot: #050a18;
-      --panel: rgba(13, 25, 52, 0.80);
-      --panel-border: rgba(125, 211, 252, 0.22);
+      --panel: rgba(13, 25, 52, 0.84);
+      --panel-border: rgba(125, 211, 252, 0.24);
       --text: #f8fafc;
       --muted: #94a3b8;
       --cyan: #00e5ff;
@@ -90,10 +90,10 @@
     .hud-top {
       position: relative;
       z-index: 20;
-      padding: 6px 16px 0;
+      padding: 6px 14px 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       pointer-events: none;
     }
 
@@ -109,15 +109,15 @@
     .pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: var(--panel);
       border: 1px solid var(--panel-border);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 700;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
       letter-spacing: 0.2px;
       color: var(--text);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
@@ -134,11 +134,11 @@
 
     .level-badge {
       background: linear-gradient(135deg, rgba(0,229,255,0.24), rgba(59,130,246,0.18));
-      border-color: rgba(56, 189, 248, 0.42);
+      border-color: rgba(56, 189, 248, 0.44);
     }
     .level-badge.daily-active {
-      background: linear-gradient(135deg, rgba(251,191,36,0.3), rgba(245,158,11,0.18));
-      border-color: rgba(251, 191, 36, 0.6);
+      background: linear-gradient(135deg, rgba(251,191,36,0.32), rgba(245,158,11,0.2));
+      border-color: rgba(251, 191, 36, 0.65);
       color: #fef08a;
     }
 
@@ -171,8 +171,8 @@
 
     .notif-dot {
       position: absolute;
-      top: 3px;
-      right: 3px;
+      top: 4px;
+      right: 4px;
       width: 9px;
       height: 9px;
       border-radius: 50%;
@@ -189,28 +189,29 @@
     .top-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
-    /* FLOW GATES */
+    /* FLOW GATES + NEXT QUEUE PREVIEW */
     .gates-row {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       pointer-events: auto;
     }
 
     .flow-gate {
-      flex: 0 1 162px;
+      flex: 1 1 136px;
+      max-width: 152px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 7px 11px;
+      gap: 6px;
+      padding: 7px 9px;
       border-radius: 16px;
-      background: rgba(9, 18, 40, 0.86);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 18, 40, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
       backdrop-filter: blur(12px);
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44);
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
@@ -224,11 +225,11 @@
       border-radius: 8px;
       flex-shrink: 0;
       box-shadow: inset 0 2px 5px rgba(255,255,255,0.48), 0 0 14px currentColor;
-      border: 1.5px solid rgba(255,255,255,0.55);
+      border: 1.5px solid rgba(255,255,255,0.58);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(0,0,0,0.85);
@@ -236,67 +237,169 @@
 
     .gate-pips {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex: 1;
       justify-content: center;
     }
 
     .gate-pip {
-      width: 14px;
-      height: 14px;
-      border-radius: 5px;
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.18);
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease;
     }
     .gate-pip.filled {
       transform: scale(1.1);
-      border-color: rgba(255, 255, 255, 0.8);
+      border-color: rgba(255, 255, 255, 0.82);
       box-shadow: 0 0 10px currentColor;
     }
 
     .gate-tag {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       color: var(--muted);
-      min-width: 22px;
+      min-width: 20px;
       text-align: right;
     }
 
-    /* PROGRESS + COMBO STRIP */
+    /* NEXT GATE PREVIEW BADGE */
+    .next-gate-box {
+      flex: 0 0 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px 5px;
+      border-radius: 13px;
+      background: rgba(8, 16, 36, 0.9);
+      border: 1px dashed rgba(125, 211, 252, 0.42);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+    .next-gate-lbl {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+    .next-gate-orb {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(255,255,255,0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+      transition: transform 0.2s ease;
+    }
+
+    /* SUB-STRIP: FLUX PULSE METER + REMAINING COUNT */
     .sub-strip {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      min-height: 20px;
+      gap: 9px;
+      min-height: 28px;
+      pointer-events: auto;
     }
 
-    .progress-track {
-      width: 150px;
-      height: 5px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, var(--cyan), var(--gold));
-      transition: width 0.25s ease;
-    }
-
-    .remaining-lbl {
+    .flux-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(8, 16, 36, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.4px;
+      font-weight: 800;
+      color: #bae6fd;
+      cursor: default;
+      touch-action: manipulation;
+      transition: transform 0.16s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
+
+    .flux-pips {
+      display: flex;
+      gap: 3px;
+    }
+    .flux-pip {
+      width: 10px;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .flux-pip.lit {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .flux-meter.ready {
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(251,191,36,0.95), rgba(245,158,11,0.95));
+      border-color: #fef08a;
+      color: #0f172a;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.72);
+      animation: pulseReady 1.05s ease-in-out infinite;
+    }
+    .flux-meter.armed {
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff2e63, #ff8a00);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(255, 46, 99, 0.85);
+      transform: scale(1.06);
+    }
+    @keyframes pulseReady {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .remaining-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      background: rgba(8, 16, 36, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    #flux-armed-banner {
+      position: fixed;
+      top: 152px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      pointer-events: none;
+      opacity: 0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255,46,99,0.95), rgba(255,138,0,0.95));
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      box-shadow: 0 6px 24px rgba(255, 46, 99, 0.55);
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    #flux-armed-banner.show { opacity: 1; }
 
     #combo-banner {
       position: fixed;
-      top: 138px;
+      top: 152px;
       left: 50%;
       transform: translateX(-50%) scale(0.75);
       z-index: 15;
@@ -322,55 +425,76 @@
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, 118px);
+      transform: translate(-50%, 126px);
       z-index: 12;
       pointer-events: none;
-      background: rgba(6, 15, 36, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.48);
+      background: rgba(6, 15, 36, 0.90);
+      border: 1px solid rgba(56, 189, 248, 0.5);
       color: #e0f2fe;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 7px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.48);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
       opacity: 0;
       transition: opacity 0.3s ease;
-      white-space: nowrap;
+      max-width: 92vw;
+      text-align: center;
     }
     #hint-chip.show { opacity: 1; }
 
-    /* BOTTOM HUD (TRAY + BOOSTERS) */
+    /* BOTTOM HUD (5-SLOT DEADLY STASIS TRAY + 6th AD SLOT + BOOSTERS) */
     .hud-bottom {
       position: relative;
-      z-index: 10;
+      z-index: 16;
       padding: 0 12px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       pointer-events: none;
     }
 
+    .tray-wrap {
+      width: 100%;
+      max-width: 368px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      pointer-events: auto;
+    }
+
+    .tray-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    .tray-meta span.warn { color: #fb7185; }
+
     .tray-shell {
       width: 100%;
-      max-width: 392px;
-      padding: 9px 10px;
+      padding: 8px 9px;
       border-radius: 20px;
-      background: rgba(9, 18, 40, 0.88);
-      border: 1.5px solid rgba(148, 163, 184, 0.26);
+      background: rgba(9, 18, 40, 0.90);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.54);
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      pointer-events: auto;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
       transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
     .tray-shell.danger {
-      border-color: rgba(255, 46, 99, 0.92);
-      box-shadow: 0 0 24px rgba(255, 46, 99, 0.55), 0 10px 28px rgba(0, 0, 0, 0.5);
+      border-color: rgba(255, 46, 99, 0.94);
+      box-shadow: 0 0 24px rgba(255, 46, 99, 0.58), 0 10px 28px rgba(0, 0, 0, 0.52);
       animation: dangerPulse 0.85s ease-in-out infinite;
     }
 
@@ -383,7 +507,7 @@
       aspect-ratio: 1 / 1;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.05);
-      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border: 1.5px solid rgba(255, 255, 255, 0.11);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -391,28 +515,41 @@
       transition: transform 0.18s ease, border-color 0.2s ease;
     }
 
+    .tray-slot.sealed-bomb {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(239, 68, 68, 0.28),
+        rgba(239, 68, 68, 0.28) 6px,
+        rgba(15, 23, 42, 0.85) 6px,
+        rgba(15, 23, 42, 0.85) 12px
+      );
+      border: 1.5px solid rgba(239, 68, 68, 0.85);
+      font-size: 16px;
+    }
+
     .tray-slot.locked-extra {
-      background: linear-gradient(135deg, rgba(251,191,36,0.14), rgba(245,158,11,0.06));
-      border: 1.5px dashed rgba(251, 191, 36, 0.58);
+      background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(245,158,11,0.06));
+      border: 1.5px dashed rgba(251, 191, 36, 0.62);
       cursor: pointer;
       flex-direction: column;
       gap: 1px;
       color: #fde68a;
       font-size: 13px;
       font-weight: 800;
+      touch-action: manipulation;
     }
     .tray-slot.locked-extra small {
       font-size: 8px;
       letter-spacing: 0.3px;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .tray-block {
       width: 80%;
       height: 80%;
       border-radius: 9px;
-      border: 1.5px solid rgba(255, 255, 255, 0.65);
-      box-shadow: inset 0 3px 6px rgba(255,255,255,0.45), 0 4px 12px rgba(0,0,0,0.42);
+      border: 1.5px solid rgba(255, 255, 255, 0.68);
+      box-shadow: inset 0 3px 6px rgba(255,255,255,0.45), 0 4px 12px rgba(0,0,0,0.44);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -423,6 +560,11 @@
       animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
+    .tray-block.next-match {
+      box-shadow: 0 0 12px #fde047, inset 0 3px 6px rgba(255,255,255,0.5);
+      border-color: #fef08a;
+    }
+
     @keyframes popIn {
       0% { transform: scale(0.3); opacity: 0.3; }
       100% { transform: scale(1); opacity: 1; }
@@ -431,7 +573,7 @@
     /* BOOSTERS BAR */
     .boosters-row {
       width: 100%;
-      max-width: 392px;
+      max-width: 368px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
@@ -443,8 +585,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      padding: 9px 8px;
+      gap: 6px;
+      padding: 10px 8px;
       border-radius: 15px;
       background: var(--panel);
       border: 1px solid var(--panel-border);
@@ -480,7 +622,7 @@
       background: linear-gradient(135deg, var(--gold), #f59e0b);
     }
 
-    /* FLOATING FLYING CHIP OVERLAY */
+    /* FLOATING FX OVERLAY */
     #fx-layer {
       position: fixed;
       inset: 0;
@@ -532,7 +674,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(2, 6, 20, 0.76);
+      background: rgba(2, 6, 20, 0.78);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
@@ -564,28 +706,47 @@
     }
 
     .modal-icon {
-      font-size: 46px;
+      font-size: 44px;
       line-height: 1;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      font-size: 34px;
+      margin-bottom: 8px;
+    }
+    .stars-row span {
+      opacity: 0.22;
+      filter: grayscale(1);
+      transform: scale(0.85);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+    }
+    .stars-row span.lit {
+      opacity: 1;
+      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.85));
+      transform: scale(1.1);
+    }
+
     .modal-title {
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 900;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       letter-spacing: 0.2px;
     }
     .modal-sub {
       font-size: 13px;
       color: var(--muted);
       line-height: 1.45;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
     .stat-box {
       background: rgba(255,255,255,0.05);
@@ -731,7 +892,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      max-height: 240px;
+      max-height: 220px;
       overflow-y: auto;
       margin-bottom: 14px;
     }
@@ -754,15 +915,32 @@
     .relic-name { font-size: 10px; font-weight: 700; color: var(--muted); }
     .relic-card.unlocked .relic-name { color: #fef08a; }
 
+    .rules-list {
+      text-align: left;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .rules-list div {
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 8px 10px;
+      border-radius: 12px;
+    }
+
     /* TOAST */
     #toast {
       position: fixed;
-      bottom: calc(158px + var(--ad-banner-h));
+      bottom: calc(166px + var(--ad-banner-h));
       left: 50%;
       transform: translateX(-50%) translateY(16px);
       z-index: 70;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.5);
       color: #f8fafc;
       font-size: 12px;
       font-weight: 700;
@@ -771,8 +949,9 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.22s ease;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.48);
     }
     #toast.show {
       opacity: 1;
@@ -843,6 +1022,7 @@
   <div id="canvas-wrap"><canvas id="gl-canvas"></canvas></div>
   <canvas id="celebration-canvas"></canvas>
   <div id="fx-layer"></div>
+  <div id="flux-armed-banner">⚡ PULSO FLUX ACTIVO — TOCA CUALQUIER BLOQUE</div>
   <div id="combo-banner">COMBO x2</div>
   <div id="hint-chip"></div>
   <div id="toast"></div>
@@ -864,10 +1044,12 @@
             <span>☀️</span>
             <span class="notif-dot" id="daily-dot"></span>
           </button>
+          <button type="button" class="icon-btn" id="btn-help" aria-label="Reglas Tácticas" title="Cómo jugar">❓</button>
           <button type="button" class="icon-btn" id="btn-settings" aria-label="Ajustes" title="Ajustes">⚙️</button>
         </div>
       </div>
 
+      <!-- 2 ACTIVE FLOW GATES + NEXT GATE QUEUE PREVIEW -->
       <div class="gates-row" id="gates-row">
         <div class="flow-gate" id="gate-0">
           <div class="gate-orb" id="gate-0-orb"></div>
@@ -876,6 +1058,12 @@
           </div>
           <div class="gate-tag" id="gate-0-tag">0/3</div>
         </div>
+
+        <div class="next-gate-box" id="next-gate-box" title="Próxima Compuerta">
+          <div class="next-gate-lbl" data-i18n="nextShort">SIG.</div>
+          <div class="next-gate-orb" id="next-gate-orb"></div>
+        </div>
+
         <div class="flow-gate" id="gate-1">
           <div class="gate-orb" id="gate-1-orb"></div>
           <div class="gate-pips" id="gate-1-pips">
@@ -885,27 +1073,40 @@
         </div>
       </div>
 
+      <!-- FLUX PULSE METER + REMAINING BLOCKS -->
       <div class="sub-strip">
-        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-        <div class="remaining-lbl" id="lbl-remaining">24</div>
+        <button type="button" class="flux-meter" id="btn-flux-pulse">
+          <span id="flux-label">⚡ FLUX</span>
+          <div class="flux-pips" id="flux-pips">
+            <div class="flux-pip"></div><div class="flux-pip"></div><div class="flux-pip"></div>
+            <div class="flux-pip"></div><div class="flux-pip"></div><div class="flux-pip"></div>
+          </div>
+        </button>
+        <div class="remaining-pill"><span>🧊</span><span id="lbl-remaining">18</span></div>
       </div>
     </header>
 
     <footer class="hud-bottom">
-      <div class="tray-shell" id="tray-shell"></div>
+      <div class="tray-wrap">
+        <div class="tray-meta">
+          <span data-i18n="trayTitle">Bandeja de espera (no fusiona)</span>
+          <span id="lbl-tray-count">0 / 5</span>
+        </div>
+        <div class="tray-shell" id="tray-shell"></div>
+      </div>
 
       <div class="boosters-row">
-        <button class="booster-btn" id="btn-undo">
+        <button type="button" class="booster-btn" id="btn-undo">
           <span class="b-icon">↩️</span>
           <span data-i18n="undo">Deshacer</span>
           <span class="b-badge" id="badge-undo">3</span>
         </button>
-        <button class="booster-btn" id="btn-magnet">
+        <button type="button" class="booster-btn" id="btn-magnet">
           <span class="b-icon">🧲</span>
           <span data-i18n="magnet">Imán</span>
           <span class="b-badge" id="badge-magnet">2</span>
         </button>
-        <button class="booster-btn" id="btn-shuffle">
+        <button type="button" class="booster-btn" id="btn-shuffle">
           <span class="b-icon">🔀</span>
           <span data-i18n="shuffle">Barajar</span>
           <span class="b-badge" id="badge-shuffle">2</span>
@@ -914,20 +1115,22 @@
     </footer>
   </div>
 
-  <!-- VICTORY MODAL -->
+  <!-- VICTORY MODAL (WITH 1-3 STARS MASTERY RATING) -->
   <div class="modal-backdrop" id="modal-win">
     <div class="modal-card">
-      <div class="modal-icon" id="win-icon">🌠</div>
+      <div class="stars-row" id="win-stars">
+        <span>⭐</span><span>⭐</span><span>⭐</span>
+      </div>
       <div class="modal-title" id="win-title">¡NÚCLEO LIBERADO!</div>
-      <div class="modal-sub" id="win-sub">Has desmontado toda la estructura.</div>
+      <div class="modal-sub" id="win-sub">Maestría táctica.</div>
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-val" id="win-coins">+45</div><div class="stat-lbl" data-i18n="coins">Gemas</div></div>
-        <div class="stat-box"><div class="stat-val" id="win-combo">x3</div><div class="stat-lbl" data-i18n="maxCombo">Combo Máx</div></div>
+        <div class="stat-box"><div class="stat-val" id="win-peak">1/5</div><div class="stat-lbl" data-i18n="peakTray">Pico Bandeja</div></div>
         <div class="stat-box"><div class="stat-val" id="win-time">0:42</div><div class="stat-lbl" data-i18n="time">Tiempo</div></div>
       </div>
       <div class="btn-stack">
-        <button class="btn-gold" id="btn-win-double">🎬 x2 Gemas (Anuncio)</button>
-        <button class="btn-primary" id="btn-win-next">Siguiente Nivel ▶</button>
+        <button type="button" class="btn-gold" id="btn-win-double">🎬 x2 Gemas (Anuncio)</button>
+        <button type="button" class="btn-primary" id="btn-win-next">Siguiente Nivel ▶</button>
       </div>
     </div>
   </div>
@@ -936,12 +1139,23 @@
   <div class="modal-backdrop" id="modal-rescue">
     <div class="modal-card">
       <div class="modal-icon">⚡</div>
-      <div class="modal-title" id="rescue-title">¡CASI LO LOGRAS!</div>
-      <div class="modal-sub" id="rescue-sub">Tu bandeja de estasis se ha llenado. Despeja 3 piezas y desbloquea el 7.º hueco para continuar.</div>
+      <div class="modal-title" id="rescue-title">¡BANDEJA COLAPSADA!</div>
+      <div class="modal-sub" id="rescue-sub">Tu bandeja de espera está llena. Vacía un trío y abre el 6.º hueco para remontar.</div>
       <div class="btn-stack">
-        <button class="btn-gold" id="btn-rescue-ad">🎬 Rescate Gratis (+7.º Hueco)</button>
-        <button class="btn-primary" id="btn-rescue-coins">💎 Despejar por 80 Gemas</button>
-        <button class="btn-ghost" id="btn-rescue-retry">🔄 Reintentar nivel</button>
+        <button type="button" class="btn-gold" id="btn-rescue-ad">🎬 Rescate Gratis (+6.º Hueco)</button>
+        <button type="button" class="btn-primary" id="btn-rescue-coins">💎 Despejar por 80 Gemas</button>
+        <button type="button" class="btn-ghost" id="btn-rescue-retry">🔄 Reintentar nivel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TACTICAL HELP MODAL -->
+  <div class="modal-backdrop" id="modal-help">
+    <div class="modal-card">
+      <div class="modal-title" style="margin-bottom:10px;" data-i18n="helpTitle">CÓMO JUGAR — FLUXCORE 2.0</div>
+      <div class="rules-list" id="rules-list"></div>
+      <div class="btn-stack">
+        <button type="button" class="btn-primary" id="btn-close-help" data-i18n="close">Entendido</button>
       </div>
     </div>
   </div>
@@ -964,23 +1178,23 @@
 
       <div class="setting-row">
         <span data-i18n="sound">🔊 Sonido ASMR</span>
-        <button class="toggle on" id="tog-sound"></button>
+        <button type="button" class="toggle on" id="tog-sound"></button>
       </div>
       <div class="setting-row">
         <span data-i18n="haptics">📳 Vibración háptica</span>
-        <button class="toggle on" id="tog-haptics"></button>
+        <button type="button" class="toggle on" id="tog-haptics"></button>
       </div>
       <div class="setting-row">
         <span data-i18n="langLbl">🌐 Idioma</span>
-        <button class="pill pill-btn" id="btn-lang" style="padding:4px 10px;font-size:12px;">ES</button>
+        <button type="button" class="pill pill-btn" id="btn-lang" style="padding:4px 10px;font-size:12px;">ES</button>
       </div>
       <div class="btn-stack" style="margin-top:10px;">
-        <button class="btn-ghost" id="btn-replay-splash" data-i18n="replaySplash">✏️ Ver intro Ediciones Kantero</button>
-        <button class="btn-ghost" id="btn-restart-level" data-i18n="restart">🔄 Reiniciar nivel actual</button>
-        <button class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
-        <button class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
+        <button type="button" class="btn-ghost" id="btn-replay-splash" data-i18n="replaySplash">✏️ Ver intro Ediciones Kantero</button>
+        <button type="button" class="btn-ghost" id="btn-restart-level" data-i18n="restart">🔄 Reiniciar nivel actual</button>
+        <button type="button" class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
+        <button type="button" class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
       </div>
-      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v1.5 · Ediciones Kantero (K4NT3R0)</p>
+      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v2.0 Táctico · Ediciones Kantero (K4NT3R0)</p>
     </div>
   </div>
 
@@ -989,16 +1203,16 @@
     <div class="modal-card">
       <div class="modal-icon">☀️</div>
       <div class="modal-title" data-i18n="dailyTitle">NÚCLEO DIARIO</div>
-      <div class="modal-sub" id="daily-sub">Un núcleo 3D único cada día, idéntico en todo el mundo.</div>
+      <div class="modal-sub" id="daily-sub">Un núcleo táctico único cada día, idéntico en todo el mundo.</div>
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-val" id="daily-streak-val">0</div><div class="stat-lbl" data-i18n="streak">Racha</div></div>
         <div class="stat-box"><div class="stat-val" id="daily-date-val">--</div><div class="stat-lbl" data-i18n="today">Hoy</div></div>
         <div class="stat-box"><div class="stat-val" id="daily-status-val">⏳</div><div class="stat-lbl" data-i18n="status">Estado</div></div>
       </div>
       <div class="btn-stack">
-        <button class="btn-gold" id="btn-play-daily" data-i18n="playDaily">Jugar Núcleo de Hoy</button>
-        <button class="btn-ghost" id="btn-play-classic" data-i18n="backClassic">Volver al Modo Campaña</button>
-        <button class="btn-ghost" id="btn-close-daily" data-i18n="close">Cerrar</button>
+        <button type="button" class="btn-gold" id="btn-play-daily" data-i18n="playDaily">Jugar Núcleo de Hoy</button>
+        <button type="button" class="btn-ghost" id="btn-play-classic" data-i18n="backClassic">Volver al Modo Campaña</button>
+        <button type="button" class="btn-ghost" id="btn-close-daily" data-i18n="close">Cerrar</button>
       </div>
     </div>
   </div>
@@ -1007,15 +1221,15 @@
   <div class="modal-backdrop" id="modal-vault">
     <div class="modal-card">
       <div class="modal-title" style="margin-bottom:4px;" data-i18n="vaultTitle">BÓVEDA DE RELIQUIAS</div>
-      <div class="modal-sub" id="vault-sub">Completa niveles para desbloquear artefactos energéticos.</div>
+      <div class="modal-sub" id="vault-sub">⭐ 0 estrellas · Completa niveles para desbloquear reliquias.</div>
       <div class="relic-grid" id="relic-grid"></div>
       <div class="btn-stack">
-        <button class="btn-primary" id="btn-close-vault" data-i18n="close">Cerrar</button>
+        <button type="button" class="btn-primary" id="btn-close-vault" data-i18n="close">Cerrar</button>
       </div>
     </div>
   </div>
 
-  <!-- TEST AD SIMULATION MODAL (ONLY IN WEB BROWSER WITHOUT CAPACITOR) -->
+  <!-- TEST AD SIMULATION MODAL (WEB FALLBACK ONLY) -->
   <div class="modal-backdrop" id="modal-sim-ad">
     <div class="modal-card">
       <div class="modal-icon">🎬</div>
@@ -1211,29 +1425,34 @@
     window.FluxCoreAds = AdBridge;
 
     // =========================================================================
-    // 2. I18N (ESPAÑOL + ENGLISH)
+    // 2. I18N (ESPAÑOL + ENGLISH) — FLUXCORE 2.0 TACTICAL EDITION
     // =========================================================================
     const I18N = {
       es: {
         level: 'NIVEL',
         daily: 'DIARIO',
+        nextShort: 'SIG.',
+        trayTitle: 'Bandeja de espera (no fusiona)',
         undo: 'Deshacer',
         magnet: 'Imán',
         shuffle: 'Barajar',
         coins: 'Gemas',
-        maxCombo: 'Combo Máx',
+        peakTray: 'Pico Bandeja',
         time: 'Tiempo',
         winTitle: '¡NÚCLEO LIBERADO!',
         winDaily: '¡NÚCLEO DIARIO COMPLETADO!',
-        winSub: '¡El núcleo ha despegado hacia las estrellas!',
+        win3: '★★★ ¡MAESTRÍA TÁCTICA! (+30 💎)',
+        win2: '★★☆ ¡DESMONTAJE LIMPIO! (+15 💎)',
+        win1: '★☆☆ ¡SUPERVIVIENTE! Intenta usar ≤2 huecos.',
         doubleBtn: '🎬 x2 Gemas (Anuncio)',
         nextBtn: 'Siguiente Nivel ▶',
         backCampaign: 'Volver a Campaña ▶',
-        rescueTitle: '¡CASI LO LOGRAS!',
-        rescueSub: 'Bandeja llena. Despeja un trío al instante y abre el 7.º hueco.',
-        rescueAd: '🎬 Rescate Gratis (+7.º Hueco)',
+        rescueTitle: '¡BANDEJA COLAPSADA!',
+        rescueSub: 'Los 5 huecos de espera están llenos. Despeja un color y desbloquea el 6.º hueco para remontar.',
+        rescueAd: '🎬 Rescate Gratis (+6.º Hueco)',
         rescueCoins: '💎 Despejar por 80 Gemas',
         retry: '🔄 Reintentar nivel',
+        helpTitle: 'CÓMO JUGAR — FLUXCORE 2.0',
         settings: 'Ajustes',
         colorModeLbl: '🎨 Colores / Visión',
         optVivid: 'Vivos (Estándar)',
@@ -1248,49 +1467,69 @@
         adPrivacy: '🛡️ Privacidad de anuncios',
         close: 'Continuar',
         dailyTitle: 'NÚCLEO DIARIO',
-        dailySub: 'Un núcleo 3D único cada día, idéntico en todo el mundo.',
+        dailySub: 'Un puzle táctico único cada día, idéntico en todo el mundo.',
         streak: 'Racha',
         today: 'Hoy',
         status: 'Estado',
         playDaily: 'Jugar Núcleo de Hoy',
         backClassic: 'Volver al Modo Campaña',
         vaultTitle: 'BÓVEDA DE RELIQUIAS',
-        vaultSub: 'Cada 3 niveles desbloqueas un artefacto energético.',
-        hintDrag: '👆 Arrastra para girar · Toca bloques exteriores',
-        hintGate: '✨ ¡Los colores de arriba entran directo sin gastar bandeja!',
-        hintFrozen: '❄️ Despeja 2 bloques vecinos para romper el hielo',
-        hintMystery: '❓ Expón caras libres para revelar bloques misteriosos',
-        blockedMsg: 'Bloqueado — despeja primero un eje exterior',
+        hintLv1: '➡️ Cada bloque solo sale hacia donde apunta su flecha',
+        hintLv2: '⚠️ La bandeja NO fusiona: solo destruyen las Compuertas de arriba',
+        hintLv3: '👀 Mira el color SIG. para aparcar piezas con cabeza',
+        hintLv4: '❄️ Hielo en piezas llave: despeja 2 vecinos para romperlo',
+        hintLv7: '💣 Bomba: extráela antes de 0 o sellará 1 hueco de tu bandeja',
+        hintLv10: '🔗 Gemelos salen a la vez · ↻ Rotadores giran flecha cada 2 toques',
+        blockedArrow: '⛔ Flecha bloqueada — quita primero el bloque que estorba',
         frozenMsg: '❄️ Congelado — despeja bloques vecinos para agrietarlo',
+        bombDefused: '💣 ¡Bomba desactivada! +15 💎',
+        bombExploded: '💥 ¡Bomba detonada! 1 hueco de bandeja sellado 🔒',
+        twinPulled: '🔗 ¡Extracción gemela simultánea!',
+        rotatorsTurned: '↻ Bloques rotadores giraron 90°',
+        fluxReady: '⚡ ¡PULSO FLUX LISTO! Tócalo para vaporizar cualquier bloqueo',
+        fluxArmedBanner: '⚡ PULSO FLUX ACTIVO — TOCA CUALQUIER BLOQUE',
+        fluxUsed: '⚡ ¡PULSO FLUX! Bloqueo vaporizado en cadena',
         noUndo: 'Nada que deshacer todavía',
         noCoins: 'Gemas insuficientes — prueba con anuncio gratis',
         adUnavailable: 'Anuncio no disponible ahora, inténtalo de nuevo',
-        extraSlotOk: '¡7.º hueco desbloqueado para esta partida!',
-        shuffled: 'Colores reorganizados ✨',
-        magnetUsed: '¡Imán activado! 🧲',
+        extraSlotOk: '¡6.º hueco de espera desbloqueado!',
+        shuffled: 'Colores y rutas reorganizados ✨',
+        magnetUsed: '¡Imán táctico activado! 🧲',
         colorChanged: 'Paleta visual actualizada 🎨',
-        simAdTitle: 'Anuncio Bonificado (Prueba Web)'
+        simAdTitle: 'Anuncio Bonificado (Prueba Web)',
+        rules: [
+          '<b>1. Flechas direccionales (➡️):</b> Cada bloque solo puede salir en el sentido de su flecha. Si hay otro bloque delante, primero debes apartarlo.',
+          '<b>2. Bandeja de espera mortal (5 huecos):</b> Solo las 2 Compuertas de arriba destruyen bloques. Si sacas otro color, queda bloqueado en la bandeja hasta que su color salga arriba.',
+          '<b>3. Previsión (SIG.):</b> Fíjate en el color siguiente entre las compuertas para decidir qué bloque merece la pena aparcar en bandeja.',
+          '<b>4. Pulso Flux (⚡):</b> Encadena 6 aciertos directos a compuerta sin usar bandeja para cargar un rayo gratis que destruye cualquier bloque difícil y su trío.',
+          '<b>5. Retos progresivos:</b> Hielo ❄️ (Nv.4), Bombas 💣 que sellan bandeja (Nv.7), Imanes Gemelos 🔗 y Rotadores ↻ (Nv.10).'
+        ]
       },
       en: {
         level: 'LEVEL',
         daily: 'DAILY',
+        nextShort: 'NEXT',
+        trayTitle: 'Holding Tray (does not merge)',
         undo: 'Undo',
         magnet: 'Magnet',
         shuffle: 'Shuffle',
         coins: 'Gems',
-        maxCombo: 'Max Combo',
+        peakTray: 'Peak Tray',
         time: 'Time',
         winTitle: 'CORE UNLOCKED!',
         winDaily: 'DAILY CORE COMPLETE!',
-        winSub: 'The core has launched into the stars!',
+        win3: '★★★ TACTICAL MASTERY! (+30 💎)',
+        win2: '★★☆ CLEAN DISMANTLE! (+15 💎)',
+        win1: '★☆☆ SURVIVOR! Aim for ≤2 tray slots.',
         doubleBtn: '🎬 x2 Gems (Ad)',
         nextBtn: 'Next Level ▶',
         backCampaign: 'Back to Campaign ▶',
-        rescueTitle: 'SO CLOSE!',
-        rescueSub: 'Stasis tray is full. Clear a trio instantly and unlock the 7th slot.',
-        rescueAd: '🎬 Free Rescue (+7th Slot)',
+        rescueTitle: 'TRAY OVERLOADED!',
+        rescueSub: 'All holding slots are full. Clear a matching trio and unlock the 6th slot to continue.',
+        rescueAd: '🎬 Free Rescue (+6th Slot)',
         rescueCoins: '💎 Clear for 80 Gems',
         retry: '🔄 Retry Level',
+        helpTitle: 'HOW TO PLAY — FLUXCORE 2.0',
         settings: 'Settings',
         colorModeLbl: '🎨 Colors / Vision',
         optVivid: 'Vivid (Standard)',
@@ -1305,44 +1544,59 @@
         adPrivacy: '🛡️ Ad Privacy',
         close: 'Continue',
         dailyTitle: 'DAILY CORE',
-        dailySub: 'One unique seeded 3D core every day, identical worldwide.',
+        dailySub: 'One unique tactical 3D puzzle every day, identical worldwide.',
         streak: 'Streak',
         today: 'Today',
         status: 'Status',
         playDaily: 'Play Today’s Core',
         backClassic: 'Back to Campaign',
         vaultTitle: 'RELICS VAULT',
-        vaultSub: 'Unlock a glowing energy relic every 3 completed levels.',
-        hintDrag: '👆 Drag to rotate · Tap outer blocks to extract',
-        hintGate: '✨ Top Flow Gate colors skip the tray completely!',
-        hintFrozen: '❄️ Extract 2 neighboring blocks to shatter ice',
-        hintMystery: '❓ Expose free sides to reveal mystery blocks',
-        blockedMsg: 'Blocked — clear an outer axis first',
+        hintLv1: '➡️ Blocks only slide out along their arrow direction',
+        hintLv2: '⚠️ Tray NEVER merges — only top Flow Gates clear blocks!',
+        hintLv3: '👀 Check NEXT color to park blocks strategically',
+        hintLv4: '❄️ Ice on key blocks: clear 2 neighbors to shatter',
+        hintLv7: '💣 Bomb: extract before 0 or it seals 1 tray slot!',
+        hintLv10: '🔗 Twins launch together · ↻ Rotators turn 90° every 2 moves',
+        blockedArrow: '⛔ Arrow blocked — clear the obstructing block first',
         frozenMsg: '❄️ Frozen — extract adjacent blocks to crack ice',
+        bombDefused: '💣 Bomb defused! +15 💎',
+        bombExploded: '💥 Bomb detonated! 1 tray slot permanently sealed 🔒',
+        twinPulled: '🔗 Twin simultaneous extraction!',
+        rotatorsTurned: '↻ Rotator arrows turned 90°',
+        fluxReady: '⚡ FLUX PULSE READY! Tap it to vaporize any blocker',
+        fluxArmedBanner: '⚡ FLUX PULSE ARMED — TAP ANY BLOCK',
+        fluxUsed: '⚡ FLUX PULSE! Chain-vaporized blocker trio',
         noUndo: 'Nothing to undo yet',
         noCoins: 'Not enough gems — try free ad rescue',
         adUnavailable: 'Ad unavailable right now, try again',
-        extraSlotOk: '7th tray slot unlocked for this round!',
-        shuffled: 'Colors shuffled ✨',
-        magnetUsed: 'Magnet activated! 🧲',
+        extraSlotOk: '6th holding slot unlocked!',
+        shuffled: 'Colors & routes reshuffled ✨',
+        magnetUsed: 'Tactical Magnet activated! 🧲',
         colorChanged: 'Visual palette updated 🎨',
-        simAdTitle: 'Rewarded Ad (Web Test)'
+        simAdTitle: 'Rewarded Ad (Web Test)',
+        rules: [
+          '<b>1. Directional Arrows (➡️):</b> Each block only exits along its arrow. If another block stands in front, remove it first.',
+          '<b>2. Deadly Holding Tray (5 slots):</b> Only the top 2 Flow Gates destroy blocks. Other colors wait in the tray until their gate appears.',
+          '<b>3. Foresight (NEXT):</b> Watch the next queued color between the gates to park matching blocks smartly.',
+          '<b>4. Flux Pulse (⚡):</b> Chain 6 direct gate hits without using the tray to earn a free zap that vaporizes any tricky block and its trio.',
+          '<b>5. Escalating Challenges:</b> Ice ❄️ (Lv.4), Bombs 💣 sealing slots (Lv.7), Twin Links 🔗 & Rotators ↻ (Lv.10).'
+        ]
       }
     };
 
     // =========================================================================
-    // 3. COLOR PALETTES (HYPER-VIVID + COLORBLIND OKABE-ITO + HIGH CONTRAST)
+    // 3. COLOR PALETTES (HYPER-VIVID + OKABE-ITO COLORBLIND + HIGH CONTRAST)
     // =========================================================================
     const COLOR_THEMES = {
       vivid: {
         symbols: false,
         colors: [
-          { id: 0, hex: '#00e5ff', num: 0x00e5ff, dark: '#008cb3', sym: '●' }, // Electric Cyan
-          { id: 1, hex: '#ff2457', num: 0xff2457, dark: '#b80030', sym: '▲' }, // Ruby Rose
-          { id: 2, hex: '#00e676', num: 0x00e676, dark: '#008c45', sym: '■' }, // Emerald Neon
-          { id: 3, hex: '#b63dff', num: 0xb63dff, dark: '#6d12b8', sym: '◆' }, // Royal Violet
-          { id: 4, hex: '#ffab00', num: 0xffab00, dark: '#b86e00', sym: '★' }, // Solar Gold
-          { id: 5, hex: '#2979ff', num: 0x2979ff, dark: '#0f47b8', sym: '✚' }  // Cobalt Sapphire
+          { id: 0, hex: '#00e5ff', num: 0x00e5ff, dark: '#008cb3', sym: '●' },
+          { id: 1, hex: '#ff2457', num: 0xff2457, dark: '#b80030', sym: '▲' },
+          { id: 2, hex: '#00e676', num: 0x00e676, dark: '#008c45', sym: '■' },
+          { id: 3, hex: '#b63dff', num: 0xb63dff, dark: '#6d12b8', sym: '◆' },
+          { id: 4, hex: '#ffab00', num: 0xffab00, dark: '#b86e00', sym: '★' },
+          { id: 5, hex: '#2979ff', num: 0x2979ff, dark: '#0f47b8', sym: '✚' }
         ]
       },
       vivid_symbols: {
@@ -1356,19 +1610,17 @@
           { id: 5, hex: '#2979ff', num: 0x2979ff, dark: '#0f47b8', sym: '✚' }
         ]
       },
-      // Scientifically validated Okabe-Ito colorblind-safe palette + crisp geometric symbols
       cb_symbols: {
         symbols: true,
         colors: [
-          { id: 0, hex: '#56b4e9', num: 0x56b4e9, dark: '#1e7ab3', sym: '●' }, // Sky Blue
-          { id: 1, hex: '#d55e00', num: 0xd55e00, dark: '#8f3b00', sym: '▲' }, // Vermilion
-          { id: 2, hex: '#009e73', num: 0x009e73, dark: '#006147', sym: '■' }, // Bluish Green
-          { id: 3, hex: '#cc79a7', num: 0xcc79a7, dark: '#8c3f6a', sym: '◆' }, // Reddish Purple
-          { id: 4, hex: '#f0e442', num: 0xf0e442, dark: '#b5a90e', sym: '★' }, // Bright Yellow
-          { id: 5, hex: '#0050b3', num: 0x0050b3, dark: '#002c66', sym: '✚' }  // Deep Blue
+          { id: 0, hex: '#56b4e9', num: 0x56b4e9, dark: '#1e7ab3', sym: '●' },
+          { id: 1, hex: '#d55e00', num: 0xd55e00, dark: '#8f3b00', sym: '▲' },
+          { id: 2, hex: '#009e73', num: 0x009e73, dark: '#006147', sym: '■' },
+          { id: 3, hex: '#cc79a7', num: 0xcc79a7, dark: '#8c3f6a', sym: '◆' },
+          { id: 4, hex: '#f0e442', num: 0xf0e442, dark: '#b5a90e', sym: '★' },
+          { id: 5, hex: '#0050b3', num: 0x0050b3, dark: '#002c66', sym: '✚' }
         ]
       },
-      // High Contrast + Symbols (even readable in grayscale / severe color vision deficiency)
       high_contrast: {
         symbols: true,
         colors: [
@@ -1382,18 +1634,12 @@
       }
     };
 
-    function getActiveTheme() {
-      return COLOR_THEMES[State.colorMode] || COLOR_THEMES.vivid;
-    }
-    function getPalette() {
-      return getActiveTheme().colors;
-    }
-    function useSymbols() {
-      return !!getActiveTheme().symbols;
-    }
+    function getActiveTheme() { return COLOR_THEMES[State.colorMode] || COLOR_THEMES.vivid; }
+    function getPalette() { return getActiveTheme().colors; }
+    function useSymbols() { return !!getActiveTheme().symbols; }
 
     // =========================================================================
-    // 4. PROCEDURAL ASMR WEB AUDIO SYNTHESIZER + CELEBRATION FANFARE + HAPTICS
+    // 4. PROCEDURAL ASMR WEB AUDIO SYNTHESIZER + TACTICAL FX + HAPTICS
     // =========================================================================
     const SoundEngine = (() => {
       let ctx = null;
@@ -1416,15 +1662,15 @@
       }
 
       function playExtract(isGate) {
-        haptic(12);
+        haptic(isGate ? 14 : 9);
         const c = ensure();
         if (!c) return;
         const now = c.currentTime;
         const osc = c.createOscillator();
         const gain = c.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(isGate ? 660 : 500, now);
-        osc.frequency.exponentialRampToValueAtTime(isGate ? 1020 : 220, now + 0.085);
+        osc.frequency.setValueAtTime(isGate ? 680 : 420, now);
+        osc.frequency.exponentialRampToValueAtTime(isGate ? 1080 : 210, now + 0.085);
         gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
         osc.connect(gain);
@@ -1441,14 +1687,70 @@
         const osc = c.createOscillator();
         const gain = c.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(145, now);
-        osc.frequency.exponentialRampToValueAtTime(72, now + 0.11);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(64, now + 0.12);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
         osc.connect(gain);
         gain.connect(c.destination);
         osc.start(now);
-        osc.stop(now + 0.13);
+        osc.stop(now + 0.14);
+      }
+
+      function playBombBoom() {
+        haptic([60, 40, 90]);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.35);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+
+      function playFluxZap() {
+        haptic([24, 20, 42]);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        [880, 1318.5, 1760].forEach((f, idx) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sawtooth';
+          const t0 = now + idx * 0.03;
+          osc.frequency.setValueAtTime(f, t0);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.45, t0 + 0.18);
+          gain.gain.setValueAtTime(0.11, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.22);
+        });
+      }
+
+      function playRotateTick() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(920, now);
+        osc.frequency.exponentialRampToValueAtTime(1240, now + 0.05);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.065);
       }
 
       function playFuse(comboIdx) {
@@ -1494,7 +1796,6 @@
         });
       }
 
-      // 1) Spin-up charge sound while core spins faster and faster
       function playCoreCharge() {
         haptic([20, 40, 25, 35, 30, 30, 45]);
         const c = ensure();
@@ -1521,14 +1822,12 @@
         osc2.stop(now + 0.95);
       }
 
-      // 2) Shooting-star whoosh + sparkling victory fanfare chord
       function playShootingStarFanfare() {
         haptic([40, 25, 30, 25, 85]);
         const c = ensure();
         if (!c) return;
         const now = c.currentTime;
 
-        // Whoosh sweep (filtered noise burst)
         const bufLen = Math.floor(c.sampleRate * 0.65);
         const buf = c.createBuffer(1, bufLen, c.sampleRate);
         const data = buf.getChannelData(0);
@@ -1548,7 +1847,6 @@
         nGain.connect(c.destination);
         noise.start(now);
 
-        // Sparkling festive arpeggio
         const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
         notes.forEach((f, idx) => {
           const osc = c.createOscillator();
@@ -1572,7 +1870,11 @@
         try { if (ctx && ctx.state === 'suspended' && window.FluxState && window.FluxState.sound) ctx.resume().catch(() => {}); } catch (e) {}
       }
 
-      return { playExtract, playBlocked, playFuse, playIceCrack, playCoreCharge, playShootingStarFanfare, haptic, suspend, resume };
+      return {
+        playExtract, playBlocked, playBombBoom, playFluxZap, playRotateTick,
+        playFuse, playIceCrack, playCoreCharge, playShootingStarFanfare,
+        haptic, suspend, resume
+      };
     })();
 
     // =========================================================================
@@ -1582,6 +1884,7 @@
     const DEFAULT_STATE = {
       level: 1,
       coins: 120,
+      totalStars: 0,
       undoCount: 3,
       magnetCount: 2,
       shuffleCount: 2,
@@ -1635,12 +1938,12 @@
       { ico: '💠', name: 'Prisma Alpha', lvl: 3 },
       { ico: '⚡', name: 'Bobina Flux',  lvl: 6 },
       { ico: '❄️', name: 'Cristal Cero', lvl: 9 },
-      { ico: '🔮', name: 'Orbe Cuántico', lvl: 12 },
-      { ico: '🌟', name: 'Núcleo Solar', lvl: 15 },
+      { ico: '💣', name: 'Núcleo Térmico', lvl: 12 },
+      { ico: '🔗', name: 'Enlace Dual', lvl: 15 },
       { ico: '🛸', name: 'Anillo Orbital', lvl: 18 },
       { ico: '👑', name: 'Corona Áurea', lvl: 21 },
       { ico: '🌌', name: 'Singularidad', lvl: 24 },
-      { ico: '🔥', name: 'Fénix Térmico', lvl: 27 }
+      { ico: '🌠', name: 'Estrella Fugaz', lvl: 27 }
     ];
 
     // =========================================================================
@@ -1652,7 +1955,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function renderPalettePreview() {
@@ -1670,6 +1973,13 @@
       });
     }
 
+    function renderHelpRules() {
+      const list = document.getElementById('rules-list');
+      if (!list) return;
+      const items = t('rules');
+      list.innerHTML = Array.isArray(items) ? items.map(r => `<div>${r}</div>`).join('') : '';
+    }
+
     function applyI18n() {
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
@@ -1683,37 +1993,65 @@
         sel.options[3].textContent = t('optVividSymbols');
         sel.value = State.colorMode || 'vivid';
       }
+      document.getElementById('flux-armed-banner').textContent = t('fluxArmedBanner');
       document.getElementById('btn-lang').textContent = State.lang.toUpperCase();
       document.getElementById('tog-sound').classList.toggle('on', !!State.sound);
       document.getElementById('tog-haptics').classList.toggle('on', !!State.haptics);
       renderPalettePreview();
+      renderHelpRules();
       updateTopHud();
     }
 
     // =========================================================================
-    // 7. THREE.JS 3D ENGINE — CRISP 6-FACE BEVELED CUBES + REALISTIC ICE SHELL
+    // 7. THREE.JS 3D ENGINE — DIRECTIONAL ARROWS + ICE + BOMBS + TWINS + ROTATORS
     // =========================================================================
+    const DIRS = [
+      [1, 0, 0],   // 0: +X
+      [-1, 0, 0],  // 1: -X
+      [0, 1, 0],   // 2: +Y
+      [0, -1, 0],  // 3: -Y
+      [0, 0, 1],   // 4: +Z
+      [0, 0, -1]   // 5: -Z
+    ];
+
+    // Verified exact XYZ Euler angles mapping local +Z -> DIRS[i]
+    const DIR_EULERS = [
+      [0, Math.PI / 2, 0],    // 0: +X
+      [0, -Math.PI / 2, 0],   // 1: -X
+      [-Math.PI / 2, 0, 0],   // 2: +Y
+      [Math.PI / 2, 0, 0],    // 3: -Y
+      [0, 0, 0],              // 4: +Z
+      [0, Math.PI, 0]         // 5: -Z
+    ];
+
+    // Two orthogonal 4-step rotation cycles for Rotator blocks
+    const ROT_CYCLE_XZ = [0, 4, 1, 5]; // +X -> +Z -> -X -> -Z
+    const ROT_CYCLE_YZ = [2, 4, 3, 5]; // +Y -> +Z -> -Y -> -Z
+
     let scene, camera, renderer, coreGroup, goldenCore, coreRing, coreHalo, ambientStars;
-    let blockGeo, iceGeo, iceEdgesGeo;
-    let colorMaterials = [];
-    let mysteryMaterial, iceMatSolid, iceMatCracked, iceEdgeMatSolid, iceEdgeMatCracked;
+    let blockGeo, iceGeo, iceEdgesGeo, bombRingGeo;
+    let colorMaterialSets = [];  // Array[colorId] -> Array[6] of MeshStandardMaterial (oriented so local +Z is arrow!)
+    let rotatorMaterialSets = [];
+    let twinMaterialSets = [];
+    let iceMatSolid, iceMatCracked, iceEdgeMatSolid, iceEdgeMatCracked, bombRingMat, twinLineMat;
     let raycaster, pointerNdc;
     let worldAxisY = null;
     let worldAxisX = null;
 
-    // Celebration 2D/3D state (shooting star + festive confetti)
+    // Celebration 2D/3D state
     let celebActive = false;
-    let celebPhase = 0;     // 0=idle, 1=spin-up, 2=shooting-star launch
+    let celebPhase = 0;
     let celebStartMs = 0;
     let celebCanvas, celebCtx;
     let celebParticles = [];
     let cometTrail = [];
     let celebLoopId = 0;
 
-    // Active round state
+    // Active tactical round state
     let isDailyMode = false;
     let gridMap = new Map();
     let activeMeshes = [];
+    let twinLines = [];          // [{ aId, bId, line }]
     let gridRadius = 2;
     let totalBlocksInitial = 0;
     let blocksCleared = 0;
@@ -1721,9 +2059,16 @@
       { colorId: 0, count: 0, pending: 0 },
       { colorId: 1, count: 0, pending: 0 }
     ];
-    let tray = [];
-    let trayMax = 6;
+    let nextGateColor = 2;
+    let tray = [];               // [{ id, colorId, settled }]
+    let baseTraySlots = 5;       // 5 holding slots (NO auto-merge!)
     let extraSlotUnlocked = false;
+    let sealedSlots = 0;         // Permanently sealed by detonated bombs
+    let maxTrayUsed = 0;
+    let usedRescue = false;
+    let fluxCharge = 0;          // 0..6 direct gate hits without touching tray
+    let fluxArmed = false;
+    let movesCount = 0;          // Drives bomb countdowns & rotator turns
     let undoStack = [];
     let flyingCount = 0;
     let isRoundOver = false;
@@ -1736,31 +2081,35 @@
     let hasRotatedOnce = false;
     let uidCounter = 1;
 
-    // Pointer / inertial rotation state
+    // Pointer / inertial rotation + animation state
     let isDragging = false;
     let downX = 0, downY = 0, downTime = 0;
     let lastX = 0, lastY = 0;
     let totalMove = 0;
     let velX = 0, velY = 0;
-    let shakeBlocks = [];
+    let bumpAnims = [];          // [{ mesh, iceGrp, ringMesh, origPos, dirVec, t }]
+    let flashBlocker = [];       // [{ mesh, t }]
     let pulseScale = 0;
 
-    const DIRS = [
-      [1, 0, 0], [-1, 0, 0],
-      [0, 1, 0], [0, -1, 0],
-      [0, 0, 1], [0, 0, -1]
-    ];
-
     function keyOf(x, y, z) { return `${x},${y},${z}`; }
+    function getEffectiveTrayCap() {
+      return Math.max(1, (baseTraySlots + (extraSlotUnlocked ? 1 : 0)) - sealedSlots);
+    }
 
-    // Vivid ceramic glossy texture with optional crisp symbol for chromatic accessibility
-    function createFaceTexture(colorObj, showSymbol, isHighContrast) {
+    // Draw crisp directional arrow texture for BoxGeometry faces where local +Z is exit direction!
+    // Face mapping verified:
+    //   0 (+X): arrow points LEFT (-cx)
+    //   1 (-X): arrow points RIGHT (+cx)
+    //   2 (+Y): arrow points DOWN (+cy)
+    //   3 (-Y): arrow points UP (-cy)
+    //   4 (+Z): EXIT TARGET bullseye + outward glow
+    //   5 (-Z): rear tail plate
+    function createDirectionalFaceTexture(colorObj, faceType, showSymbol, isHighContrast, tagKind, bombNum) {
       const cv = document.createElement('canvas');
       cv.width = 256;
       cv.height = 256;
       const g = cv.getContext('2d');
 
-      // Deep rich saturated base gradient
       const grad = g.createLinearGradient(0, 0, 256, 256);
       grad.addColorStop(0, colorObj.hex);
       grad.addColorStop(1, colorObj.dark);
@@ -1768,44 +2117,157 @@
       g.fillRect(0, 0, 256, 256);
 
       // Crisp specular beveled rim
-      g.strokeStyle = isHighContrast ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.52)';
+      g.strokeStyle = isHighContrast ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.52)';
       g.lineWidth = isHighContrast ? 16 : 12;
       g.strokeRect(10, 10, 236, 236);
 
-      // Inner jewel tile highlight
-      const pad = 34;
-      g.fillStyle = 'rgba(255,255,255,0.14)';
+      // Recessed tile panel
+      const pad = 30;
+      g.fillStyle = 'rgba(0, 0, 0, 0.14)';
       g.beginPath();
-      if (g.roundRect) g.roundRect(pad, pad, 256 - pad * 2, 256 - pad * 2, 28);
+      if (g.roundRect) g.roundRect(pad, pad, 256 - pad * 2, 256 - pad * 2, 26);
       else g.rect(pad, pad, 256 - pad * 2, 256 - pad * 2);
       g.fill();
 
       // Top glossy curved sheen
-      const sheen = g.createLinearGradient(0, 20, 0, 130);
+      const sheen = g.createLinearGradient(0, 22, 0, 118);
       sheen.addColorStop(0, 'rgba(255,255,255,0.34)');
       sheen.addColorStop(1, 'rgba(255,255,255,0.0)');
       g.fillStyle = sheen;
       g.beginPath();
-      if (g.roundRect) g.roundRect(38, 36, 180, 74, 22);
-      else g.rect(38, 36, 180, 74);
+      if (g.roundRect) g.roundRect(38, 34, 180, 70, 20);
+      else g.rect(38, 34, 180, 70);
       g.fill();
 
-      if (showSymbol && colorObj.sym) {
-        // High-legibility dark halo + crisp white geometric symbol
-        g.font = '900 116px sans-serif';
+      // Draw directional arrow on the 4 side faces
+      if (faceType === 'L' || faceType === 'R' || faceType === 'D' || faceType === 'U') {
+        g.save();
+        g.translate(128, 128);
+        const rot = faceType === 'R' ? 0 : (faceType === 'D' ? Math.PI / 2 : (faceType === 'L' ? Math.PI : -Math.PI / 2));
+        g.rotate(rot);
+
+        // Bold high-contrast arrow pointing right (+X in local rotated canvas)
+        g.beginPath();
+        g.moveTo(-64, -22);
+        g.lineTo(8, -22);
+        g.lineTo(8, -50);
+        g.lineTo(72, 0);
+        g.lineTo(8, 50);
+        g.lineTo(8, 22);
+        g.lineTo(-64, 22);
+        g.closePath();
+
+        g.lineWidth = 14;
+        g.lineJoin = 'round';
+        g.strokeStyle = 'rgba(5, 10, 24, 0.78)';
+        g.stroke();
+        g.fillStyle = '#ffffff';
+        g.fill();
+        g.restore();
+
+        if (showSymbol && colorObj.sym) {
+          g.font = '900 48px sans-serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.lineWidth = 8;
+          g.strokeStyle = 'rgba(5, 10, 24, 0.9)';
+          g.strokeText(colorObj.sym, 58, 58);
+          g.fillStyle = '#ffffff';
+          g.fillText(colorObj.sym, 58, 58);
+        }
+      } else if (faceType === 'FRONT') {
+        // Exit face (+Z): glowing bullseye exit chevron so player knows this face moves TOWARD them!
+        g.save();
+        g.strokeStyle = 'rgba(5, 10, 24, 0.78)';
+        g.lineWidth = 18;
+        g.beginPath();
+        g.arc(128, 128, 54, 0, Math.PI * 2);
+        g.stroke();
+
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 10;
+        g.beginPath();
+        g.arc(128, 128, 54, 0, Math.PI * 2);
+        g.stroke();
+
+        if (showSymbol && colorObj.sym) {
+          g.font = '900 72px sans-serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.lineWidth = 10;
+          g.strokeStyle = 'rgba(5, 10, 24, 0.85)';
+          g.strokeText(colorObj.sym, 128, 132);
+          g.fillStyle = '#ffffff';
+          g.fillText(colorObj.sym, 128, 132);
+        } else {
+          g.fillStyle = '#ffffff';
+          g.beginPath();
+          g.arc(128, 128, 22, 0, Math.PI * 2);
+          g.fill();
+        }
+        g.restore();
+      } else {
+        // Rear tail face (-Z)
+        g.fillStyle = 'rgba(5, 10, 24, 0.36)';
+        g.beginPath();
+        g.arc(128, 128, 34, 0, Math.PI * 2);
+        g.fill();
+        if (showSymbol && colorObj.sym) {
+          g.font = '900 66px sans-serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillStyle = 'rgba(255,255,255,0.88)';
+          g.fillText(colorObj.sym, 128, 132);
+        }
+      }
+
+      // Special tactical overlays (Rotator / Twin / Bomb countdown)
+      if (tagKind === 'rotator') {
+        g.save();
+        g.fillStyle = 'rgba(14, 165, 233, 0.92)';
+        g.beginPath();
+        g.arc(200, 56, 32, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 4;
+        g.stroke();
+        g.font = '900 40px sans-serif';
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.lineWidth = 14;
-        g.strokeStyle = 'rgba(5, 10, 24, 0.85)';
-        g.strokeText(colorObj.sym, 128, 134);
         g.fillStyle = '#ffffff';
-        g.fillText(colorObj.sym, 128, 134);
-      } else {
-        // Subtle diamond jewel pip in center
-        g.fillStyle = 'rgba(255,255,255,0.36)';
+        g.fillText('↻', 200, 58);
+        g.restore();
+      } else if (tagKind === 'twin') {
+        g.save();
+        g.fillStyle = 'rgba(232, 121, 249, 0.94)';
         g.beginPath();
-        g.arc(128, 128, 16, 0, Math.PI * 2);
+        g.arc(200, 56, 32, 0, Math.PI * 2);
         g.fill();
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 4;
+        g.stroke();
+        g.font = '900 32px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillStyle = '#0f172a';
+        g.fillText('∞', 200, 58);
+        g.restore();
+      } else if (tagKind === 'bomb' && bombNum > 0) {
+        g.save();
+        const urgent = bombNum <= 3;
+        g.fillStyle = urgent ? '#dc2626' : '#ea580c';
+        g.beginPath();
+        g.arc(196, 60, 42, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#fef08a';
+        g.lineWidth = 6;
+        g.stroke();
+        g.font = '900 48px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillStyle = '#ffffff';
+        g.fillText(String(bombNum), 196, 63);
+        g.restore();
       }
 
       const tex = new THREE.CanvasTexture(cv);
@@ -1814,38 +2276,33 @@
       return tex;
     }
 
-    function createMysteryTexture() {
-      const cv = document.createElement('canvas');
-      cv.width = 256;
-      cv.height = 256;
-      const g = cv.getContext('2d');
-      const grad = g.createLinearGradient(0, 0, 256, 256);
-      grad.addColorStop(0, '#475569');
-      grad.addColorStop(1, '#1e293b');
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 256, 256);
-      g.strokeStyle = 'rgba(148,163,184,0.55)';
-      g.lineWidth = 14;
-      g.strokeRect(10, 10, 236, 236);
-      g.font = '900 130px sans-serif';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillStyle = '#f8fafc';
-      g.fillText('?', 128, 136);
-      const tex = new THREE.CanvasTexture(cv);
-      if (THREE.sRGBEncoding !== undefined) tex.encoding = THREE.sRGBEncoding;
-      tex.anisotropy = 4;
-      return tex;
+    function buildMaterialArrayForColor(colorObj, showSymbol, isHC, tagKind, bombNum) {
+      // Exact Three.js BoxGeometry 6-material order: [+X, -X, +Y, -Y, +Z, -Z]
+      const faceTypes = ['L', 'R', 'D', 'U', 'FRONT', 'BACK'];
+      return faceTypes.map(ft => new THREE.MeshStandardMaterial({
+        map: createDirectionalFaceTexture(colorObj, ft, showSymbol, isHC, tagKind, bombNum),
+        roughness: 0.20,
+        metalness: 0.11,
+        emissive: new THREE.Color(colorObj.num),
+        emissiveIntensity: isHC ? 0.05 : 0.10
+      }));
     }
 
-    // Realistic crystalline frost & ice-crack procedural texture (stage 2 = solid frost, stage 1 = deeply cracked)
+    function disposeMaterialArray(arr) {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(m => {
+        if (m && m.map) m.map.dispose();
+        if (m) m.dispose();
+      });
+    }
+
+    // Realistic crystalline frost & ice-crack procedural texture
     function createIceTexture(stage) {
       const cv = document.createElement('canvas');
       cv.width = 256;
       cv.height = 256;
       const g = cv.getContext('2d');
 
-      // Icy blue-white glacial radial glaze
       const rad = g.createRadialGradient(128, 128, 18, 128, 128, 175);
       if (stage >= 2) {
         rad.addColorStop(0, 'rgba(186, 230, 253, 0.34)');
@@ -1859,34 +2316,26 @@
       g.fillStyle = rad;
       g.fillRect(0, 0, 256, 256);
 
-      // Thick frosted icy frame
       g.strokeStyle = 'rgba(255, 255, 255, 0.92)';
       g.lineWidth = stage >= 2 ? 16 : 11;
       g.strokeRect(8, 8, 240, 240);
 
-      // Diagonal specular ice glare streaks
       g.fillStyle = 'rgba(255, 255, 255, 0.36)';
       g.beginPath();
       g.moveTo(26, 200); g.lineTo(185, 24); g.lineTo(222, 24); g.lineTo(58, 216); g.closePath();
       g.fill();
-      g.fillStyle = 'rgba(255, 255, 255, 0.22)';
-      g.beginPath();
-      g.moveTo(96, 230); g.lineTo(234, 82); g.lineTo(242, 114); g.lineTo(126, 236); g.closePath();
-      g.fill();
 
-      // Corner frost crystals
       g.strokeStyle = 'rgba(240, 249, 255, 0.85)';
       g.lineWidth = 4;
       [[22, 22, 1, 1], [234, 22, -1, 1], [22, 234, 1, -1], [234, 234, -1, -1]].forEach(([cx, cy, dx, dy]) => {
         g.beginPath();
-        g.moveTo(cx, cy); g.lineTo(cx + dx * 48, cy + dy * 48);
-        g.moveTo(cx + dx * 24, cy + dy * 24); g.lineTo(cx + dx * 44, cy + dy * 14);
-        g.moveTo(cx + dx * 24, cy + dy * 24); g.lineTo(cx + dx * 14, cy + dy * 44);
+        g.moveTo(cx, cy); g.lineTo(cx + dx * 46, cy + dy * 46);
+        g.moveTo(cx + dx * 22, cy + dy * 22); g.lineTo(cx + dx * 42, cy + dy * 12);
+        g.moveTo(cx + dx * 22, cy + dy * 22); g.lineTo(cx + dx * 12, cy + dy * 42);
         g.stroke();
       });
 
       if (stage >= 2) {
-        // Crisp snowflake crystal emblem in the center
         g.save();
         g.translate(128, 128);
         g.strokeStyle = 'rgba(255, 255, 255, 0.92)';
@@ -1895,14 +2344,13 @@
         for (let a = 0; a < 6; a++) {
           g.rotate(Math.PI / 3);
           g.beginPath();
-          g.moveTo(0, 0); g.lineTo(0, -46);
-          g.moveTo(0, -28); g.lineTo(-12, -39);
-          g.moveTo(0, -28); g.lineTo(12, -39);
+          g.moveTo(0, 0); g.lineTo(0, -44);
+          g.moveTo(0, -26); g.lineTo(-12, -37);
+          g.moveTo(0, -26); g.lineTo(12, -37);
           g.stroke();
         }
         g.restore();
       } else {
-        // Stage 1: Heavy jagged ice cracks radiating from impact center!
         g.strokeStyle = '#ffffff';
         g.lineWidth = 6;
         g.lineJoin = 'round';
@@ -1911,9 +2359,7 @@
           [[128, 128], [166, 98], [202, 54], [240, 32]],
           [[128, 128], [154, 168], [198, 198], [238, 228]],
           [[128, 128], [86, 158], [56, 206], [22, 236]],
-          [[128, 128], [126, 70], [140, 18]],
-          [[94, 88], [110, 56]],
-          [[154, 168], [116, 210]]
+          [[128, 128], [126, 70], [140, 18]]
         ];
         cracks.forEach(path => {
           g.beginPath();
@@ -1929,7 +2375,6 @@
       return tex;
     }
 
-    // Smoothly beveled 3D cube with proper 6-face Box UV mapping (zero stretched stripes on sides!)
     function buildSmoothCubeGeometry(size, radius, segments) {
       const geo = new THREE.BoxGeometry(size, size, size, segments, segments, segments);
       const pos = geo.attributes.position;
@@ -1957,31 +2402,39 @@
       return geo;
     }
 
+    function getMaterialForBlock(b) {
+      if (b.bomb > 0) {
+        if (b.customMats) disposeMaterialArray(b.customMats);
+        const pal = getPalette();
+        b.customMats = buildMaterialArrayForColor(pal[b.colorId], useSymbols(), State.colorMode === 'high_contrast', 'bomb', b.bomb);
+        return b.customMats;
+      }
+      if (b.rotator) return rotatorMaterialSets[b.colorId];
+      if (b.twinId) return twinMaterialSets[b.colorId];
+      return colorMaterialSets[b.colorId];
+    }
+
     function rebuildColorMaterials() {
       const pal = getPalette();
       const syms = useSymbols();
       const isHC = State.colorMode === 'high_contrast';
 
-      // Dispose old materials/textures cleanly if rebuilding live
-      colorMaterials.forEach(m => {
-        if (m.map) m.map.dispose();
-        m.dispose();
-      });
+      colorMaterialSets.forEach(disposeMaterialArray);
+      rotatorMaterialSets.forEach(disposeMaterialArray);
+      twinMaterialSets.forEach(disposeMaterialArray);
 
-      colorMaterials = pal.map(p => new THREE.MeshStandardMaterial({
-        map: createFaceTexture(p, syms, isHC),
-        roughness: 0.19,
-        metalness: 0.10,
-        emissive: new THREE.Color(p.num),
-        emissiveIntensity: isHC ? 0.05 : 0.11
-      }));
+      colorMaterialSets = pal.map(p => buildMaterialArrayForColor(p, syms, isHC, null, 0));
+      rotatorMaterialSets = pal.map(p => buildMaterialArrayForColor(p, syms, isHC, 'rotator', 0));
+      twinMaterialSets = pal.map(p => buildMaterialArrayForColor(p, syms, isHC, 'twin', 0));
 
-      // Reassign to all currently active non-mystery meshes in real time!
       gridMap.forEach(b => {
-        if (!b.mystery && b.mesh) {
-          b.mesh.material = colorMaterials[b.colorId];
-        }
+        if (b.mesh) b.mesh.material = getMaterialForBlock(b);
       });
+    }
+
+    function applyBlockOrientation(block) {
+      const e = DIR_EULERS[block.dirIdx];
+      block.mesh.rotation.set(e[0], e[1], e[2]);
     }
 
     function initThree() {
@@ -1995,7 +2448,7 @@
       const w = window.innerWidth;
       const h = window.innerHeight;
       camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-      camera.position.set(0, 0.35, 9.6);
+      camera.position.set(0, 0.35, 9.8);
 
       try {
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -2008,31 +2461,21 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.06;
 
-      // Balanced studio lighting for rich saturation & glossy highlights
-      scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x0b1630, 0.78));
-      const dir1 = new THREE.DirectionalLight(0xffffff, 1.12);
+      scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x0b1630, 0.82));
+      const dir1 = new THREE.DirectionalLight(0xffffff, 1.10);
       dir1.position.set(6, 10, 9);
       scene.add(dir1);
       const dir2 = new THREE.DirectionalLight(0x38bdf8, 0.45);
       dir2.position.set(-8, -5, -4);
       scene.add(dir2);
 
-      // Shared geometries: crisp 6-face rounded cube + crystalline ice shell + glowing ice edges
       blockGeo = buildSmoothCubeGeometry(0.92, 0.13, 3);
       iceGeo = buildSmoothCubeGeometry(1.01, 0.08, 2);
       iceEdgesGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02));
+      bombRingGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.03, 1.03, 1.03));
 
       rebuildColorMaterials();
 
-      mysteryMaterial = new THREE.MeshStandardMaterial({
-        map: createMysteryTexture(),
-        roughness: 0.28,
-        metalness: 0.45,
-        emissive: new THREE.Color(0x1e293b),
-        emissiveIntensity: 0.10
-      });
-
-      // Realistic two-stage crystalline ice materials
       iceMatSolid = new THREE.MeshStandardMaterial({
         map: createIceTexture(2),
         color: 0xe0f2fe,
@@ -2059,11 +2502,13 @@
 
       iceEdgeMatSolid = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.92 });
       iceEdgeMatCracked = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.72 });
+      bombRingMat = new THREE.LineBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.95 });
+      twinLineMat = new THREE.LineBasicMaterial({ color: 0xf0abfc, transparent: true, opacity: 0.92 });
 
       coreGroup = new THREE.Group();
       scene.add(coreGroup);
 
-      // Central Golden Flux Core (bright multifaceted crystal)
+      // Central Golden Flux Core
       const gGeo = new THREE.OctahedronGeometry(0.50, 0);
       const gMat = new THREE.MeshStandardMaterial({
         color: 0xffe600,
@@ -2080,13 +2525,11 @@
       coreRing = new THREE.Mesh(ringGeo, ringMat);
       coreGroup.add(coreRing);
 
-      // Subtle glowing halo sphere inside core for celebration flare
       const haloGeo = new THREE.SphereGeometry(0.66, 16, 16);
       const haloMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.16 });
       coreHalo = new THREE.Mesh(haloGeo, haloMat);
       coreGroup.add(coreHalo);
 
-      // Floating background energy motes
       const starGeo = new THREE.BufferGeometry();
       const starPos = new Float32Array(80 * 3);
       for (let i = 0; i < 80; i++) {
@@ -2130,23 +2573,23 @@
       adjustCameraDistance();
     }
 
-    // Improved framing so 4x4x4 / 5x5x5 sculptures stay cleanly centered inside portrait phones
     function adjustCameraDistance() {
       if (!camera) return;
       const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
-      const baseZ = gridRadius >= 2 ? 12.2 : 8.8;
+      const baseZ = gridRadius >= 2 ? 12.2 : 9.0;
       camera.position.z = aspect < 0.54 ? baseZ * 1.15 : (aspect < 0.62 ? baseZ * 1.06 : baseZ);
     }
 
     // =========================================================================
-    // 8. SCULPTURAL 3D LEVEL GENERATOR (GUARANTEED MULTIPLE OF 3 PER COLOR)
+    // 8. ACYCLIC TACTICAL 3D LEVEL GENERATOR (100% SOLVABLE DAG + MOD-3 STRICT)
     // =========================================================================
     function buildSculptureCoords(levelNum, rng) {
       const coords = [];
       const template = levelNum === 1 ? 0
-        : levelNum === 2 ? 1
-        : levelNum === 3 ? 2
-        : levelNum === 4 ? 3
+        : levelNum === 2 ? 0
+        : levelNum === 3 ? 1
+        : levelNum === 4 ? 2
+        : levelNum === 5 ? 3
         : (levelNum % 7);
 
       if (template === 0) {
@@ -2208,18 +2651,61 @@
             }
       }
 
-      const cap = levelNum === 1 ? 24 : Math.min(60, 24 + Math.floor((levelNum - 1) * 3));
+      const cap = levelNum === 1 ? 18 : (levelNum === 2 ? 24 : Math.min(54, 24 + Math.floor((levelNum - 2) * 3)));
       coords.sort((a, b) => (b[0]*b[0]+b[1]*b[1]+b[2]*b[2]) - (a[0]*a[0]+a[1]*a[1]+a[2]*a[2]));
       let trimmed = coords.length > cap ? coords.slice(coords.length - cap) : coords.slice();
       while (trimmed.length % 3 !== 0) trimmed.shift();
-
-      for (let i = trimmed.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        const distI = trimmed[i][0]**2 + trimmed[i][1]**2 + trimmed[i][2]**2;
-        const distJ = trimmed[j][0]**2 + trimmed[j][1]**2 + trimmed[j][2]**2;
-        if (Math.abs(distI - distJ) <= 1) [trimmed[i], trimmed[j]] = [trimmed[j], trimmed[i]];
-      }
       return trimmed;
+    }
+
+    function isRayClearInSet(pos, dirIdx, occSet) {
+      const [dx, dy, dz] = DIRS[dirIdx];
+      const [x, y, z] = pos;
+      for (let step = 1; step <= gridRadius * 2 + 2; step++) {
+        const nx = x + dx * step;
+        const ny = y + dy * step;
+        const nz = z + dz * step;
+        if (Math.abs(nx) > gridRadius + 1 || Math.abs(ny) > gridRadius + 1 || Math.abs(nz) > gridRadius + 1) break;
+        if (occSet.has(keyOf(nx, ny, nz))) return false;
+      }
+      return true;
+    }
+
+    // Builds an acyclic peel order & assigns each block a guaranteed-solvable extraction arrow!
+    function generateAcyclicDirections(coords, levelNum, rng) {
+      const remaining = new Map();
+      coords.forEach(c => remaining.set(keyOf(c[0], c[1], c[2]), c));
+      const removed = new Set();
+      const peelList = []; // [{ pos, dirIdx }]
+
+      const depProb = levelNum === 1 ? 0.35 : (levelNum === 2 ? 0.55 : (levelNum <= 5 ? 0.74 : 0.86));
+
+      while (remaining.size > 0) {
+        const frontier = [];
+        remaining.forEach((pos, k) => {
+          const clearDirs = [];
+          for (let d = 0; d < 6; d++) {
+            if (isRayClearInSet(pos, d, remaining)) clearDirs.push(d);
+          }
+          if (clearDirs.length > 0) frontier.push({ k, pos, clearDirs });
+        });
+
+        const pick = frontier[Math.floor(rng() * frontier.length)];
+        const depDirs = pick.clearDirs.filter(d => !isRayClearInSet(pick.pos, d, removed));
+        const openDirs = pick.clearDirs.filter(d => isRayClearInSet(pick.pos, d, removed));
+
+        let chosenDir;
+        if (depDirs.length > 0 && (openDirs.length === 0 || rng() < depProb)) {
+          chosenDir = depDirs[Math.floor(rng() * depDirs.length)];
+        } else {
+          chosenDir = pick.clearDirs[Math.floor(rng() * pick.clearDirs.length)];
+        }
+
+        peelList.push({ pos: pick.pos, dirIdx: chosenDir });
+        remaining.delete(pick.k);
+        removed.add(pick.k);
+      }
+      return peelList;
     }
 
     function createIceVisualGroup(position) {
@@ -2235,12 +2721,24 @@
 
     function clearSceneBlocks() {
       activeMeshes.forEach(m => {
-        if (m.userData && m.userData.iceGroup) coreGroup.remove(m.userData.iceGroup);
+        if (m.userData) {
+          if (m.userData.iceGroup) coreGroup.remove(m.userData.iceGroup);
+          if (m.userData.bombRing) coreGroup.remove(m.userData.bombRing);
+          if (m.userData.customMats) disposeMaterialArray(m.userData.customMats);
+        }
         coreGroup.remove(m);
       });
+      twinLines.forEach(tl => {
+        if (tl.line) {
+          coreGroup.remove(tl.line);
+          if (tl.line.geometry) tl.line.geometry.dispose();
+        }
+      });
+      twinLines = [];
       activeMeshes = [];
       gridMap.clear();
-      shakeBlocks = [];
+      bumpAnims = [];
+      flashBlocker = [];
     }
 
     function resetCoreTransform() {
@@ -2269,8 +2767,13 @@
       isRoundOver = false;
       flyingCount = 0;
       tray = [];
-      trayMax = 6;
       extraSlotUnlocked = false;
+      sealedSlots = 0;
+      maxTrayUsed = 0;
+      usedRescue = false;
+      fluxCharge = 0;
+      fluxArmed = false;
+      movesCount = 0;
       undoStack = [];
       comboCount = 0;
       maxCombo = 1;
@@ -2284,22 +2787,24 @@
       resetCoreTransform();
       clearSceneBlocks();
 
-      const lvlNum = isDailyMode ? (10 + (parseInt(getTodayKey().slice(-2), 10) % 12)) : State.level;
+      const lvlNum = isDailyMode ? (10 + (parseInt(getTodayKey().slice(-2), 10) % 10)) : State.level;
       const seed = isDailyMode
-        ? parseInt(getTodayKey(), 10) * 1337
-        : (State.level * 7919 + 424242);
+        ? parseInt(getTodayKey(), 10) * 1997
+        : (State.level * 7919 + 202620);
       const rng = mulberry32(seed);
 
       const coords = buildSculptureCoords(lvlNum, rng);
-      const numColors = lvlNum <= 4 ? 4 : (lvlNum <= 11 ? 5 : 6);
-      const totalTrios = coords.length / 3;
+      const peelList = generateAcyclicDirections(coords, lvlNum, rng);
+      const numColors = lvlNum === 1 ? 3 : (lvlNum <= 4 ? 4 : (lvlNum <= 9 ? 5 : 6));
+      const totalTrios = peelList.length / 3;
 
+      // Exact mod-3 color distribution along peel order so early waves are tactically rich & fair
       const colorCounts = new Array(numColors).fill(0);
       for (let tIdx = 0; tIdx < totalTrios; tIdx++) colorCounts[tIdx % numColors] += 3;
 
       const colorPool = [];
       const activeC = colorCounts.map((cnt, id) => ({ id, cnt }));
-      while (colorPool.length < coords.length) {
+      while (colorPool.length < peelList.length) {
         for (let i = 0; i < activeC.length; i++) {
           if (activeC[i].cnt >= 3) {
             colorPool.push(activeC[i].id, activeC[i].id, activeC[i].id);
@@ -2308,80 +2813,143 @@
         }
       }
 
-      for (let w = 0; w < colorPool.length; w += 9) {
-        const end = Math.min(w + 9, colorPool.length);
+      // Local wave shuffle (size 6 in Lv1-2, 9 in Lv3+) so player must look around the 3D core
+      const waveSize = lvlNum <= 2 ? 6 : 9;
+      for (let w = 0; w < colorPool.length; w += waveSize) {
+        const end = Math.min(w + waveSize, colorPool.length);
         for (let i = end - 1; i > w; i--) {
           const j = w + Math.floor(rng() * (i - w + 1));
           [colorPool[i], colorPool[j]] = [colorPool[j], colorPool[i]];
         }
       }
 
-      const spacing = 1.03;
-      const frozenQuota = (!isDailyMode && lvlNum < 6) ? 0 : Math.min(6, Math.floor(coords.length * 0.12));
-      const mysteryQuota = (!isDailyMode && lvlNum < 12) ? 0 : Math.min(6, Math.floor(coords.length * 0.14));
-      let frozenPlaced = 0;
-      let mysteryPlaced = 0;
+      // Tactical chapter feature quotas
+      const frozenQuota = (!isDailyMode && lvlNum < 4) ? 0 : Math.min(5, 2 + Math.floor((lvlNum - 4) / 3));
+      const bombQuota = (!isDailyMode && lvlNum < 7) ? 0 : Math.min(3, 1 + Math.floor((lvlNum - 7) / 4));
+      const rotatorQuota = (!isDailyMode && lvlNum < 10) ? 0 : Math.min(4, 2 + Math.floor((lvlNum - 10) / 5));
+      const twinPairsQuota = (!isDailyMode && lvlNum < 10) ? 0 : Math.min(2, 1 + Math.floor((lvlNum - 10) / 6));
 
-      coords.forEach((pos, idx) => {
-        const [x, y, z] = pos;
+      let frozenPlaced = 0;
+      let bombPlaced = 0;
+      let rotatorPlaced = 0;
+
+      const spacing = 1.04;
+      const spawned = [];
+
+      peelList.forEach((item, idx) => {
+        const [x, y, z] = item.pos;
         const colorId = colorPool[idx];
-        const distSq = x*x + y*y + z*z;
+        const dirIdx = item.dirIdx;
 
         let frozen = 0;
-        let mystery = false;
-        if (frozenPlaced < frozenQuota && idx > 5 && idx % 5 === 0) {
+        let bomb = 0;
+        let rotator = false;
+        let rotCycle = null;
+
+        // Place specials cleanly away from the very first 3 opening blocks
+        if (frozenPlaced < frozenQuota && idx >= 3 && idx < peelList.length - 3 && idx % 5 === 3) {
           frozen = 2;
           frozenPlaced++;
-        } else if (mysteryPlaced < mysteryQuota && distSq <= 2 && idx % 4 === 1) {
-          mystery = true;
-          mysteryPlaced++;
-        }
-
-        const mesh = new THREE.Mesh(blockGeo, mystery ? mysteryMaterial : colorMaterials[colorId]);
-        mesh.position.set(x * spacing, y * spacing, z * spacing);
-
-        let iceGroup = null;
-        if (frozen > 0) {
-          iceGroup = createIceVisualGroup(mesh.position);
-          coreGroup.add(iceGroup);
+        } else if (bombPlaced < bombQuota && idx >= 2 && idx <= Math.min(peelList.length - 4, 14) && idx % 6 === 2) {
+          bomb = Math.max(7, Math.min(13, Math.ceil(idx * 0.55) + 6));
+          bombPlaced++;
+        } else if (rotatorPlaced < rotatorQuota && idx >= 4 && idx % 6 === 4) {
+          rotator = true;
+          rotCycle = ROT_CYCLE_XZ.includes(dirIdx) ? ROT_CYCLE_XZ : ROT_CYCLE_YZ;
+          rotatorPlaced++;
         }
 
         const blockObj = {
           id: uidCounter++,
           x, y, z,
           colorId,
+          dirIdx,
           frozen,
-          mystery,
-          mesh,
-          iceGroup
+          bomb,
+          rotator,
+          rotCycle,
+          twinId: null,
+          mesh: null,
+          iceGroup: null,
+          bombRing: null,
+          customMats: null
         };
+        spawned.push(blockObj);
+      });
+
+      // Assign Twin Pairs (Lv 10+) on plain blocks within reachable distance
+      let pairsMade = 0;
+      for (let i = 2; i < spawned.length - 5 && pairsMade < twinPairsQuota; i += 6) {
+        const a = spawned[i];
+        const b = spawned[i + 3];
+        if (!a || !b) break;
+        if (a.frozen || a.bomb || a.rotator || b.frozen || b.bomb || b.rotator) continue;
+        a.twinId = b.id;
+        b.twinId = a.id;
+        pairsMade++;
+      }
+
+      // Instantiate 3D Meshes, Ice Shells, Bomb Rings & Twin Tethers
+      spawned.forEach(blockObj => {
+        const mesh = new THREE.Mesh(blockGeo, getMaterialForBlock(blockObj));
+        mesh.position.set(blockObj.x * spacing, blockObj.y * spacing, blockObj.z * spacing);
+        blockObj.mesh = mesh;
+        applyBlockOrientation(blockObj);
         mesh.userData = blockObj;
         coreGroup.add(mesh);
         activeMeshes.push(mesh);
-        gridMap.set(keyOf(x, y, z), blockObj);
+        gridMap.set(keyOf(blockObj.x, blockObj.y, blockObj.z), blockObj);
+
+        if (blockObj.frozen > 0) {
+          blockObj.iceGroup = createIceVisualGroup(mesh.position);
+          coreGroup.add(blockObj.iceGroup);
+        }
+        if (blockObj.bomb > 0) {
+          blockObj.bombRing = new THREE.LineSegments(bombRingGeo, bombRingMat);
+          blockObj.bombRing.position.copy(mesh.position);
+          coreGroup.add(blockObj.bombRing);
+        }
       });
 
-      totalBlocksInitial = coords.length;
+      // Build glowing 3D energy link lines between Twin pairs
+      const linkedSeen = new Set();
+      spawned.forEach(a => {
+        if (!a.twinId || linkedSeen.has(a.id)) return;
+        const b = spawned.find(x => x.id === a.twinId);
+        if (!b) return;
+        linkedSeen.add(a.id);
+        linkedSeen.add(b.id);
+        const pts = [a.mesh.position.clone(), b.mesh.position.clone()];
+        const geo = new THREE.BufferGeometry().setFromPoints(pts);
+        const line = new THREE.Line(geo, twinLineMat);
+        coreGroup.add(line);
+        twinLines.push({ aId: a.id, bId: b.id, line });
+      });
+
+      totalBlocksInitial = spawned.length;
       blocksCleared = 0;
 
       coreGroup.rotation.set(0.45, -0.62, 0);
       adjustCameraDistance();
 
-      const exposedCounts = countExposedColors();
-      const sortedExposed = Object.keys(exposedCounts)
-        .map(k => ({ id: Number(k), n: exposedCounts[k] }))
+      // Choose 2 initial Flow Gates + 1 Next Queue Preview strictly from exposed/early colors!
+      const exposed = countExtractableColors();
+      const sortedExp = Object.keys(exposed)
+        .map(k => ({ id: Number(k), n: exposed[k] }))
         .sort((a, b) => b.n - a.n);
 
-      const g0 = sortedExposed[0] ? sortedExposed[0].id : 0;
-      const g1 = sortedExposed[1] ? sortedExposed[1].id : ((g0 + 1) % numColors);
+      const g0 = sortedExp[0] ? sortedExp[0].id : 0;
+      const g1 = sortedExp[1] ? sortedExp[1].id : ((g0 + 1) % numColors);
       gates = [
         { colorId: g0, count: 0, pending: 0 },
         { colorId: g1, count: 0, pending: 0 }
       ];
+      nextGateColor = pickNextGateColor([g0, g1]);
 
       updateTopHud();
       renderGates();
       renderTray();
+      renderFluxMeter();
       updateProgress();
       showLevelHint(lvlNum);
     }
@@ -2389,46 +2957,47 @@
     function showLevelHint(lvlNum) {
       const chip = document.getElementById('hint-chip');
       let msg = '';
-      if (!isDailyMode && lvlNum === 1) msg = t('hintDrag');
-      else if (!isDailyMode && lvlNum === 2) msg = t('hintGate');
-      else if (!isDailyMode && lvlNum === 6) msg = t('hintFrozen');
-      else if (!isDailyMode && lvlNum === 12) msg = t('hintMystery');
+      if (!isDailyMode && lvlNum === 1) msg = t('hintLv1');
+      else if (!isDailyMode && lvlNum === 2) msg = t('hintLv2');
+      else if (!isDailyMode && lvlNum === 3) msg = t('hintLv3');
+      else if (!isDailyMode && lvlNum === 4) msg = t('hintLv4');
+      else if (!isDailyMode && lvlNum === 7) msg = t('hintLv7');
+      else if (!isDailyMode && lvlNum === 10) msg = t('hintLv10');
 
       if (msg) {
         chip.textContent = msg;
         chip.classList.add('show');
         clearTimeout(chip._t);
-        chip._t = setTimeout(() => chip.classList.remove('show'), 5200);
+        chip._t = setTimeout(() => chip.classList.remove('show'), 5600);
       } else {
         chip.classList.remove('show');
       }
     }
 
     // =========================================================================
-    // 9. SPATIAL EXTRACTION RULES, ICE CRACKING & ANTI-DEADLOCK FLOW GATES
+    // 9. DIRECTIONAL EXTRACTION, NO-MERGE TRAY, BOMBS, TWINS, ROTATORS & FLUX PULSE
     // =========================================================================
-    function getFreeDirections(x, y, z) {
-      const free = [];
-      for (let d = 0; d < DIRS.length; d++) {
-        const [dx, dy, dz] = DIRS[d];
-        let clear = true;
-        for (let step = 1; step <= gridRadius * 2 + 1; step++) {
-          const nx = x + dx * step;
-          const ny = y + dy * step;
-          const nz = z + dz * step;
-          if (Math.abs(nx) > gridRadius + 1 || Math.abs(ny) > gridRadius + 1 || Math.abs(nz) > gridRadius + 1) break;
-          if (gridMap.has(keyOf(nx, ny, nz))) { clear = false; break; }
-        }
-        if (clear) free.push([dx, dy, dz]);
+    // Returns null if clear along block.dirIdx, or the first obstructing BlockObj in front!
+    function getFirstBlockerAlongArrow(block) {
+      const [dx, dy, dz] = DIRS[block.dirIdx];
+      for (let step = 1; step <= gridRadius * 2 + 2; step++) {
+        const nx = block.x + dx * step;
+        const ny = block.y + dy * step;
+        const nz = block.z + dz * step;
+        if (Math.abs(nx) > gridRadius + 1 || Math.abs(ny) > gridRadius + 1 || Math.abs(nz) > gridRadius + 1) break;
+        const hit = gridMap.get(keyOf(nx, ny, nz));
+        if (hit) return hit;
       }
-      return free;
+      return null;
     }
 
-    function countExposedColors() {
+    function countExtractableColors() {
       const counts = {};
       gridMap.forEach(b => {
         if (b.frozen > 0) return;
-        if (getFreeDirections(b.x, b.y, b.z).length > 0) counts[b.colorId] = (counts[b.colorId] || 0) + 1;
+        if (!getFirstBlockerAlongArrow(b)) {
+          counts[b.colorId] = (counts[b.colorId] || 0) + 1;
+        }
       });
       return counts;
     }
@@ -2439,79 +3008,184 @@
       return counts;
     }
 
-    function pickNextGateColor(otherGateColorId) {
-      const exposed = countExposedColors();
+    // Picks next color strictly guaranteeing >= 3 available blocks (grid + tray - blocks already claimed by other open gates)
+    function pickNextGateColor(excludeIds) {
+      const exposed = countExtractableColors();
       const remaining = countRemainingByColor();
       const trayCounts = {};
       tray.forEach(it => { trayCounts[it.colorId] = (trayCounts[it.colorId] || 0) + 1; });
 
+      // Subtract remaining demand of currently active gates
+      const activeDemand = {};
+      gates.forEach(g => {
+        if (g.colorId !== null) {
+          activeDemand[g.colorId] = (activeDemand[g.colorId] || 0) + Math.max(0, 3 - g.count - g.pending);
+        }
+      });
+
       const candidates = [];
       getPalette().forEach(p => {
-        const tot = (remaining[p.id] || 0) + (trayCounts[p.id] || 0);
-        if (tot >= 3 && p.id !== otherGateColorId) {
+        const avail = (remaining[p.id] || 0) + (trayCounts[p.id] || 0) - (activeDemand[p.id] || 0);
+        if (avail >= 3) {
+          const isExcluded = excludeIds && excludeIds.includes(p.id);
           candidates.push({
             id: p.id,
-            score: (exposed[p.id] || 0) * 10 + (trayCounts[p.id] || 0) * 6 + (remaining[p.id] || 0)
+            excluded: isExcluded,
+            // Strongly reward colors parked in tray or already exposed so strategic planning pays off!
+            score: (trayCounts[p.id] || 0) * 14 + (exposed[p.id] || 0) * 9 + avail
           });
         }
       });
 
-      if (candidates.length === 0) {
-        const otherTotal = (remaining[otherGateColorId] || 0) + (trayCounts[otherGateColorId] || 0);
-        if (otherTotal >= 6) return otherGateColorId;
-        return null;
-      }
-      candidates.sort((a, b) => b.score - a.score);
-      return candidates[0].id;
+      if (candidates.length === 0) return null;
+      const nonExcl = candidates.filter(c => !c.excluded);
+      const list = nonExcl.length > 0 ? nonExcl : candidates;
+      list.sort((a, b) => b.score - a.score);
+      return list[0].id;
     }
 
+    // ONLY way tray blocks leave the tray: when a matching Flow Gate opens!
     function vacuumTrayIntoGate(gateIndex) {
       const g = gates[gateIndex];
       if (g.colorId === null) return;
+      let suckedAny = false;
       while (g.count + g.pending < 3) {
         const idx = tray.findIndex(it => it.colorId === g.colorId && it.settled);
         if (idx === -1) break;
         tray.splice(idx, 1);
         g.count++;
         blocksCleared++;
+        suckedAny = true;
         pulseGate(gateIndex);
-        if (g.count >= 3) { completeGate(gateIndex); break; }
+        if (g.count >= 3) {
+          completeGate(gateIndex);
+          break;
+        }
       }
+      if (suckedAny) {
+        SoundEngine.playExtract(true);
+        renderTray();
+        renderGates();
+        updateProgress();
+        checkWinCondition();
+      }
+    }
+
+    function executeFluxPulseOnBlock(block) {
+      fluxArmed = false;
+      fluxCharge = 0;
+      renderFluxMeter();
+
+      const pal = getPalette();
+      const cid = block.colorId;
+      const p0 = projectToScreen(block.mesh);
+      spawnSparks(p0.x, p0.y, '#fde047', 18);
+      spawnSparks(p0.x, p0.y, pal[cid].hex, 14);
+      SoundEngine.playFluxZap();
+
+      // Case 1: Color matches an open Flow Gate -> blast enough matching blocks (this block + tray + core) to complete that gate (preserving mod-3!)
+      let matchGateIdx = -1;
+      for (let i = 0; i < gates.length; i++) {
+        if (gates[i].colorId === cid && (gates[i].count + gates[i].pending) < 3) {
+          matchGateIdx = i;
+          break;
+        }
+      }
+
+      removeBlockFromGrid(block);
+      processNeighborsAfterExtract(block.x, block.y, block.z);
+
+      if (matchGateIdx !== -1) {
+        const g = gates[matchGateIdx];
+        const neededMore = Math.max(0, 3 - g.count - g.pending - 1);
+        let taken = 0;
+        // Take from tray first!
+        tray = tray.filter(it => {
+          if (it.colorId === cid && it.settled && taken < neededMore) {
+            taken++;
+            return false;
+          }
+          return true;
+        });
+        // Take remaining from core if needed
+        if (taken < neededMore) {
+          const coreMatches = [];
+          gridMap.forEach(b => { if (b.colorId === cid) coreMatches.push(b); });
+          for (let k = 0; k < coreMatches.length && taken < neededMore; k++) {
+            const b = coreMatches[k];
+            const pb = projectToScreen(b.mesh);
+            spawnSparks(pb.x, pb.y, pal[cid].hex, 10);
+            removeBlockFromGrid(b);
+            processNeighborsAfterExtract(b.x, b.y, b.z);
+            taken++;
+          }
+        }
+        blocksCleared += 1 + taken;
+        g.count = Math.min(3, g.count + 1 + taken);
+        if (g.count >= 3) completeGate(matchGateIdx);
+        else renderGates();
+      } else {
+        // Case 2: Color not in active gates -> cleanly vaporize 2 more of same color (tray first, then core) -> total 3 removed (mod-3 preserved 100%!)
+        let taken = 0;
+        tray = tray.filter(it => {
+          if (it.colorId === cid && it.settled && taken < 2) {
+            taken++;
+            return false;
+          }
+          return true;
+        });
+        if (taken < 2) {
+          const coreMatches = [];
+          gridMap.forEach(b => { if (b.colorId === cid) coreMatches.push(b); });
+          for (let k = 0; k < coreMatches.length && taken < 2; k++) {
+            const b = coreMatches[k];
+            const pb = projectToScreen(b.mesh);
+            spawnSparks(pb.x, pb.y, pal[cid].hex, 10);
+            removeBlockFromGrid(b);
+            processNeighborsAfterExtract(b.x, b.y, b.z);
+            taken++;
+          }
+        }
+        blocksCleared += 1 + taken;
+        registerCombo(10);
+      }
+
+      undoStack = [];
+      showToast(t('fluxUsed'));
       renderTray();
       renderGates();
       updateProgress();
+      checkWinCondition();
     }
 
-    function onBlockTapped(block) {
+    function onBlockTapped(block, isTwinCascade) {
       if (isRoundOver) return;
       if (!gridMap.has(keyOf(block.x, block.y, block.z))) return;
 
+      // If FLUX PULSE is armed, vaporize ANY block (ignoring ice/arrows/bombs!)
+      if (fluxArmed && !isTwinCascade) {
+        executeFluxPulseOnBlock(block);
+        return;
+      }
+
+      // 1. Frozen check
       if (block.frozen > 0) {
-        triggerBlockShake(block.mesh, block.iceGroup);
+        triggerBumpAnim(block, null);
         SoundEngine.playBlocked();
         showToast(t('frozenMsg'));
         return;
       }
 
-      const freeDirs = getFreeDirections(block.x, block.y, block.z);
-      if (freeDirs.length === 0) {
-        triggerBlockShake(block.mesh, null);
+      // 2. Directional Arrow obstruction check
+      const blocker = getFirstBlockerAlongArrow(block);
+      if (blocker) {
+        triggerBumpAnim(block, blocker);
         SoundEngine.playBlocked();
-        showToast(t('blockedMsg'));
+        if (!isTwinCascade) showToast(t('blockedArrow'));
         return;
       }
 
-      const pal = getPalette();
-
-      if (block.mystery) {
-        block.mystery = false;
-        block.mesh.material = colorMaterials[block.colorId];
-        SoundEngine.playIceCrack(false);
-        const scr = projectToScreen(block.mesh);
-        spawnSparks(scr.x, scr.y, pal[block.colorId].hex, 10);
-        return;
-      }
-
+      // 3. Determine destination: Active Flow Gate vs Deadly Stasis Tray
       let targetGateIdx = -1;
       for (let i = 0; i < gates.length; i++) {
         if (gates[i].colorId === block.colorId && (gates[i].count + gates[i].pending) < 3) {
@@ -2520,19 +3194,51 @@
         }
       }
 
-      if (targetGateIdx === -1 && tray.length >= trayMax) {
+      const trayCap = getEffectiveTrayCap();
+      if (targetGateIdx === -1 && tray.length >= trayCap) {
         checkTrayLoss();
         return;
       }
 
+      // Save twin partner reference before removal
+      let twinPartner = null;
+      if (!isTwinCascade && block.twinId) {
+        gridMap.forEach(b => { if (b.id === block.twinId) twinPartner = b; });
+      }
+
       const startPos = projectToScreen(block.mesh);
+      const wasBomb = block.bomb > 0;
+      const savedBlockSnapshot = {
+        x: block.x, y: block.y, z: block.z,
+        colorId: block.colorId, dirIdx: block.dirIdx,
+        bomb: block.bomb, rotator: block.rotator, rotCycle: block.rotCycle
+      };
+
       removeBlockFromGrid(block);
       processNeighborsAfterExtract(block.x, block.y, block.z);
 
+      if (wasBomb) {
+        State.coins += 15;
+        saveState();
+        updateTopHud();
+        showToast(t('bombDefused'));
+      }
+
+      const pal = getPalette();
       const colObj = pal[block.colorId];
       const symText = useSymbols() ? colObj.sym : '';
 
       if (targetGateIdx !== -1) {
+        // CLEAN DIRECT GATE HIT -> charges Flux Pulse!
+        if (!isTwinCascade && fluxCharge < 6) {
+          fluxCharge++;
+          if (fluxCharge === 6) {
+            SoundEngine.playFuse(4);
+            showToast(t('fluxReady'));
+          }
+          renderFluxMeter();
+        }
+
         const g = gates[targetGateIdx];
         g.pending++;
         SoundEngine.playExtract(true);
@@ -2545,7 +3251,7 @@
           type: 'gate',
           gateIdx: targetGateIdx,
           gateColor: g.colorId,
-          block: { x: block.x, y: block.y, z: block.z, colorId: block.colorId }
+          block: savedBlockSnapshot
         });
 
         flyingCount++;
@@ -2560,10 +3266,18 @@
           else renderGates();
           updateProgress();
           checkWinCondition();
+          if (!isRoundOver && flyingCount === 0) checkTrayLoss();
         });
       } else {
+        // DROPPED INTO DEADLY HOLDING TRAY -> resets Flux Pulse charge!
+        if (!isTwinCascade && fluxCharge > 0 && fluxCharge < 6) {
+          fluxCharge = 0;
+          renderFluxMeter();
+        }
+
         SoundEngine.playExtract(false);
         const item = { id: uidCounter++, colorId: block.colorId, settled: false };
+        // Visually group same colors together in tray (purely for readability — NO auto-merge!)
         let insertAt = -1;
         for (let i = tray.length - 1; i >= 0; i--) {
           if (tray[i].colorId === block.colorId) { insertAt = i + 1; break; }
@@ -2571,10 +3285,12 @@
         if (insertAt === -1) { tray.push(item); insertAt = tray.length - 1; }
         else tray.splice(insertAt, 0, item);
 
+        if (tray.length > maxTrayUsed) maxTrayUsed = tray.length;
+
         undoStack.push({
           type: 'tray',
           trayItemId: item.id,
-          block: { x: block.x, y: block.y, z: block.z, colorId: block.colorId }
+          block: savedBlockSnapshot
         });
 
         renderTray();
@@ -2588,10 +3304,82 @@
           flyingCount--;
           item.settled = true;
           renderTray();
-          resolveTrayTrios();
+          // Tray is a pure holding buffer — blocks never auto-merge in the tray!
+          // Check if a gate changed while in flight and can vacuum it now
+          gates.forEach((g, idx) => {
+            if (g.colorId === item.colorId && (g.count + g.pending) < 3) vacuumTrayIntoGate(idx);
+          });
           checkWinCondition();
           if (!isRoundOver && flyingCount === 0) checkTrayLoss();
         });
+      }
+
+      // Advance global tactical turn clock (Bombs & Rotators) on primary user action
+      if (!isTwinCascade) {
+        movesCount++;
+        tickBombsAndRotators();
+
+        // Trigger Twin partner automatic cascade if clear!
+        if (twinPartner && gridMap.has(keyOf(twinPartner.x, twinPartner.y, twinPartner.z))) {
+          twinPartner.twinId = null;
+          if (twinPartner.frozen <= 0 && !getFirstBlockerAlongArrow(twinPartner)) {
+            showToast(t('twinPulled'));
+            setTimeout(() => {
+              if (!isRoundOver && gridMap.has(keyOf(twinPartner.x, twinPartner.y, twinPartner.z))) {
+                onBlockTapped(twinPartner, true);
+              }
+            }, 130);
+          }
+        }
+      }
+    }
+
+    function tickBombsAndRotators() {
+      let rotatedAny = false;
+      gridMap.forEach(b => {
+        // 1. Tick Bomb countdown
+        if (b.bomb > 0) {
+          b.bomb--;
+          if (b.bomb <= 0) {
+            // Detonate bomb: permanently seal 1 tray slot & turn block into normal block (keeps level solvable!)
+            b.bomb = 0;
+            if (b.bombRing) {
+              coreGroup.remove(b.bombRing);
+              b.bombRing = null;
+            }
+            if (b.customMats) {
+              disposeMaterialArray(b.customMats);
+              b.customMats = null;
+            }
+            b.mesh.material = getMaterialForBlock(b);
+            const p = projectToScreen(b.mesh);
+            spawnSparks(p.x, p.y, '#ef4444', 20);
+            spawnSparks(p.x, p.y, '#fde047', 12);
+            SoundEngine.playBombBoom();
+
+            const maxSealable = (baseTraySlots + (extraSlotUnlocked ? 1 : 0)) - 2;
+            if (sealedSlots < maxSealable) {
+              sealedSlots++;
+              renderTray();
+              showToast(t('bombExploded'));
+              if (flyingCount === 0) checkTrayLoss();
+            }
+          } else {
+            b.mesh.material = getMaterialForBlock(b);
+          }
+        }
+
+        // 2. Rotate Rotator arrows 90° every 2 moves
+        if (b.rotator && b.rotCycle && movesCount % 2 === 0 && b.frozen <= 0) {
+          const curIdx = b.rotCycle.indexOf(b.dirIdx);
+          b.dirIdx = b.rotCycle[(curIdx + 1) % b.rotCycle.length];
+          applyBlockOrientation(b);
+          rotatedAny = true;
+        }
+      });
+
+      if (rotatedAny) {
+        SoundEngine.playRotateTick();
       }
     }
 
@@ -2604,50 +3392,57 @@
         coreGroup.remove(block.iceGroup);
         block.iceGroup = null;
       }
+      if (block.bombRing) {
+        coreGroup.remove(block.bombRing);
+        block.bombRing = null;
+      }
+      if (block.customMats) {
+        disposeMaterialArray(block.customMats);
+        block.customMats = null;
+      }
+      // Remove any twin tether line connected to this block
+      for (let i = twinLines.length - 1; i >= 0; i--) {
+        if (twinLines[i].aId === block.id || twinLines[i].bId === block.id) {
+          coreGroup.remove(twinLines[i].line);
+          if (twinLines[i].line.geometry) twinLines[i].line.geometry.dispose();
+          twinLines.splice(i, 1);
+        }
+      }
       pulseScale = 0.26;
     }
 
     function processNeighborsAfterExtract(x, y, z) {
-      const pal = getPalette();
       for (let d = 0; d < DIRS.length; d++) {
         const nb = gridMap.get(keyOf(x + DIRS[d][0], y + DIRS[d][1], z + DIRS[d][2]));
-        if (!nb) continue;
-        if (nb.frozen > 0) {
-          nb.frozen--;
-          const p = projectToScreen(nb.mesh);
-          if (nb.frozen <= 0 && nb.iceGroup) {
-            SoundEngine.playIceCrack(true);
-            spawnIceShards(p.x, p.y, 12);
-            spawnSparks(p.x, p.y, '#e0f2fe', 10);
-            coreGroup.remove(nb.iceGroup);
-            nb.iceGroup = null;
-          } else if (nb.iceGroup) {
-            // Switch to visibly cracked ice texture + smaller frost burst!
-            SoundEngine.playIceCrack(false);
-            spawnIceShards(p.x, p.y, 6);
-            nb.iceGroup.userData.shell.material = iceMatCracked;
-            nb.iceGroup.userData.edges.material = iceEdgeMatCracked;
-            triggerBlockShake(nb.mesh, nb.iceGroup);
-          }
+        if (!nb || nb.frozen <= 0) continue;
+        nb.frozen--;
+        // Safety: if a frozen block has NO neighbors left at all, shatter it immediately so it never soft-locks!
+        let remainingAdj = 0;
+        for (let k = 0; k < DIRS.length; k++) {
+          if (gridMap.has(keyOf(nb.x + DIRS[k][0], nb.y + DIRS[k][1], nb.z + DIRS[k][2]))) remainingAdj++;
         }
-        if (nb.mystery) {
-          let freeAdj = 0;
-          for (let k = 0; k < DIRS.length; k++) {
-            if (!gridMap.has(keyOf(nb.x + DIRS[k][0], nb.y + DIRS[k][1], nb.z + DIRS[k][2]))) freeAdj++;
-          }
-          if (freeAdj >= 2) {
-            nb.mystery = false;
-            nb.mesh.material = colorMaterials[nb.colorId];
-            const p = projectToScreen(nb.mesh);
-            spawnSparks(p.x, p.y, pal[nb.colorId].hex, 10);
-          }
+        if (remainingAdj === 0) nb.frozen = 0;
+
+        const p = projectToScreen(nb.mesh);
+        if (nb.frozen <= 0 && nb.iceGroup) {
+          SoundEngine.playIceCrack(true);
+          spawnIceShards(p.x, p.y, 12);
+          spawnSparks(p.x, p.y, '#e0f2fe', 10);
+          coreGroup.remove(nb.iceGroup);
+          nb.iceGroup = null;
+        } else if (nb.iceGroup) {
+          SoundEngine.playIceCrack(false);
+          spawnIceShards(p.x, p.y, 6);
+          nb.iceGroup.userData.shell.material = iceMatCracked;
+          nb.iceGroup.userData.edges.material = iceEdgeMatCracked;
+          triggerBumpAnim(nb, null);
         }
       }
     }
 
     function registerCombo(bonusCoins) {
       const now = Date.now();
-      comboCount = (now - lastFuseTime <= 4200) ? comboCount + 1 : 1;
+      comboCount = (now - lastFuseTime <= 4500) ? comboCount + 1 : 1;
       lastFuseTime = now;
       if (comboCount > maxCombo) maxCombo = comboCount;
       SoundEngine.playFuse(comboCount - 1);
@@ -2670,43 +3465,34 @@
       const gateEl = document.getElementById(`gate-${gateIdx}`);
       const r = gateEl.getBoundingClientRect();
       spawnSparks(r.left + r.width / 2, r.top + r.height / 2, getPalette()[g.colorId].hex, 16);
-      registerCombo(8);
+      registerCombo(10);
       undoStack = undoStack.filter(u => !(u.type === 'gate' && u.gateIdx === gateIdx));
 
       const otherIdx = gateIdx === 0 ? 1 : 0;
-      const nextColor = pickNextGateColor(gates[otherIdx].colorId);
-      g.colorId = nextColor;
+
+      // Consume the visible NEXT queue preview color (guaranteed valid if >= 3 remain, else recalculate)
+      let promoted = nextGateColor;
+      if (promoted !== null) {
+        const rem = countRemainingByColor()[promoted] || 0;
+        const inTr = tray.filter(it => it.colorId === promoted).length;
+        const otherNeed = gates[otherIdx].colorId === promoted ? Math.max(0, 3 - gates[otherIdx].count - gates[otherIdx].pending) : 0;
+        if (rem + inTr - otherNeed < 3) promoted = null;
+      }
+      if (promoted === null) {
+        promoted = pickNextGateColor([gates[otherIdx].colorId]);
+      }
+
+      g.colorId = promoted;
       g.count = 0;
       g.pending = 0;
-      renderGates();
-      if (nextColor !== null) setTimeout(() => vacuumTrayIntoGate(gateIdx), 180);
-    }
 
-    function resolveTrayTrios() {
-      const pal = getPalette();
-      const counts = {};
-      tray.forEach(it => { if (it.settled) counts[it.colorId] = (counts[it.colorId] || 0) + 1; });
-      for (const cidStr of Object.keys(counts)) {
-        const cid = Number(cidStr);
-        if (counts[cid] >= 3) {
-          let removed = 0;
-          const removedIds = new Set();
-          tray = tray.filter(it => {
-            if (it.settled && it.colorId === cid && removed < 3) {
-              removed++;
-              removedIds.add(it.id);
-              return false;
-            }
-            return true;
-          });
-          undoStack = undoStack.filter(u => !(u.type === 'tray' && removedIds.has(u.trayItemId)));
-          blocksCleared += 3;
-          registerCombo(5);
-          const trayRect = document.getElementById('tray-shell').getBoundingClientRect();
-          spawnSparks(trayRect.left + trayRect.width / 2, trayRect.top + trayRect.height / 2, pal[cid].hex, 18);
-          renderTray();
-          updateProgress();
-        }
+      // Pre-compute the NEW Next Queue Preview!
+      nextGateColor = pickNextGateColor([gates[0].colorId, gates[1].colorId]);
+
+      renderGates();
+      renderTray();
+      if (promoted !== null) {
+        setTimeout(() => vacuumTrayIntoGate(gateIdx), 150);
       }
     }
 
@@ -2724,7 +3510,6 @@
 
       SoundEngine.playCoreCharge();
 
-      // Phase 2 trigger at 900ms: SHOOTING STAR LAUNCH + CONFETTI EXPLOSION!
       setTimeout(() => {
         if (!celebActive) return;
         celebPhase = 2;
@@ -2732,7 +3517,6 @@
         launchFestiveConfettiBurst(window.innerWidth * 0.5, window.innerHeight * 0.46, 125);
       }, 900);
 
-      // Secondary festive fireworks pops!
       setTimeout(() => {
         if (!celebActive) return;
         launchFestiveConfettiBurst(window.innerWidth * 0.25, window.innerHeight * 0.32, 42);
@@ -2752,9 +3536,8 @@
       celebParticles = [];
       cometTrail = [];
       cancelAnimationFrame(celebLoopId);
-      if (celebCtx && celebCanvas) {
-        celebCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      }
+      celebLoopId = 0;
+      if (celebCtx && celebCanvas) celebCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
 
     function launchFestiveConfettiBurst(ox, oy, count) {
@@ -2771,7 +3554,7 @@
           color: colors[i % colors.length],
           rot: Math.random() * Math.PI * 2,
           vRot: (Math.random() - 0.5) * 0.28,
-          shape: i % 3, // 0=ribbon, 1=star-dot, 2=diamond
+          shape: i % 3,
           alpha: 1,
           decay: 0.008 + Math.random() * 0.007,
           gravity: 0.16 + Math.random() * 0.08
@@ -2780,7 +3563,10 @@
     }
 
     function renderCelebrationCanvas() {
-      if (!celebActive && celebParticles.length === 0 && cometTrail.length === 0) return;
+      if (!celebActive && celebParticles.length === 0 && cometTrail.length === 0) {
+        celebLoopId = 0;
+        return;
+      }
       celebLoopId = requestAnimationFrame(renderCelebrationCanvas);
       if (!celebCtx) return;
 
@@ -2790,7 +3576,6 @@
 
       const elapsed = performance.now() - celebStartMs;
 
-      // Phase 1: Expanding golden shockwave rings around spinning core
       if (celebPhase === 1 && goldenCore) {
         const sc = projectToScreen(goldenCore);
         const u = Math.min(1, elapsed / 900);
@@ -2804,7 +3589,6 @@
           celebCtx.stroke();
           celebCtx.restore();
         }
-        // Orbiting sparkle streaks feeding into core
         if (Math.random() < 0.85) {
           const ang = Math.random() * Math.PI * 2;
           celebParticles.push({
@@ -2819,7 +3603,6 @@
         }
       }
 
-      // Phase 2: Shooting Star incandescent comet tail!
       if (celebPhase === 2 && goldenCore && goldenCore.visible) {
         const sc = projectToScreen(goldenCore);
         cometTrail.push({ x: sc.x, y: sc.y, life: 1.0 });
@@ -2836,7 +3619,6 @@
         }
       }
 
-      // Draw glowing shooting star comet tail ribbon
       if (cometTrail.length > 1) {
         for (let i = cometTrail.length - 1; i >= 0; i--) {
           cometTrail[i].life -= 0.036;
@@ -2858,7 +3640,6 @@
             celebCtx.shadowBlur = 18;
             celebCtx.stroke();
 
-            // Bright white inner core line
             celebCtx.beginPath();
             celebCtx.moveTo(p0.x, p0.y);
             celebCtx.lineTo(p1.x, p1.y);
@@ -2870,7 +3651,6 @@
         }
       }
 
-      // Draw festive confetti & stardust particles
       for (let i = celebParticles.length - 1; i >= 0; i--) {
         const p = celebParticles[i];
         p.x += p.vx;
@@ -2891,7 +3671,6 @@
         if (p.shape === 0) {
           celebCtx.fillRect(-p.size * 0.7, -p.size * 0.35, p.size * 1.4, p.size * 0.7);
         } else if (p.shape === 1) {
-          // 4-point glowing star
           const s = p.size;
           celebCtx.beginPath();
           celebCtx.moveTo(0, -s); celebCtx.lineTo(s * 0.32, -s * 0.32);
@@ -2915,13 +3694,26 @@
       if (isRoundOver) return;
       if (gridMap.size === 0 && tray.length === 0 && flyingCount === 0) {
         isRoundOver = true;
+        fluxArmed = false;
+        renderFluxMeter();
 
         const elapsedSec = Math.max(1, Math.round((Date.now() - roundStartTime) / 1000));
         const mins = Math.floor(elapsedSec / 60);
         const secs = String(elapsedSec % 60).padStart(2, '0');
 
-        lastWinReward = isDailyMode ? 90 : (30 + Math.min(40, State.level * 2));
+        // 1 to 3 Stars Mastery Rating!
+        let stars = 1;
+        let subKey = 'win1';
+        let starBonus = 0;
+        if (!usedRescue && maxTrayUsed <= 2 && sealedSlots === 0) {
+          stars = 3; subKey = 'win3'; starBonus = 30;
+        } else if (!usedRescue) {
+          stars = 2; subKey = 'win2'; starBonus = 15;
+        }
+
+        lastWinReward = (isDailyMode ? 90 : (30 + Math.min(40, State.level * 2))) + starBonus;
         State.coins += lastWinReward;
+        State.totalStars = (State.totalStars || 0) + stars;
 
         if (isDailyMode) {
           const today = getTodayKey();
@@ -2935,20 +3727,20 @@
         saveState();
         updateTopHud();
 
-        // Trigger epic fast-spin + shooting-star + confetti celebration!
         startCelebrationFx();
 
-        document.getElementById('win-icon').textContent = isDailyMode ? '☀️' : '🌠';
+        const starSpans = document.getElementById('win-stars').children;
+        for (let i = 0; i < 3; i++) starSpans[i].classList.toggle('lit', i < stars);
+
         document.getElementById('win-title').textContent = isDailyMode ? t('winDaily') : t('winTitle');
-        document.getElementById('win-sub').textContent = t('winSub');
+        document.getElementById('win-sub').textContent = t(subKey);
         document.getElementById('win-coins').textContent = `+${lastWinReward}`;
-        document.getElementById('win-combo').textContent = `x${maxCombo}`;
+        document.getElementById('win-peak').textContent = `${maxTrayUsed}/${baseTraySlots}`;
         document.getElementById('win-time').textContent = `${mins}:${secs}`;
         document.getElementById('btn-win-double').style.display = 'block';
         document.getElementById('btn-win-double').textContent = t('doubleBtn');
         document.getElementById('btn-win-next').textContent = isDailyMode ? t('backCampaign') : t('nextBtn');
 
-        // Wait until the golden core rockets off-screen as a shooting star before opening the modal
         setTimeout(() => {
           if (isRoundOver) document.getElementById('modal-win').classList.add('open');
         }, 1780);
@@ -2957,8 +3749,8 @@
 
     function checkTrayLoss() {
       if (isRoundOver || flyingCount > 0) return;
-      resolveTrayTrios();
-      if (tray.length >= trayMax) {
+      const cap = getEffectiveTrayCap();
+      if (tray.length >= cap) {
         isRoundOver = true;
         SoundEngine.playBlocked();
         document.getElementById('rescue-title').textContent = t('rescueTitle');
@@ -2971,45 +3763,86 @@
     }
 
     // =========================================================================
-    // 11. BOOSTERS & MATHEMATICALLY SAFE RESCUE
+    // 11. BOOSTERS & MATHEMATICALLY SAFE RESCUE (MOD-3 PRESERVED STRICTLY!)
     // =========================================================================
+    function clearOneColorGroupSafely(targetCid) {
+      const pal = getPalette();
+      // If color is currently on an open gate, complete that gate!
+      let gateIdx = -1;
+      for (let i = 0; i < gates.length; i++) {
+        if (gates[i].colorId === targetCid && (gates[i].count + gates[i].pending) < 3) {
+          gateIdx = i;
+          break;
+        }
+      }
+
+      if (gateIdx !== -1) {
+        const g = gates[gateIdx];
+        const need = Math.max(0, 3 - g.count - g.pending);
+        let taken = 0;
+        tray = tray.filter(it => {
+          if (it.colorId === targetCid && taken < need) { taken++; return false; }
+          return true;
+        });
+        const coreM = [];
+        gridMap.forEach(b => { if (b.colorId === targetCid) coreM.push(b); });
+        for (let k = 0; k < coreM.length && taken < need; k++) {
+          const b = coreM[k];
+          const p = projectToScreen(b.mesh);
+          spawnSparks(p.x, p.y, pal[targetCid].hex, 9);
+          removeBlockFromGrid(b);
+          processNeighborsAfterExtract(b.x, b.y, b.z);
+          taken++;
+        }
+        blocksCleared += taken;
+        g.count += taken;
+        if (g.count >= 3) completeGate(gateIdx);
+        return taken > 0;
+      }
+
+      // Otherwise remove a full trio (3 blocks) preferring tray first, then core!
+      const inTray = tray.filter(it => it.colorId === targetCid).length;
+      const takeFromTray = Math.min(3, inTray);
+      const needFromCore = 3 - takeFromTray;
+      const coreMatches = [];
+      gridMap.forEach(b => { if (b.colorId === targetCid) coreMatches.push(b); });
+      if (coreMatches.length < needFromCore) return false;
+
+      for (let k = 0; k < needFromCore; k++) {
+        const b = coreMatches[k];
+        const p = projectToScreen(b.mesh);
+        spawnSparks(p.x, p.y, pal[targetCid].hex, 9);
+        removeBlockFromGrid(b);
+        processNeighborsAfterExtract(b.x, b.y, b.z);
+      }
+      let rem = 0;
+      tray = tray.filter(it => {
+        if (it.colorId === targetCid && rem < takeFromTray) { rem++; return false; }
+        return true;
+      });
+      blocksCleared += 3;
+      return true;
+    }
+
     function executeSafeRescue(unlockExtraSlot) {
       closeAllModals();
       isRoundOver = false;
-      const pal = getPalette();
-      if (unlockExtraSlot && !extraSlotUnlocked) {
-        extraSlotUnlocked = true;
-        trayMax = 7;
-      }
+      usedRescue = true;
+
+      if (sealedSlots > 0) sealedSlots--;
+      if (unlockExtraSlot && !extraSlotUnlocked) extraSlotUnlocked = true;
+
       for (let pass = 0; pass < 2; pass++) {
         if (tray.length === 0) break;
         const counts = {};
         tray.forEach(it => { counts[it.colorId] = (counts[it.colorId] || 0) + 1; });
         const bestCid = Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]);
-        const inTray = counts[bestCid];
-        const neededFromCore = Math.max(0, 3 - inTray);
-
-        const matchingInCore = [];
-        gridMap.forEach(b => { if (b.colorId === bestCid) matchingInCore.push(b); });
-        if (matchingInCore.length < neededFromCore) break;
-
-        for (let k = 0; k < neededFromCore; k++) {
-          const b = matchingInCore[k];
-          const p = projectToScreen(b.mesh);
-          spawnSparks(p.x, p.y, pal[bestCid].hex, 8);
-          removeBlockFromGrid(b);
-          processNeighborsAfterExtract(b.x, b.y, b.z);
-        }
-        let rem = 0;
-        tray = tray.filter(it => {
-          if (it.colorId === bestCid && rem < inTray) { rem++; return false; }
-          return true;
-        });
-        blocksCleared += 3;
+        if (!clearOneColorGroupSafely(bestCid)) break;
       }
 
       undoStack = [];
       SoundEngine.playFuse(3);
+      renderGates();
       renderTray();
       updateProgress();
       checkWinCondition();
@@ -3043,15 +3876,37 @@
       State.undoCount--;
       saveState();
 
-      const { x, y, z, colorId } = last.block;
-      const spacing = 1.03;
-      const mesh = new THREE.Mesh(blockGeo, colorMaterials[colorId]);
-      mesh.position.set(x * spacing, y * spacing, z * spacing);
-      const blockObj = { id: uidCounter++, x, y, z, colorId, frozen: 0, mystery: false, mesh, iceGroup: null };
+      const snap = last.block;
+      const spacing = 1.04;
+      const blockObj = {
+        id: uidCounter++,
+        x: snap.x, y: snap.y, z: snap.z,
+        colorId: snap.colorId,
+        dirIdx: snap.dirIdx,
+        frozen: 0,
+        bomb: snap.bomb || 0,
+        rotator: !!snap.rotator,
+        rotCycle: snap.rotCycle || null,
+        twinId: null,
+        mesh: null,
+        iceGroup: null,
+        bombRing: null,
+        customMats: null
+      };
+      const mesh = new THREE.Mesh(blockGeo, getMaterialForBlock(blockObj));
+      mesh.position.set(snap.x * spacing, snap.y * spacing, snap.z * spacing);
+      blockObj.mesh = mesh;
+      applyBlockOrientation(blockObj);
       mesh.userData = blockObj;
       coreGroup.add(mesh);
       activeMeshes.push(mesh);
-      gridMap.set(keyOf(x, y, z), blockObj);
+      gridMap.set(keyOf(snap.x, snap.y, snap.z), blockObj);
+
+      if (blockObj.bomb > 0) {
+        blockObj.bombRing = new THREE.LineSegments(bombRingGeo, bombRingMat);
+        blockObj.bombRing.position.copy(mesh.position);
+        coreGroup.add(blockObj.bombRing);
+      }
 
       SoundEngine.playExtract(false);
       renderGates();
@@ -3061,7 +3916,7 @@
     }
 
     function useMagnet() {
-      if (isRoundOver || flyingCount > 0 || gridMap.size === 0) return;
+      if (isRoundOver || flyingCount > 0 || (gridMap.size === 0 && tray.length === 0)) return;
       if (State.magnetCount <= 0) {
         AdBridge.showRewardedAd('magnet', () => {
           State.magnetCount += 1;
@@ -3072,7 +3927,6 @@
         return;
       }
 
-      const pal = getPalette();
       let targetCid = null;
       if (tray.length > 0) {
         const counts = {};
@@ -3080,35 +3934,22 @@
         targetCid = Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]);
       } else if (gates[0].colorId !== null) {
         targetCid = gates[0].colorId;
-      } else {
+      } else if (gridMap.size > 0) {
         targetCid = gridMap.values().next().value.colorId;
       }
+      if (targetCid === null) return;
 
-      const inTray = tray.filter(it => it.colorId === targetCid).length;
-      const need = Math.max(0, 3 - inTray);
-      const matchingCore = [];
-      gridMap.forEach(b => { if (b.colorId === targetCid) matchingCore.push(b); });
-      if (matchingCore.length < need) { showToast(t('noUndo')); return; }
+      if (!clearOneColorGroupSafely(targetCid)) {
+        showToast(t('noUndo'));
+        return;
+      }
 
       State.magnetCount--;
       saveState();
-
-      for (let i = 0; i < need; i++) {
-        const b = matchingCore[i];
-        const p = projectToScreen(b.mesh);
-        spawnSparks(p.x, p.y, pal[targetCid].hex, 10);
-        removeBlockFromGrid(b);
-        processNeighborsAfterExtract(b.x, b.y, b.z);
-      }
-      let rem = 0;
-      tray = tray.filter(it => {
-        if (it.colorId === targetCid && rem < inTray) { rem++; return false; }
-        return true;
-      });
       undoStack = [];
-      blocksCleared += 3;
       registerCombo(6);
       showToast(t('magnetUsed'));
+      renderGates();
       renderTray();
       updateProgress();
       updateTopHud();
@@ -3131,15 +3972,29 @@
       saveState();
 
       const blocks = Array.from(gridMap.values());
+      // 1. Shuffle colors preserving exact counts (mod-3 intact)
       const colors = blocks.map(b => b.colorId);
       for (let i = colors.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [colors[i], colors[j]] = [colors[j], colors[i]];
       }
+      // 2. Regenerate fresh acyclic arrows on remaining positions!
+      const remCoords = blocks.map(b => [b.x, b.y, b.z]);
+      const freshPeel = generateAcyclicDirections(remCoords, State.level, mulberry32(Date.now() & 0xffffff));
+      const dirLookup = new Map();
+      freshPeel.forEach(it => dirLookup.set(keyOf(it.pos[0], it.pos[1], it.pos[2]), it.dirIdx));
+
       blocks.forEach((b, idx) => {
         b.colorId = colors[idx];
-        if (!b.mystery) b.mesh.material = colorMaterials[b.colorId];
+        const nd = dirLookup.get(keyOf(b.x, b.y, b.z));
+        if (nd !== undefined) {
+          b.dirIdx = nd;
+          if (b.rotator) b.rotCycle = ROT_CYCLE_XZ.includes(nd) ? ROT_CYCLE_XZ : ROT_CYCLE_YZ;
+          applyBlockOrientation(b);
+        }
+        b.mesh.material = getMaterialForBlock(b);
       });
+
       undoStack = [];
       velY = 0.28;
       SoundEngine.playFuse(1);
@@ -3148,7 +4003,7 @@
     }
 
     // =========================================================================
-    // 12. RENDERING HUD, GATES, TRAY & 2D FLIGHT / ICE SHARD FX
+    // 12. RENDERING HUD, GATES, NEXT QUEUE, FLUX METER, TRAY & 2D FX
     // =========================================================================
     function updateTopHud() {
       const pill = document.getElementById('pill-level');
@@ -3170,9 +4025,25 @@
       setBadge('badge-shuffle', State.shuffleCount);
     }
 
+    function renderFluxMeter() {
+      const btn = document.getElementById('btn-flux-pulse');
+      const pips = document.getElementById('flux-pips').children;
+      const lbl = document.getElementById('flux-label');
+      const banner = document.getElementById('flux-armed-banner');
+
+      for (let i = 0; i < 6; i++) pips[i].classList.toggle('lit', i < fluxCharge);
+
+      const isReady = fluxCharge >= 6;
+      btn.classList.toggle('ready', isReady && !fluxArmed);
+      btn.classList.toggle('armed', fluxArmed);
+      lbl.textContent = fluxArmed ? '⚡ ACTIVO' : (isReady ? '⚡ PULSO' : '⚡ FLUX');
+      banner.classList.toggle('show', fluxArmed);
+    }
+
     function renderGates() {
       const pal = getPalette();
       const syms = useSymbols();
+
       gates.forEach((g, idx) => {
         const el = document.getElementById(`gate-${idx}`);
         const orb = document.getElementById(`gate-${idx}-orb`);
@@ -3193,7 +4064,7 @@
         }
         el.style.opacity = '1';
         const p = pal[g.colorId];
-        el.style.borderColor = p.hex + '88';
+        el.style.borderColor = p.hex + '99';
         orb.style.background = `linear-gradient(145deg, ${p.hex}, ${p.dark})`;
         orb.style.color = '#ffffff';
         orb.style.boxShadow = `inset 0 2px 5px rgba(255,255,255,0.48), 0 0 14px ${p.hex}`;
@@ -3206,6 +4077,21 @@
           pips[i].style.color = p.hex;
         }
       });
+
+      // Render NEXT Queue Preview Orb
+      const nextOrb = document.getElementById('next-gate-orb');
+      const nextBox = document.getElementById('next-gate-box');
+      if (nextGateColor === null) {
+        nextBox.style.opacity = '0.3';
+        nextOrb.style.background = '#334155';
+        nextOrb.textContent = '✓';
+      } else {
+        nextBox.style.opacity = '1';
+        const np = pal[nextGateColor];
+        nextOrb.style.background = `linear-gradient(145deg, ${np.hex}, ${np.dark})`;
+        nextOrb.style.boxShadow = `0 0 10px ${np.hex}`;
+        nextOrb.textContent = syms ? np.sym : '';
+      }
     }
 
     function pulseGate(idx) {
@@ -3220,32 +4106,43 @@
       const pal = getPalette();
       const syms = useSymbols();
       const shell = document.getElementById('tray-shell');
+      const countLbl = document.getElementById('lbl-tray-count');
       shell.innerHTML = '';
-      shell.classList.toggle('danger', tray.length >= trayMax - 1 && tray.length > 0);
 
-      for (let i = 0; i < 7; i++) {
+      const cap = getEffectiveTrayCap();
+      const danger = tray.length >= Math.max(1, cap - 1) && tray.length > 0;
+      shell.classList.toggle('danger', danger);
+      countLbl.textContent = `${tray.length} / ${cap}`;
+      countLbl.classList.toggle('warn', danger);
+
+      const totalVisible = 6; // 5 base slots + 6th unlockable slot
+      for (let i = 0; i < totalVisible; i++) {
         const slot = document.createElement('div');
         slot.className = 'tray-slot';
 
-        if (i === 6 && !extraSlotUnlocked) {
+        if (i === 5 && !extraSlotUnlocked) {
           slot.classList.add('locked-extra');
           slot.innerHTML = '<span>+1</span><small>🎬</small>';
           slot.onclick = () => {
             if (isRoundOver) return;
             AdBridge.showRewardedAd('extra_slot', () => {
               extraSlotUnlocked = true;
-              trayMax = 7;
               SoundEngine.playFuse(2);
               showToast(t('extraSlotOk'));
               renderTray();
             }, () => showToast(t('adUnavailable')));
           };
+        } else if (i >= cap) {
+          // Sealed by detonated bomb!
+          slot.classList.add('sealed-bomb');
+          slot.textContent = '🔒';
         } else if (tray[i]) {
           const blk = document.createElement('div');
           blk.className = 'tray-block';
           const col = pal[tray[i].colorId];
           blk.style.background = `linear-gradient(145deg, ${col.hex}, ${col.dark})`;
           blk.style.opacity = tray[i].settled ? '1' : '0.28';
+          if (tray[i].colorId === nextGateColor) blk.classList.add('next-match');
           if (syms) blk.textContent = col.sym;
           slot.appendChild(blk);
         }
@@ -3254,8 +4151,6 @@
     }
 
     function updateProgress() {
-      const pct = totalBlocksInitial > 0 ? Math.min(100, Math.round((blocksCleared / totalBlocksInitial) * 100)) : 0;
-      document.getElementById('progress-fill').style.width = pct + '%';
       document.getElementById('lbl-remaining').textContent = gridMap.size;
     }
 
@@ -3279,10 +4174,10 @@
       if (symText) chip.textContent = symText;
       document.getElementById('fx-layer').appendChild(chip);
 
-      const dur = 240;
+      const dur = 230;
       const start = performance.now();
       const midX = (x0 + x1) / 2 + (x0 < window.innerWidth / 2 ? -35 : 35);
-      const midY = Math.min(y0, y1) - 42;
+      const midY = Math.min(y0, y1) - 40;
 
       function step(now) {
         const u = Math.min(1, (now - start) / dur);
@@ -3354,10 +4249,30 @@
       }
     }
 
-    function triggerBlockShake(mesh, iceGrp) {
-      const existing = shakeBlocks.find(s => s.mesh === mesh);
-      if (existing) existing.t = 1;
-      else shakeBlocks.push({ mesh, iceGrp, origPos: mesh.position.clone(), t: 1 });
+    // Nudges blocked block along its OWN arrow direction so the player feels WHY it's blocked,
+    // and pulses the obstructing block in front of it!
+    function triggerBumpAnim(block, blocker) {
+      const d = DIRS[block.dirIdx];
+      const dirVec = new THREE.Vector3(d[0], d[1], d[2]);
+      const existing = bumpAnims.find(b => b.mesh === block.mesh);
+      if (existing) {
+        existing.t = 1;
+        existing.dirVec = dirVec;
+      } else {
+        bumpAnims.push({
+          mesh: block.mesh,
+          iceGrp: block.iceGroup,
+          ringMesh: block.bombRing,
+          origPos: block.mesh.position.clone(),
+          dirVec,
+          t: 1
+        });
+      }
+      if (blocker && blocker.mesh) {
+        const exF = flashBlocker.find(f => f.mesh === blocker.mesh);
+        if (exF) exF.t = 1;
+        else flashBlocker.push({ mesh: blocker.mesh, t: 1 });
+      }
     }
 
     // =========================================================================
@@ -3414,7 +4329,7 @@
           raycaster.setFromCamera(pointerNdc, camera);
           const hits = raycaster.intersectObjects(activeMeshes, false);
           if (hits.length > 0 && hits[0].object && hits[0].object.userData) {
-            onBlockTapped(hits[0].object.userData);
+            onBlockTapped(hits[0].object.userData, false);
           }
         }
       };
@@ -3435,19 +4350,11 @@
       isDragging = false;
       velX = 0;
       velY = 0;
-      if (mainRafId) {
-        cancelAnimationFrame(mainRafId);
-        mainRafId = 0;
-      }
-      if (celebLoopId) {
-        cancelAnimationFrame(celebLoopId);
-        celebLoopId = 0;
-      }
+      if (mainRafId) { cancelAnimationFrame(mainRafId); mainRafId = 0; }
+      if (celebLoopId) { cancelAnimationFrame(celebLoopId); celebLoopId = 0; }
       celebParticles = [];
       cometTrail = [];
-      if (celebCtx && celebCanvas) {
-        celebCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      }
+      if (celebCtx && celebCanvas) celebCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       const fx = document.getElementById('fx-layer');
       if (fx && flyingCount === 0) fx.innerHTML = '';
       SoundEngine.suspend();
@@ -3457,12 +4364,8 @@
       if (!isAppPaused) return;
       isAppPaused = false;
       SoundEngine.resume();
-      if (!mainRafId && renderer && scene && camera) {
-        mainRafId = requestAnimationFrame(animate);
-      }
-      if (celebActive && !celebLoopId) {
-        renderCelebrationCanvas();
-      }
+      if (!mainRafId && renderer && scene && camera) mainRafId = requestAnimationFrame(animate);
+      if (celebActive && !celebLoopId) renderCelebrationCanvas();
     }
 
     window._onAppBackground = pauseEngineForBackground;
@@ -3476,10 +4379,7 @@
     window.addEventListener('pageshow', resumeEngineFromBackground);
 
     function animate() {
-      if (isAppPaused || document.hidden) {
-        mainRafId = 0;
-        return;
-      }
+      if (isAppPaused || document.hidden) { mainRafId = 0; return; }
       mainRafId = requestAnimationFrame(animate);
       const nowMs = performance.now();
       const nowSec = nowMs * 0.001;
@@ -3491,20 +4391,22 @@
           velY *= 0.92;
           velX *= 0.92;
         } else if (!isRoundOver) {
-          coreGroup.rotateOnWorldAxis(worldAxisY, 0.0014);
+          coreGroup.rotateOnWorldAxis(worldAxisY, 0.0011);
         }
       }
+
+      // Pulse Bomb warning rings & Twin lines
+      if (bombRingMat) bombRingMat.opacity = 0.55 + Math.sin(nowSec * 8) * 0.4;
+      if (twinLineMat) twinLineMat.opacity = 0.55 + Math.sin(nowSec * 5) * 0.35;
 
       if (celebActive && goldenCore) {
         const dt = nowMs - celebStartMs;
         if (celebPhase === 1) {
-          // Hyper-spin charge-up!
           const u = Math.min(1, dt / 900);
           const spinRate = 0.06 + u * u * 0.62;
           goldenCore.rotation.y += spinRate;
           goldenCore.rotation.x += spinRate * 0.68;
-          const sc = 1 + u * 0.65 + Math.sin(dt * 0.04) * 0.08;
-          goldenCore.scale.setScalar(sc);
+          goldenCore.scale.setScalar(1 + u * 0.65 + Math.sin(dt * 0.04) * 0.08);
           if (coreRing) {
             coreRing.rotation.x += spinRate * 1.3;
             coreRing.rotation.z -= spinRate * 0.9;
@@ -3516,12 +4418,10 @@
             coreHalo.material.opacity = 0.18 + u * 0.42;
           }
         } else if (celebPhase === 2) {
-          // Rocket diagonally up-right like a shooting star!
           const u = Math.max(0, (dt - 900) / 760);
           const ease = u * u * u;
           goldenCore.rotation.y += 0.72;
           goldenCore.rotation.x += 0.45;
-          // Move in world-oriented trajectory by resetting coreGroup rotation smoothly or offsetting along diagonal
           coreGroup.rotation.set(0, 0, 0);
           const px = ease * 7.8;
           const py = ease * 11.2;
@@ -3547,8 +4447,7 @@
         if (goldenCore) {
           goldenCore.rotation.y = nowSec * 1.4;
           goldenCore.rotation.x = nowSec * 0.85;
-          const s = 1 + Math.sin(nowSec * 3.4) * 0.08 + pulseScale;
-          goldenCore.scale.setScalar(s);
+          goldenCore.scale.setScalar(1 + Math.sin(nowSec * 3.4) * 0.08 + pulseScale);
           pulseScale *= 0.86;
         }
         if (coreRing) {
@@ -3557,28 +4456,38 @@
         }
       }
 
-      if (ambientStars) {
-        ambientStars.rotation.y = nowSec * (celebActive ? 0.16 : 0.03);
+      if (ambientStars) ambientStars.rotation.y = nowSec * (celebActive ? 0.16 : 0.03);
+
+      // Update directional blocked bump animations
+      for (let i = bumpAnims.length - 1; i >= 0; i--) {
+        const b = bumpAnims[i];
+        b.t -= 0.10;
+        if (b.t <= 0) {
+          b.mesh.position.copy(b.origPos);
+          if (b.iceGrp) b.iceGrp.position.copy(b.origPos);
+          if (b.ringMesh) b.ringMesh.position.copy(b.origPos);
+          bumpAnims.splice(i, 1);
+        } else {
+          // Forward bump along arrow vector then snap back!
+          const shift = Math.sin(b.t * Math.PI) * 0.22;
+          const nx = b.origPos.x + b.dirVec.x * shift;
+          const ny = b.origPos.y + b.dirVec.y * shift;
+          const nz = b.origPos.z + b.dirVec.z * shift;
+          b.mesh.position.set(nx, ny, nz);
+          if (b.iceGrp) b.iceGrp.position.set(nx, ny, nz);
+          if (b.ringMesh) b.ringMesh.position.set(nx, ny, nz);
+        }
       }
 
-      // Blocked-tap shake effects (syncing iceGroup if frozen)
-      for (let i = shakeBlocks.length - 1; i >= 0; i--) {
-        const sb = shakeBlocks[i];
-        sb.t -= 0.08;
-        if (sb.t <= 0) {
-          sb.mesh.position.copy(sb.origPos);
-          if (sb.iceGrp) sb.iceGrp.position.copy(sb.origPos);
-          shakeBlocks.splice(i, 1);
+      // Highlight pulse on the obstructing block so player instantly sees who blocks whom!
+      for (let i = flashBlocker.length - 1; i >= 0; i--) {
+        const fb = flashBlocker[i];
+        fb.t -= 0.08;
+        if (fb.t <= 0) {
+          fb.mesh.scale.setScalar(1);
+          flashBlocker.splice(i, 1);
         } else {
-          const amp = sb.t * 0.09;
-          const ox = sb.origPos.x + Math.sin(sb.t * 36) * amp;
-          const oy = sb.origPos.y + Math.cos(sb.t * 30) * amp * 0.5;
-          sb.mesh.position.x = ox;
-          sb.mesh.position.y = oy;
-          if (sb.iceGrp) {
-            sb.iceGrp.position.x = ox;
-            sb.iceGrp.position.y = oy;
-          }
+          fb.mesh.scale.setScalar(1 + Math.sin(fb.t * Math.PI) * 0.13);
         }
       }
 
@@ -3586,7 +4495,7 @@
     }
 
     // =========================================================================
-    // 15. MODALS & CONTROLS BINDING
+    // 15. MODALS & CONTROLS BINDING (BULLETPROOF TOUCH HANDLERS)
     // =========================================================================
     function closeAllModals() {
       document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
@@ -3605,6 +4514,8 @@
     function openVaultModal() {
       const grid = document.getElementById('relic-grid');
       grid.innerHTML = '';
+      document.getElementById('vault-sub').textContent =
+        `⭐ ${State.totalStars || 0} · ` + (State.lang === 'en' ? 'Unlock a relic every 3 levels.' : 'Desbloquea una reliquia cada 3 niveles.');
       RELICS.forEach(r => {
         const unlocked = State.level > r.lvl;
         const card = document.createElement('div');
@@ -3645,6 +4556,11 @@
       if (modal) modal.classList.add('open');
     }
 
+    function openHelpModal() {
+      renderHelpRules();
+      document.getElementById('modal-help').classList.add('open');
+    }
+
     function bindUiEvents() {
       bindTap('btn-undo', useUndo);
       bindTap('btn-magnet', useMagnet);
@@ -3652,26 +4568,29 @@
 
       bindTap('btn-daily', openDailyModal);
       bindTap('btn-vault', openVaultModal);
+      bindTap('btn-help', openHelpModal);
       bindTap('btn-settings', openSettingsModal);
+
+      bindTap('btn-flux-pulse', () => {
+        if (isRoundOver || fluxCharge < 6) return;
+        fluxArmed = !fluxArmed;
+        renderFluxMeter();
+        SoundEngine.haptic(20);
+      });
 
       bindTap('btn-close-settings', closeAllModals);
       bindTap('btn-close-daily', closeAllModals);
       bindTap('btn-close-vault', closeAllModals);
+      bindTap('btn-close-help', closeAllModals);
 
-      // Permitir cerrar Ajustes / Diario / Boveda tocando fuera de la tarjeta
-      ['modal-settings', 'modal-daily', 'modal-vault'].forEach(mid => {
+      ['modal-settings', 'modal-daily', 'modal-vault', 'modal-help'].forEach(mid => {
         const bd = document.getElementById(mid);
-        if (bd) {
-          bd.addEventListener('click', e => {
-            if (e.target === bd) closeAllModals();
-          });
-        }
+        if (bd) bd.addEventListener('click', e => { if (e.target === bd) closeAllModals(); });
       });
 
       document.getElementById('btn-play-daily').onclick = () => loadRound(true);
       document.getElementById('btn-play-classic').onclick = () => loadRound(false);
 
-      // Live Chromatic / Colorblind Mode selector
       document.getElementById('sel-color-mode').onchange = e => {
         State.colorMode = e.target.value;
         saveState();
@@ -3700,9 +4619,7 @@
       };
       document.getElementById('btn-replay-splash').onclick = () => {
         closeAllModals();
-        if (typeof window.replayCanteroSplash === 'function') {
-          window.replayCanteroSplash({ sound: !!State.sound });
-        }
+        if (typeof window.replayCanteroSplash === 'function') window.replayCanteroSplash({ sound: !!State.sound });
       };
       document.getElementById('btn-restart-level').onclick = () => loadRound(isDailyMode);
       document.getElementById('btn-ad-privacy').onclick = () => AdBridge.openAdPrivacy(showToast);
@@ -3780,9 +4697,8 @@
           adBooted = true;
           try { AdBridge.boot(); } catch (adErr) {}
         };
-        if (window._canteroSplashDone) {
-          launchAdsSafe();
-        } else {
+        if (window._canteroSplashDone) launchAdsSafe();
+        else {
           window.addEventListener('cantero-splash-end', launchAdsSafe, { once: true });
           setTimeout(launchAdsSafe, 2200);
         }
