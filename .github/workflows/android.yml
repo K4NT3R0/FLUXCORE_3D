@@ -17,7 +17,7 @@ on:
       notas_version:
         description: "Notas breves de esta version para Google Play (es-ES, max 500 chars)"
         type: string
-        default: "Lanzamiento oficial de FluxCore 3D: puzzle tactil 3D, accesibilidad cromatica, hielo realista, optimizacion R8 y mejora de memoria en segundo plano."
+        default: "FluxCore 3D v2.0 Tactico: flechas direccionales 3D, bandeja de espera de 5 huecos, visor de proxima compuerta, bombas, gemelos, rotadores, Pulso Flux y 3 estrellas."
 
 jobs:
   build:
@@ -206,9 +206,9 @@ jobs:
               g = f.read()
 
           run_num = int(os.environ.get("RUN_NUMBER", "1"))
-          vc = 20 + run_num
+          vc = 30 + run_num
           g = re.sub(r"versionCode[ \t]+\d+", f"versionCode {vc}", g)
-          g = re.sub(r'versionName[ \t]+"[^"]+"', f'versionName "1.5.{run_num}"', g)
+          g = re.sub(r'versionName[ \t]+"[^"]+"', f'versionName "2.0.{run_num}"', g)
 
           # Activar R8 (cumplimiento obligatorio DEX 2027 > 25% ofuscacion/optimizacion/reduccion)
           g = re.sub(r"minifyEnabled[ \t]+false", "minifyEnabled true", g)
@@ -468,7 +468,7 @@ jobs:
           NOTES_ES: ${{ inputs.notas_version }}
         run: |
           mkdir -p whatsnew
-          TXT="${NOTES_ES:-Lanzamiento oficial de FluxCore 3D: puzzle tactil 3D, accesibilidad cromatica, hielo realista, optimizacion R8 y mejora de memoria en segundo plano.}"
+          TXT="${NOTES_ES:-FluxCore 3D v2.0 Tactico: flechas direccionales 3D, bandeja de espera de 5 huecos, visor de proxima compuerta, bombas, gemelos, rotadores, Pulso Flux y 3 estrellas.}"
           printf "%s\n" "$TXT" > whatsnew/whatsnew-es-ES
           printf "Official release of FluxCore 3D: tactile 3D puzzle, colorblind modes, realistic ice, R8 optimization and improved background memory.\n" > whatsnew/whatsnew-en-US
 
