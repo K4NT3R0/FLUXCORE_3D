@@ -1227,6 +1227,19 @@
       .home-brand { padding-top: 56px; }
       .home-logo { font-size: 28px; }
     }
+
+    #canvas-wrap.shaking {
+      animation: coreScreenShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes coreScreenShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      12% { transform: translate3d(-9px, 6px, 0); }
+      25% { transform: translate3d(10px, -8px, 0); }
+      38% { transform: translate3d(-8px, -6px, 0); }
+      52% { transform: translate3d(7px, 7px, 0); }
+      68% { transform: translate3d(-5px, 3px, 0); }
+      84% { transform: translate3d(4px, -3px, 0); }
+    }
   </style>
 </head>
 <body>
@@ -1431,9 +1444,10 @@
       <div class="modal-title" id="rescue-title">¡BANDEJA COLAPSADA!</div>
       <div class="modal-sub" id="rescue-sub">Tu bandeja de espera está llena. Vacía un trío y abre el 6.º hueco para remontar.</div>
       <div class="btn-stack">
-        <button type="button" class="btn-gold" id="btn-rescue-ad">🎬 Rescate Gratis (+6.º Hueco)</button>
+        <button type="button" class="btn-gold" id="btn-rescue-ad">🎬 Rescate Gratis (+1 Hueco)</button>
         <button type="button" class="btn-primary" id="btn-rescue-coins">💎 Despejar por 80 Gemas</button>
         <button type="button" class="btn-ghost" id="btn-rescue-retry">🔄 Reintentar nivel</button>
+        <button type="button" class="btn-ghost" id="btn-rescue-home" data-i18n="goHome">🏠 Menú Principal</button>
       </div>
     </div>
   </div>
@@ -1498,7 +1512,7 @@
         <button type="button" class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
         <button type="button" class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
       </div>
-      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v2.4 Magnético · Ediciones Kantero (K4NT3R0)</p>
+      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v2.5 Explosivo · Ediciones Kantero (K4NT3R0)</p>
     </div>
   </div>
 
@@ -1796,6 +1810,15 @@
         goHome: '🏠 Menú Principal',
         exitHome: '🏠 Guardar e ir a Inicio',
         magnetPulled: '🧲 ¡Atracción magnética hacia el núcleo!',
+        explodeTrayTitle: '¡NÚCLEO EXPLOTADO!',
+        explodeTraySub: 'Tu bandeja colapsó y detonó el núcleo. Reconstruye y despeja un color (+1 hueco) o reintenta.',
+        explodeDeadlockTitle: '¡PARTIDA BLOQUEADA!',
+        explodeDeadlockSub: 'Sin movimientos posibles: el núcleo ha explotado. Reconstruye y reorienta las piezas o reintenta.',
+        explodeDeadlockAd: '🎬 Reconstruir Gratis (Anuncio)',
+        explodeDeadlockCoins: '💎 Reconstruir por 80 Gemas',
+        toastExplodeTray: '💥 ¡Bandeja colapsada! El núcleo ha explotado',
+        toastExplodeLock: '💥 ¡Partida bloqueada! El núcleo ha explotado',
+        reconstructedMsg: '⚡ ¡Núcleo reconstruido y rutas liberadas!',
         adPrivacy: '🛡️ Privacidad de anuncios',
         close: 'Continuar',
         dailyTitle: 'NÚCLEO DIARIO',
@@ -1904,6 +1927,15 @@
         goHome: '🏠 Main Menu',
         exitHome: '🏠 Save & Go Home',
         magnetPulled: '🧲 Magnetic core pull!',
+        explodeTrayTitle: 'CORE EXPLODED!',
+        explodeTraySub: 'Your holding tray overloaded and detonated the core. Rebuild & clear a color (+1 slot) or retry.',
+        explodeDeadlockTitle: 'BOARD LOCKED!',
+        explodeDeadlockSub: 'No legal moves left — the core exploded! Rebuild & reorient blocks or retry.',
+        explodeDeadlockAd: '🎬 Free Rebuild (Ad)',
+        explodeDeadlockCoins: '💎 Rebuild for 80 Gems',
+        toastExplodeTray: '💥 Tray overloaded! Core exploded',
+        toastExplodeLock: '💥 Board locked! Core exploded',
+        reconstructedMsg: '⚡ Core rebuilt & paths unlocked!',
         adPrivacy: '🛡️ Ad Privacy',
         close: 'Continue',
         dailyTitle: 'DAILY CORE',
@@ -2102,6 +2134,73 @@
         });
       }
 
+      function playCoreOverload() {
+        haptic([25, 30, 35, 25, 50]);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const osc2 = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sawtooth';
+        osc2.type = 'square';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.40);
+        osc2.frequency.setValueAtTime(82, now);
+        osc2.frequency.exponentialRampToValueAtTime(260, now + 0.40);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.36);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(gain);
+        osc2.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 0.43);
+        osc2.stop(now + 0.43);
+      }
+
+      function playCoreExplosion() {
+        haptic([85, 30, 125, 35, 95]);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+
+        // 1. Deep sub-bass detonation thump
+        const sub = c.createOscillator();
+        const subGain = c.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(135, now);
+        sub.frequency.exponentialRampToValueAtTime(24, now + 0.62);
+        subGain.gain.setValueAtTime(0.36, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+        sub.connect(subGain);
+        subGain.connect(c.destination);
+        sub.start(now);
+        sub.stop(now + 0.70);
+
+        // 2. Explosive low-pass broadband blast noise
+        const bufLen = Math.floor(c.sampleRate * 0.85);
+        const buf = c.createBuffer(1, bufLen, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.4);
+        }
+        const noise = c.createBufferSource();
+        noise.buffer = buf;
+        const filt = c.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.setValueAtTime(2400, now);
+        filt.frequency.exponentialRampToValueAtTime(180, now + 0.78);
+        const nGain = c.createGain();
+        nGain.gain.setValueAtTime(0.34, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.82);
+        noise.connect(filt);
+        filt.connect(nGain);
+        nGain.connect(c.destination);
+        noise.start(now);
+      }
+
       function playMagnetSnap() {
         haptic([8, 16]);
         const c = ensure();
@@ -2255,7 +2354,7 @@
       }
 
       return {
-        playExtract, playBlocked, playBombBoom, playFluxZap, playMagnetSnap, playRotateTick,
+        playExtract, playBlocked, playBombBoom, playFluxZap, playCoreOverload, playCoreExplosion, playMagnetSnap, playRotateTick,
         playFuse, playIceCrack, playCoreCharge, playShootingStarFanfare,
         haptic, suspend, resume
       };
@@ -2552,7 +2651,15 @@
     let inHomeScreen = true;
     let bumpAnims = [];          // [{ mesh, iceGrp, ringMesh, origPos, dirVec, t }]
     let flashBlocker = [];       // [{ mesh, t }]
-    let magneticAnims = [];      // [{ block, fromPos, toPos, t }]
+    let magneticAnims = [];      // [{ block, fromPos, toPos, t, delay }]
+    let slideOutAnims = [];      // [{ mesh, customMats, startPos, dirVec, startTime, dur, hexColor, sparked, token, onDone }]
+    let explosionActive = false;
+    let explosionPhase = 0;      // 0: idle, 1: crimson overload tremor, 2: detonation & 3D blast!
+    let explosionStartMs = 0;
+    let explosionReason = 'tray';
+    let explodedBlocks = [];     // [{ block, vx, vy, vz, rx, ry, rz }]
+    let shockwaves = [];         // 2D expanding blast rings on celebration canvas
+    let roundToken = 1;
     let pulseScale = 0;
 
     function keyOf(x, y, z) { return `${x},${y},${z}`; }
@@ -3122,6 +3229,38 @@
       return trimmed;
     }
 
+    // Regla estricta: ningún bloque puede tener su flecha apuntando hacia el núcleo (0,0,0)
+    function pointsTowardCore(pos, dirIdx) {
+      const [dx, dy, dz] = DIRS[dirIdx];
+      return (pos[0] * dx + pos[1] * dy + pos[2] * dz) < 0;
+    }
+
+    function getValidNonCoreDirs(pos) {
+      const out = [];
+      for (let d = 0; d < 6; d++) {
+        if (!pointsTowardCore(pos, d)) out.push(d);
+      }
+      return out;
+    }
+
+    function ensureNonCoreDirection(block) {
+      const pos = [block.x, block.y, block.z];
+      if (!pointsTowardCore(pos, block.dirIdx)) return;
+      const valid = getValidNonCoreDirs(pos);
+      if (valid.length > 0) {
+        block.dirIdx = valid[0];
+        if (block.mesh) applyBlockOrientation(block);
+      }
+    }
+
+    function buildSafeRotatorCycle(pos, startDir) {
+      const base = ROT_CYCLE_XZ.includes(startDir) ? ROT_CYCLE_XZ : ROT_CYCLE_YZ;
+      const filtered = base.filter(d => !pointsTowardCore(pos, d));
+      if (filtered.length >= 2) return filtered;
+      const allSafe = getValidNonCoreDirs(pos);
+      return allSafe.length >= 2 ? allSafe : [startDir];
+    }
+
     function isRayClearInSet(pos, dirIdx, occSet) {
       const [dx, dy, dz] = DIRS[dirIdx];
       const [x, y, z] = pos;
@@ -3129,13 +3268,14 @@
         const nx = x + dx * step;
         const ny = y + dy * step;
         const nz = z + dz * step;
+        if (nx === 0 && ny === 0 && nz === 0) return false; // El núcleo dorado es sólido
         if (Math.abs(nx) > gridRadius + 1 || Math.abs(ny) > gridRadius + 1 || Math.abs(nz) > gridRadius + 1) break;
         if (occSet.has(keyOf(nx, ny, nz))) return false;
       }
       return true;
     }
 
-    // Builds an acyclic peel order & assigns each block a guaranteed-solvable extraction arrow!
+    // Builds an acyclic peel order & assigns each block a guaranteed-solvable extraction arrow NEVER pointing toward the core!
     function generateAcyclicDirections(coords, levelNum, rng, depProbOverride) {
       const remaining = new Map();
       coords.forEach(c => remaining.set(keyOf(c[0], c[1], c[2]), c));
@@ -3151,7 +3291,7 @@
         remaining.forEach((pos, k) => {
           const clearDirs = [];
           for (let d = 0; d < 6; d++) {
-            if (isRayClearInSet(pos, d, remaining)) clearDirs.push(d);
+            if (!pointsTowardCore(pos, d) && isRayClearInSet(pos, d, remaining)) clearDirs.push(d);
           }
           if (clearDirs.length > 0) frontier.push({ k, pos, clearDirs });
         });
@@ -3200,6 +3340,18 @@
           if (tl.line.geometry) tl.line.geometry.dispose();
         }
       });
+      slideOutAnims.forEach(sa => {
+        if (sa.mesh) coreGroup.remove(sa.mesh);
+        if (sa.customMats) disposeMaterialArray(sa.customMats);
+      });
+      slideOutAnims = [];
+      explodedBlocks = [];
+      shockwaves = [];
+      explosionActive = false;
+      explosionPhase = 0;
+      roundToken++;
+      const cw = document.getElementById('canvas-wrap');
+      if (cw) cw.classList.remove('shaking');
       twinLines = [];
       activeMeshes = [];
       gridMap.clear();
@@ -3210,21 +3362,32 @@
 
     function resetCoreTransform() {
       stopCelebrationFx();
+      explosionActive = false;
+      explosionPhase = 0;
+      explodedBlocks = [];
+      shockwaves = [];
+      const cw = document.getElementById('canvas-wrap');
+      if (cw) cw.classList.remove('shaking');
       if (goldenCore) {
         goldenCore.visible = true;
         goldenCore.position.set(0, 0, 0);
         goldenCore.scale.setScalar(1);
+        goldenCore.material.color.setHex(0xffe600);
+        goldenCore.material.emissive.setHex(0xff9d00);
+        goldenCore.material.emissiveIntensity = 1.05;
       }
       if (coreRing) {
         coreRing.visible = true;
         coreRing.position.set(0, 0, 0);
         coreRing.scale.setScalar(1);
+        coreRing.material.color.setHex(0x00e5ff);
         coreRing.material.opacity = 0.82;
       }
       if (coreHalo) {
         coreHalo.visible = true;
         coreHalo.position.set(0, 0, 0);
         coreHalo.scale.setScalar(1);
+        coreHalo.material.color.setHex(0xfde047);
         coreHalo.material.opacity = 0.16;
       }
     }
@@ -3385,6 +3548,7 @@
         const mesh = new THREE.Mesh(blockGeo, getMaterialForBlock(blockObj));
         mesh.position.set(blockObj.x * spacing, blockObj.y * spacing, blockObj.z * spacing);
         blockObj.mesh = mesh;
+        ensureNonCoreDirection(blockObj);
         applyBlockOrientation(blockObj);
         mesh.userData = blockObj;
         coreGroup.add(mesh);
@@ -3596,7 +3760,7 @@
       return anchored;
     }
 
-    function applyMagneticPull() {
+    function applyMagneticPull(delaySec) {
       if (gridMap.size === 0) return 0;
       const mode = getDiffProfile().magnetMode || 'floating';
       const spacing = 1.04;
@@ -3677,13 +3841,16 @@
           for (let i = bumpAnims.length - 1; i >= 0; i--) {
             if (bumpAnims[i].mesh === b.mesh) bumpAnims.splice(i, 1);
           }
+          ensureNonCoreDirection(b);
+          const initDelay = typeof delaySec === 'number' ? delaySec : 0;
           const ex = magneticAnims.find(a => a.block === b);
           if (ex) {
             ex.fromPos = b.mesh.position.clone();
             ex.toPos = toPos;
             ex.t = 0;
+            ex.delay = initDelay;
           } else {
-            magneticAnims.push({ block: b, fromPos: entry.fromPos, toPos, t: 0 });
+            magneticAnims.push({ block: b, fromPos: entry.fromPos, toPos, t: 0, delay: initDelay });
           }
         });
         pulseScale = Math.max(pulseScale, 0.36);
@@ -3827,7 +3994,7 @@
           bombPlaced++;
         } else if (rotatorPlaced < rotatorQuota && idx >= 4 && idx % 6 === 4) {
           rotator = true;
-          rotCycle = ROT_CYCLE_XZ.includes(dirIdx) ? ROT_CYCLE_XZ : ROT_CYCLE_YZ;
+          rotCycle = buildSafeRotatorCycle([x, y, z], dirIdx);
           rotatorPlaced++;
         }
 
@@ -3974,65 +4141,159 @@
       triggerBumpAnim(b, null);
     }
 
-    // Detects 0-legal-moves board deadlocks (e.g., frozen block blocking the only remaining arrow,
-    // or rotator cycles) and triggers an immediate, dramatic recovery reaction so the player NEVER gets stuck!
+    function launchExplosionParticles(ox, oy) {
+      const colors = ['#ffffff', '#fef08a', '#fb923c', '#ff2e63', '#ef4444', '#00e5ff'];
+      shockwaves.push(
+        { x: ox, y: oy, r: 16, maxR: Math.max(window.innerWidth, window.innerHeight) * 0.62, color: '#ffffff', width: 10, alpha: 0.96, spd: 0.055 },
+        { x: ox, y: oy, r: 10, maxR: Math.max(window.innerWidth, window.innerHeight) * 0.48, color: '#fb923c', width: 14, alpha: 0.90, spd: 0.042 },
+        { x: ox, y: oy, r: 6,  maxR: Math.max(window.innerWidth, window.innerHeight) * 0.34, color: '#ff2e63', width: 8,  alpha: 0.85, spd: 0.034 }
+      );
+      for (let i = 0; i < 145; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 4.2 + Math.random() * 16.5;
+        celebParticles.push({
+          x: ox + (Math.random() - 0.5) * 18,
+          y: oy + (Math.random() - 0.5) * 18,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 4 + Math.random() * 8,
+          color: colors[i % colors.length],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.42,
+          shape: i % 3,
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.011,
+          gravity: 0.08 + Math.random() * 0.08
+        });
+      }
+    }
+
+    function triggerCoreExplosion(reason) {
+      if (explosionActive || inHomeScreen) return;
+      isRoundOver = true;
+      explosionActive = true;
+      explosionPhase = 1;
+      explosionReason = reason || 'tray';
+      explosionStartMs = performance.now();
+      fluxArmed = false;
+      deadlockResolving = false;
+      renderFluxMeter();
+      pauseRoundTimer();
+
+      const myToken = roundToken;
+      velX = 0;
+      velY = 0;
+      SoundEngine.playCoreOverload();
+      showToast(explosionReason === 'deadlock' ? t('toastExplodeLock') : t('toastExplodeTray'));
+
+      // Start 2D shockwave/ember canvas loop
+      if (!celebLoopId) renderCelebrationCanvas();
+
+      // Phase 2: DETONATION after 420 ms of crimson overload tremor!
+      setTimeout(() => {
+        if (!explosionActive || myToken !== roundToken) return;
+        explosionPhase = 2;
+        SoundEngine.playCoreExplosion();
+
+        const cw = document.getElementById('canvas-wrap');
+        if (cw) {
+          cw.classList.remove('shaking');
+          void cw.offsetWidth;
+          cw.classList.add('shaking');
+        }
+
+        const centerScreen = goldenCore
+          ? projectToScreen(goldenCore)
+          : { x: window.innerWidth * 0.5, y: window.innerHeight * 0.48 };
+        launchExplosionParticles(centerScreen.x, centerScreen.y);
+
+        if (goldenCore) goldenCore.visible = false;
+        if (coreHalo) {
+          coreHalo.visible = true;
+          coreHalo.material.color.setHex(0xffffff);
+          coreHalo.material.opacity = 0.85;
+          coreHalo.scale.setScalar(1.6);
+        }
+        if (coreRing) {
+          coreRing.visible = true;
+          coreRing.material.color.setHex(0xff5722);
+          coreRing.material.opacity = 0.95;
+          coreRing.scale.setScalar(1.4);
+        }
+
+        // Hide twin tethers during chaotic blast
+        twinLines.forEach(tl => { if (tl.line) tl.line.visible = false; });
+
+        // Blast EVERY remaining 3D block outward from the core in all 3D directions!
+        explodedBlocks = [];
+        gridMap.forEach(b => {
+          const p = b.mesh.position;
+          let dx = p.x + (Math.random() - 0.5) * 0.75;
+          let dy = p.y + (Math.random() - 0.5) * 0.75;
+          let dz = p.z + (Math.random() - 0.5) * 0.75;
+          const len = Math.hypot(dx, dy, dz) || 1;
+          const spd = 0.19 + Math.random() * 0.21;
+          explodedBlocks.push({
+            block: b,
+            vx: (dx / len) * spd,
+            vy: (dy / len) * spd + 0.045,
+            vz: (dz / len) * spd,
+            rx: (Math.random() - 0.5) * 0.36,
+            ry: (Math.random() - 0.5) * 0.36,
+            rz: (Math.random() - 0.5) * 0.36
+          });
+        });
+
+        // Open Rescue / Retry modal once blocks scatter dramatically across the screen
+        setTimeout(() => {
+          if (!explosionActive || myToken !== roundToken) return;
+          const isLock = explosionReason === 'deadlock';
+          document.getElementById('rescue-title').textContent = isLock ? t('explodeDeadlockTitle') : t('explodeTrayTitle');
+          document.getElementById('rescue-sub').textContent = isLock ? t('explodeDeadlockSub') : t('explodeTraySub');
+          document.getElementById('btn-rescue-ad').textContent = isLock ? t('explodeDeadlockAd') : t('rescueAd');
+          document.getElementById('btn-rescue-coins').textContent = isLock ? t('explodeDeadlockCoins') : t('rescueCoins');
+          document.getElementById('btn-rescue-retry').textContent = t('retry');
+          openModalEl('modal-rescue');
+        }, 1120);
+      }, 420);
+    }
+
+    function restoreBlocksAfterExplosion() {
+      const spacing = 1.04;
+      resetCoreTransform();
+      gridMap.forEach(b => {
+        b.mesh.visible = true;
+        b.mesh.scale.setScalar(1);
+        b.mesh.position.set(b.x * spacing, b.y * spacing, b.z * spacing);
+        applyBlockOrientation(b);
+        if (b.iceGroup) {
+          b.iceGroup.visible = true;
+          b.iceGroup.position.copy(b.mesh.position);
+          b.iceGroup.rotation.set(0, 0, 0);
+        }
+        if (b.bombRing) {
+          b.bombRing.visible = true;
+          b.bombRing.position.copy(b.mesh.position);
+          b.bombRing.rotation.set(0, 0, 0);
+        }
+      });
+      twinLines.forEach(tl => { if (tl.line) tl.line.visible = true; });
+      updateTwinLinePositions();
+    }
+
+    // Detects 0-legal-moves board deadlocks and detonates the core (blocks blast outward in all directions!)
     function checkAndResolveDeadlock() {
-      if (isRoundOver || flyingCount > 0 || gridMap.size === 0 || deadlockResolving) return;
+      if (isRoundOver || flyingCount > 0 || gridMap.size === 0 || deadlockResolving || explosionActive) return;
       if (countLegalMoves() > 0) return;
 
       deadlockResolving = true;
-      pulseScale = 0.52;
-
+      const myToken = roundToken;
       setTimeout(() => {
         deadlockResolving = false;
-        if (isRoundOver || flyingCount > 0 || gridMap.size === 0) return;
+        if (myToken !== roundToken || isRoundOver || flyingCount > 0 || gridMap.size === 0 || explosionActive) return;
         if (countLegalMoves() > 0) return;
-
-        // 1) Check if shattering frozen block(s) breaks the deadlock (exact Level 5 Ice + Arrow lock!)
-        const frozenBlocks = [];
-        gridMap.forEach(b => { if (b.frozen > 0) frozenBlocks.push(b); });
-
-        if (frozenBlocks.length > 0) {
-          // Prefer thawing frozen blocks whose own arrow is clear first; if none, thaw all frozen blocks
-          const clearFrozen = frozenBlocks.filter(b => !getFirstBlockerAlongArrow(b));
-          const toThaw = clearFrozen.length > 0 ? clearFrozen : frozenBlocks;
-
-          SoundEngine.playFluxZap();
-          SoundEngine.playIceCrack(true);
-          toThaw.forEach(b => shatterFrozenBlockNow(b));
-          pulseScale = 0.58;
-
-          if (countLegalMoves() > 0) {
-            showToast(t('deadlockIce'));
-            saveActiveRound();
-            return;
-          }
-        }
-
-        // 2) If still 0 legal moves (e.g. rotator arrow cycle), auto-reorient remaining arrows acyclically for free!
-        const blocks = Array.from(gridMap.values());
-        const remCoords = blocks.map(b => [b.x, b.y, b.z]);
-        const freshPeel = generateAcyclicDirections(remCoords, 1, mulberry32((Date.now() ^ 0x5f3759df) >>> 0));
-        const dirLookup = new Map();
-        freshPeel.forEach(it => dirLookup.set(keyOf(it.pos[0], it.pos[1], it.pos[2]), it.dirIdx));
-
-        blocks.forEach(b => {
-          const nd = dirLookup.get(keyOf(b.x, b.y, b.z));
-          if (nd !== undefined) {
-            b.dirIdx = nd;
-            if (b.rotator) b.rotCycle = ROT_CYCLE_XZ.includes(nd) ? ROT_CYCLE_XZ : ROT_CYCLE_YZ;
-            applyBlockOrientation(b);
-            const p = projectToScreen(b.mesh);
-            spawnSparks(p.x, p.y, '#fde047', 8);
-          }
-        });
-
-        undoStack = [];
-        velY = 0.24;
-        SoundEngine.playFuse(2);
-        showToast(t('deadlockArrows'));
-        saveActiveRound();
-      }, 360);
+        triggerCoreExplosion('deadlock');
+      }, 240);
     }
 
     // Returns null if clear along block.dirIdx, or the first obstructing BlockObj in front!
@@ -4042,6 +4303,7 @@
         const nx = block.x + dx * step;
         const ny = block.y + dy * step;
         const nz = block.z + dz * step;
+        if (nx === 0 && ny === 0 && nz === 0) return { isCore: true, mesh: goldenCore };
         if (Math.abs(nx) > gridRadius + 1 || Math.abs(ny) > gridRadius + 1 || Math.abs(nz) > gridRadius + 1) break;
         const hit = gridMap.get(keyOf(nx, ny, nz));
         if (hit) return hit;
@@ -4284,12 +4546,13 @@
         if (undoStack.length > 15) undoStack.shift();
       }
 
-      const startPos = projectToScreen(block.mesh);
       const wasBomb = block.bomb > 0;
+      const myToken = roundToken;
 
-      removeBlockFromGrid(block);
+      // 1) Extrae lógicamente el bloque pero mantiene su malla 3D para deslizarla primero en el sentido de su flecha
+      removeBlockFromGrid(block, true);
       processNeighborsAfterExtract(block.x, block.y, block.z);
-      applyMagneticPull();
+      applyMagneticPull(0.11);
 
       if (wasBomb) {
         State.coins += 15;
@@ -4316,32 +4579,36 @@
         const g = gates[targetGateIdx];
         g.pending++;
         SoundEngine.playExtract(true);
-        const gateEl = document.getElementById(`gate-${targetGateIdx}`);
-        const rect = gateEl.getBoundingClientRect();
-        const destX = rect.left + rect.width / 2;
-        const destY = rect.top + rect.height / 2;
-
-
-
         flyingCount++;
-        flyChipAnimation(startPos.x, startPos.y, destX, destY, colObj.hex, symText, () => {
-          flyingCount--;
-          g.pending = Math.max(0, g.pending - 1);
-          g.count++;
-          blocksCleared++;
-          pulseGate(targetGateIdx);
-          spawnSparks(destX, destY, colObj.hex, 10);
-          if (g.count >= 3) completeGate(targetGateIdx);
-          else renderGates();
-          updateProgress();
-          checkWinCondition();
-          if (!isRoundOver && flyingCount === 0) {
-            checkTrayLoss();
-            if (!isRoundOver) {
-              checkAndResolveDeadlock();
-              saveActiveRound();
+
+        // Primero sale el cubo 3D en dirección de la flecha; al salir, entra en su compuerta superior
+        launchSlideOut3D(block, colObj.hex, exitPos => {
+          if (myToken !== roundToken) return;
+          const gateEl = document.getElementById(`gate-${targetGateIdx}`);
+          const rect = gateEl.getBoundingClientRect();
+          const destX = rect.left + rect.width / 2;
+          const destY = rect.top + rect.height / 2;
+
+          flyChipAnimation(exitPos.x, exitPos.y, destX, destY, colObj.hex, symText, () => {
+            if (myToken !== roundToken) return;
+            flyingCount = Math.max(0, flyingCount - 1);
+            g.pending = Math.max(0, g.pending - 1);
+            g.count++;
+            blocksCleared++;
+            pulseGate(targetGateIdx);
+            spawnSparks(destX, destY, colObj.hex, 10);
+            if (g.count >= 3) completeGate(targetGateIdx);
+            else renderGates();
+            updateProgress();
+            checkWinCondition();
+            if (!isRoundOver && flyingCount === 0) {
+              checkTrayLoss();
+              if (!isRoundOver) {
+                checkAndResolveDeadlock();
+                saveActiveRound();
+              }
             }
-          }
+          }, 165);
         });
       } else {
         // DROPPED INTO DEADLY HOLDING TRAY -> resets Flux Pulse charge!
@@ -4351,8 +4618,8 @@
         }
 
         SoundEngine.playExtract(false);
-        const item = { id: uidCounter++, colorId: block.colorId, settled: false };
-        // Visually group same colors together in tray (purely for readability — NO auto-merge!)
+        // Reserva el cajón con hidden:true para que aparezca SOLO DESPUÉS de que el bloque 3D salga por su flecha
+        const item = { id: uidCounter++, colorId: block.colorId, settled: false, hidden: true };
         let insertAt = -1;
         for (let i = tray.length - 1; i >= 0; i--) {
           if (tray[i].colorId === block.colorId) { insertAt = i + 1; break; }
@@ -4362,32 +4629,38 @@
 
         if (tray.length > maxTrayUsed) maxTrayUsed = tray.length;
 
-
-
         renderTray();
-        const slotEl = document.querySelectorAll('#tray-shell .tray-slot')[insertAt];
-        const rect = slotEl ? slotEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight - 100, width: 40, height: 40 };
-        const destX = rect.left + rect.width / 2;
-        const destY = rect.top + rect.height / 2;
-
         flyingCount++;
-        flyChipAnimation(startPos.x, startPos.y, destX, destY, colObj.hex, symText, () => {
-          flyingCount--;
-          item.settled = true;
-          renderTray();
-          // Tray is a pure holding buffer — blocks never auto-merge in the tray!
-          // Check if a gate changed while in flight and can vacuum it now
-          gates.forEach((g, idx) => {
-            if (g.colorId === item.colorId && (g.count + g.pending) < 3) vacuumTrayIntoGate(idx);
-          });
-          checkWinCondition();
-          if (!isRoundOver && flyingCount === 0) {
-            checkTrayLoss();
-            if (!isRoundOver) {
-              checkAndResolveDeadlock();
-              saveActiveRound();
+
+        launchSlideOut3D(block, colObj.hex, exitPos => {
+          if (myToken !== roundToken) return;
+          const curIdx = tray.findIndex(it => it.id === item.id);
+          const slots = document.querySelectorAll('#tray-shell .tray-slot');
+          const slotEl = curIdx !== -1 ? slots[curIdx] : slots[0];
+          const rect = slotEl ? slotEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight - 100, width: 40, height: 40 };
+          const destX = rect.left + rect.width / 2;
+          const destY = rect.top + rect.height / 2;
+
+          flyChipAnimation(exitPos.x, exitPos.y, destX, destY, colObj.hex, symText, () => {
+            if (myToken !== roundToken) return;
+            flyingCount = Math.max(0, flyingCount - 1);
+            item.hidden = false;
+            item.settled = true;
+            renderTray();
+            spawnSparks(destX, destY, colObj.hex, 7);
+            // Tray is a pure holding buffer — blocks never auto-merge in the tray!
+            gates.forEach((g, idx) => {
+              if (g.colorId === item.colorId && (g.count + g.pending) < 3) vacuumTrayIntoGate(idx);
+            });
+            checkWinCondition();
+            if (!isRoundOver && flyingCount === 0) {
+              checkTrayLoss();
+              if (!isRoundOver) {
+                checkAndResolveDeadlock();
+                saveActiveRound();
+              }
             }
-          }
+          }, 165);
         });
       }
 
@@ -4447,12 +4720,16 @@
           }
         }
 
-        // 2. Rotate Rotator arrows 90° every 2 moves
-        if (b.rotator && b.rotCycle && movesCount % 2 === 0 && b.frozen <= 0) {
-          const curIdx = b.rotCycle.indexOf(b.dirIdx);
-          b.dirIdx = b.rotCycle[(curIdx + 1) % b.rotCycle.length];
-          applyBlockOrientation(b);
-          rotatedAny = true;
+        // 2. Rotate Rotator arrows 90° every 2 moves (strictly among non-core directions!)
+        if (b.rotator && movesCount % 2 === 0 && b.frozen <= 0) {
+          const safeCycle = buildSafeRotatorCycle([b.x, b.y, b.z], b.dirIdx);
+          b.rotCycle = safeCycle;
+          if (safeCycle.length >= 2) {
+            const curIdx = safeCycle.indexOf(b.dirIdx);
+            b.dirIdx = safeCycle[(curIdx + 1) % safeCycle.length];
+            applyBlockOrientation(b);
+            rotatedAny = true;
+          }
         }
       });
 
@@ -4461,11 +4738,10 @@
       }
     }
 
-    function removeBlockFromGrid(block) {
+    function removeBlockFromGrid(block, keepMeshForSlide) {
       gridMap.delete(keyOf(block.x, block.y, block.z));
       const idx = activeMeshes.indexOf(block.mesh);
       if (idx !== -1) activeMeshes.splice(idx, 1);
-      coreGroup.remove(block.mesh);
       if (block.iceGroup) {
         coreGroup.remove(block.iceGroup);
         block.iceGroup = null;
@@ -4474,9 +4750,12 @@
         coreGroup.remove(block.bombRing);
         block.bombRing = null;
       }
-      if (block.customMats) {
-        disposeMaterialArray(block.customMats);
-        block.customMats = null;
+      if (!keepMeshForSlide) {
+        coreGroup.remove(block.mesh);
+        if (block.customMats) {
+          disposeMaterialArray(block.customMats);
+          block.customMats = null;
+        }
       }
       // Remove any twin tether line connected to this block
       for (let i = twinLines.length - 1; i >= 0; i--) {
@@ -4487,6 +4766,25 @@
         }
       }
       pulseScale = 0.26;
+    }
+
+    function launchSlideOut3D(block, hexColor, onExitDone) {
+      const d = DIRS[block.dirIdx];
+      const dirVec = new THREE.Vector3(d[0], d[1], d[2]);
+      const customMats = block.customMats;
+      block.customMats = null;
+      slideOutAnims.push({
+        mesh: block.mesh,
+        customMats,
+        startPos: block.mesh.position.clone(),
+        dirVec,
+        startTime: performance.now(),
+        dur: 235,
+        hexColor,
+        sparked: false,
+        token: roundToken,
+        onDone: onExitDone
+      });
     }
 
     function processNeighborsAfterExtract(x, y, z) {
@@ -4646,7 +4944,7 @@
     }
 
     function renderCelebrationCanvas() {
-      if (!celebActive && celebParticles.length === 0 && cometTrail.length === 0) {
+      if (!celebActive && !explosionActive && celebParticles.length === 0 && cometTrail.length === 0 && shockwaves.length === 0) {
         celebLoopId = 0;
         return;
       }
@@ -4658,6 +4956,43 @@
       celebCtx.clearRect(0, 0, w, h);
 
       const elapsed = performance.now() - celebStartMs;
+
+      // Pulsing crimson overload rings right before core detonation
+      if (explosionActive && explosionPhase === 1 && goldenCore) {
+        const sc = projectToScreen(goldenCore);
+        const u = Math.min(1, (performance.now() - explosionStartMs) / 420);
+        for (let r = 0; r < 2; r++) {
+          const ru = (u * 2.2 + r * 0.5) % 1;
+          celebCtx.save();
+          celebCtx.beginPath();
+          celebCtx.arc(sc.x, sc.y, 22 + ru * 110, 0, Math.PI * 2);
+          celebCtx.strokeStyle = r === 0 ? `rgba(255, 46, 99, ${(1 - ru) * 0.95})` : `rgba(251, 146, 60, ${(1 - ru) * 0.85})`;
+          celebCtx.lineWidth = 5 * (1 - ru) + 1.5;
+          celebCtx.stroke();
+          celebCtx.restore();
+        }
+      }
+
+      // Expanding detonation shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.r += (sw.maxR - sw.r) * sw.spd + 6.5;
+        sw.alpha -= 0.032;
+        if (sw.alpha <= 0 || sw.r >= sw.maxR) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        celebCtx.save();
+        celebCtx.beginPath();
+        celebCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        celebCtx.strokeStyle = sw.color;
+        celebCtx.globalAlpha = Math.max(0, sw.alpha);
+        celebCtx.lineWidth = Math.max(1.5, sw.width * sw.alpha);
+        celebCtx.shadowColor = sw.color;
+        celebCtx.shadowBlur = 16;
+        celebCtx.stroke();
+        celebCtx.restore();
+      }
 
       if (celebPhase === 1 && goldenCore) {
         const sc = projectToScreen(goldenCore);
@@ -4838,17 +5173,10 @@
     }
 
     function checkTrayLoss() {
-      if (isRoundOver || flyingCount > 0) return;
+      if (isRoundOver || flyingCount > 0 || explosionActive) return;
       const cap = getEffectiveTrayCap();
       if (tray.length >= cap) {
-        isRoundOver = true;
-        SoundEngine.playBlocked();
-        document.getElementById('rescue-title').textContent = t('rescueTitle');
-        document.getElementById('rescue-sub').textContent = t('rescueSub');
-        document.getElementById('btn-rescue-ad').textContent = t('rescueAd');
-        document.getElementById('btn-rescue-coins').textContent = t('rescueCoins');
-        document.getElementById('btn-rescue-retry').textContent = t('retry');
-        document.getElementById('modal-rescue').classList.add('open');
+        triggerCoreExplosion('tray');
       }
     }
 
@@ -4917,19 +5245,43 @@
     }
 
     function executeSafeRescue(unlockExtraSlot) {
+      const wasDeadlock = explosionReason === 'deadlock';
       closeAllModals();
+      restoreBlocksAfterExplosion();
       isRoundOver = false;
       usedRescue = true;
+      resumeRoundTimer();
 
-      if (sealedSlots > 0) sealedSlots--;
-      if (unlockExtraSlot && !extraSlotUnlocked) extraSlotUnlocked = true;
+      if (wasDeadlock) {
+        // Shatter blocking ice & reorient remaining arrows acyclically (strictly non-core!)
+        gridMap.forEach(b => { if (b.frozen > 0) shatterFrozenBlockNow(b); });
+        const blocks = Array.from(gridMap.values());
+        if (blocks.length > 0) {
+          const remCoords = blocks.map(b => [b.x, b.y, b.z]);
+          const freshPeel = generateAcyclicDirections(remCoords, 1, mulberry32((Date.now() ^ 0x5f3759df) >>> 0), 0.45);
+          const dirLookup = new Map();
+          freshPeel.forEach(it => dirLookup.set(keyOf(it.pos[0], it.pos[1], it.pos[2]), it.dirIdx));
+          blocks.forEach(b => {
+            const nd = dirLookup.get(keyOf(b.x, b.y, b.z));
+            if (nd !== undefined) {
+              b.dirIdx = nd;
+              if (b.rotator) b.rotCycle = buildSafeRotatorCycle([b.x, b.y, b.z], nd);
+              applyBlockOrientation(b);
+            }
+          });
+        }
+        showToast(t('reconstructedMsg'));
+      } else {
+        if (sealedSlots > 0) sealedSlots--;
+        if (unlockExtraSlot && !extraSlotUnlocked) extraSlotUnlocked = true;
 
-      for (let pass = 0; pass < 2; pass++) {
-        if (tray.length === 0) break;
-        const counts = {};
-        tray.forEach(it => { counts[it.colorId] = (counts[it.colorId] || 0) + 1; });
-        const bestCid = Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]);
-        if (!clearOneColorGroupSafely(bestCid)) break;
+        for (let pass = 0; pass < 2; pass++) {
+          if (tray.length === 0) break;
+          const counts = {};
+          tray.forEach(it => { counts[it.colorId] = (counts[it.colorId] || 0) + 1; });
+          const bestCid = Number(Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]);
+          if (!clearOneColorGroupSafely(bestCid)) break;
+        }
       }
 
       undoStack = [];
@@ -5051,7 +5403,7 @@
         const nd = dirLookup.get(keyOf(b.x, b.y, b.z));
         if (nd !== undefined) {
           b.dirIdx = nd;
-          if (b.rotator) b.rotCycle = ROT_CYCLE_XZ.includes(nd) ? ROT_CYCLE_XZ : ROT_CYCLE_YZ;
+          if (b.rotator) b.rotCycle = buildSafeRotatorCycle([b.x, b.y, b.z], nd);
           applyBlockOrientation(b);
         }
         b.mesh.material = getMaterialForBlock(b);
@@ -5203,12 +5555,12 @@
           // Sealed by detonated bomb!
           slot.classList.add('sealed-bomb');
           slot.textContent = '🔒';
-        } else if (tray[i]) {
+        } else if (tray[i] && !tray[i].hidden) {
           const blk = document.createElement('div');
           blk.className = 'tray-block';
           const col = pal[tray[i].colorId];
           blk.style.background = `linear-gradient(145deg, ${col.hex}, ${col.dark})`;
-          blk.style.opacity = tray[i].settled ? '1' : '0.28';
+          blk.style.opacity = tray[i].settled ? '1' : '0.45';
           if (tray[i].colorId === nextGateColor) blk.classList.add('next-match');
           if (syms) blk.textContent = col.sym;
           slot.appendChild(blk);
@@ -5232,7 +5584,7 @@
       };
     }
 
-    function flyChipAnimation(x0, y0, x1, y1, hexColor, symText, onDone) {
+    function flyChipAnimation(x0, y0, x1, y1, hexColor, symText, onDone, customDur) {
       const chip = document.createElement('div');
       chip.className = 'fly-chip';
       chip.style.background = hexColor;
@@ -5241,7 +5593,7 @@
       if (symText) chip.textContent = symText;
       document.getElementById('fx-layer').appendChild(chip);
 
-      const dur = 230;
+      const dur = typeof customDur === 'number' ? customDur : 210;
       const start = performance.now();
       const midX = (x0 + x1) / 2 + (x0 < window.innerWidth / 2 ? -35 : 35);
       const midY = Math.min(y0, y1) - 40;
@@ -5350,7 +5702,7 @@
       const axisX = new THREE.Vector3(1, 0, 0);
 
       canvas.addEventListener('pointerdown', e => {
-        if (celebActive || inHomeScreen) return;
+        if (celebActive || inHomeScreen || explosionActive) return;
         isDragging = true;
         downX = lastX = e.clientX;
         downY = lastY = e.clientY;
@@ -5471,7 +5823,68 @@
       if (bombRingMat) bombRingMat.opacity = 0.55 + Math.sin(nowSec * 8) * 0.4;
       if (twinLineMat) twinLineMat.opacity = 0.55 + Math.sin(nowSec * 5) * 0.35;
 
-      if (celebActive && goldenCore) {
+      if (explosionActive) {
+        const dt = nowMs - explosionStartMs;
+        if (explosionPhase === 1 && goldenCore) {
+          const u = Math.min(1, dt / 420);
+          goldenCore.material.color.setHex(u > 0.55 ? 0xffffff : 0xff3b30);
+          goldenCore.material.emissive.setHex(0xff1e00);
+          goldenCore.material.emissiveIntensity = 1.6 + u * 2.4;
+          goldenCore.rotation.y += 0.28 + u * 0.65;
+          goldenCore.rotation.x += 0.22 + u * 0.48;
+          const jitter = 0.09 * (0.4 + u);
+          goldenCore.position.set(
+            (Math.random() - 0.5) * jitter,
+            (Math.random() - 0.5) * jitter,
+            (Math.random() - 0.5) * jitter
+          );
+          goldenCore.scale.setScalar(1 + u * 0.85 + Math.sin(dt * 0.09) * 0.12);
+          if (coreRing) {
+            coreRing.material.color.setHex(0xff3b30);
+            coreRing.rotation.x += 0.35;
+            coreRing.rotation.z -= 0.28;
+            coreRing.scale.setScalar(1 + u * 0.65);
+          }
+          if (coreHalo) {
+            coreHalo.material.color.setHex(0xff5722);
+            coreHalo.material.opacity = 0.28 + u * 0.52;
+            coreHalo.scale.setScalar(1.1 + u * 1.4);
+          }
+        } else if (explosionPhase === 2) {
+          if (coreHalo && coreHalo.visible) {
+            coreHalo.scale.multiplyScalar(1.14);
+            coreHalo.material.opacity = Math.max(0, coreHalo.material.opacity - 0.06);
+            if (coreHalo.material.opacity <= 0.01) coreHalo.visible = false;
+          }
+          if (coreRing && coreRing.visible) {
+            coreRing.scale.multiplyScalar(1.13);
+            coreRing.material.opacity = Math.max(0, coreRing.material.opacity - 0.05);
+            if (coreRing.material.opacity <= 0.01) coreRing.visible = false;
+          }
+          // Propel every 3D block outward in all directions with wild tumbling!
+          for (let i = 0; i < explodedBlocks.length; i++) {
+            const eb = explodedBlocks[i];
+            const b = eb.block;
+            b.mesh.position.x += eb.vx;
+            b.mesh.position.y += eb.vy;
+            b.mesh.position.z += eb.vz;
+            eb.vy -= 0.0026; // slight gravity curve
+            eb.vx *= 0.992;
+            eb.vz *= 0.992;
+            b.mesh.rotation.x += eb.rx;
+            b.mesh.rotation.y += eb.ry;
+            b.mesh.rotation.z += eb.rz;
+            if (b.iceGroup) {
+              b.iceGroup.position.copy(b.mesh.position);
+              b.iceGroup.rotation.copy(b.mesh.rotation);
+            }
+            if (b.bombRing) {
+              b.bombRing.position.copy(b.mesh.position);
+              b.bombRing.rotation.copy(b.mesh.rotation);
+            }
+          }
+        }
+      } else if (celebActive && goldenCore) {
         const dt = nowMs - celebStartMs;
         if (celebPhase === 1) {
           const u = Math.min(1, dt / 900);
@@ -5551,10 +5964,44 @@
         }
       }
 
+      // 3D Arrow Slide-Out animations: block slides cleanly along its arrow BEFORE flying into its cajón!
+      if (slideOutAnims.length > 0) {
+        for (let i = slideOutAnims.length - 1; i >= 0; i--) {
+          const sa = slideOutAnims[i];
+          const u = Math.min(1, (nowMs - sa.startTime) / sa.dur);
+          const dist = 2.65 * (u * u * (1.75 - 0.75 * u));
+          sa.mesh.position.set(
+            sa.startPos.x + sa.dirVec.x * dist,
+            sa.startPos.y + sa.dirVec.y * dist,
+            sa.startPos.z + sa.dirVec.z * dist
+          );
+          if (u >= 0.42 && !sa.sparked) {
+            sa.sparked = true;
+            const mp = projectToScreen(sa.mesh);
+            spawnSparks(mp.x, mp.y, sa.hexColor, 5);
+          }
+          if (u > 0.65) {
+            const sc = 1 - ((u - 0.65) / 0.35) * 0.42;
+            sa.mesh.scale.setScalar(Math.max(0.55, sc));
+          }
+          if (u >= 1) {
+            const exitScreen = projectToScreen(sa.mesh);
+            coreGroup.remove(sa.mesh);
+            if (sa.customMats) disposeMaterialArray(sa.customMats);
+            slideOutAnims.splice(i, 1);
+            if (typeof sa.onDone === 'function') sa.onDone(exitScreen);
+          }
+        }
+      }
+
       // Smooth 3D magnetic slide interpolation toward Golden Core
-      if (magneticAnims.length > 0) {
+      if (magneticAnims.length > 0 && !explosionActive) {
         for (let i = magneticAnims.length - 1; i >= 0; i--) {
           const ma = magneticAnims[i];
+          if (ma.delay && ma.delay > 0) {
+            ma.delay -= 0.016;
+            continue;
+          }
           ma.t += 0.085;
           if (ma.t >= 1) {
             ma.block.mesh.position.copy(ma.toPos);
@@ -5745,6 +6192,10 @@
         }
       });
       bindTap('btn-win-home', () => {
+        closeAllModals();
+        showHomeScreen();
+      });
+      bindTap('btn-rescue-home', () => {
         closeAllModals();
         showHomeScreen();
       });
