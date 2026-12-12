@@ -1240,6 +1240,66 @@
       68% { transform: translate3d(-5px, 3px, 0); }
       84% { transform: translate3d(4px, -3px, 0); }
     }
+
+    /* ===== LAST-SLOT ALARM (1 HUECO LIBRE EN BANDEJA) ===== */
+    #alarm-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 14;
+      pointer-events: none;
+      opacity: 0;
+      box-shadow: inset 0 0 54px rgba(255, 24, 68, 0.72), inset 0 0 18px rgba(255, 46, 99, 0.85);
+      transition: opacity 0.22s ease;
+    }
+    #alarm-vignette.active {
+      opacity: 1;
+      animation: alarmVignetteFlash 0.75s ease-in-out infinite;
+    }
+    @keyframes alarmVignetteFlash {
+      0%, 100% { opacity: 0.28; }
+      50% { opacity: 1; }
+    }
+
+    #tray-alarm-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      max-width: 368px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.96), rgba(244, 63, 94, 0.96));
+      border: 1.5px solid #fef08a;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.78), 0 6px 18px rgba(0, 0, 0, 0.48);
+      pointer-events: none;
+      text-align: center;
+    }
+    #tray-alarm-banner.show {
+      display: inline-flex;
+      animation: alarmBannerPulse 0.68s ease-in-out infinite;
+    }
+    @keyframes alarmBannerPulse {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.035); filter: brightness(1.18); }
+    }
+
+    .tray-slot.last-slot-warn {
+      background: rgba(239, 68, 68, 0.22);
+      border: 1.5px dashed #fb7185;
+      color: #fde047;
+      font-size: 15px;
+      animation: lastSlotBlink 0.65s ease-in-out infinite;
+    }
+    @keyframes lastSlotBlink {
+      0%, 100% { border-color: #fb7185; box-shadow: inset 0 0 8px rgba(239, 68, 68, 0.35); }
+      50% { border-color: #fef08a; box-shadow: inset 0 0 16px rgba(251, 191, 36, 0.55), 0 0 12px rgba(239, 68, 68, 0.75); }
+    }
   </style>
 </head>
 <body>
@@ -1265,6 +1325,7 @@
   <!-- 3D WebGL Canvas + Shooting Star / Confetti Celebration Canvas -->
   <div id="canvas-wrap"><canvas id="gl-canvas"></canvas></div>
   <canvas id="celebration-canvas"></canvas>
+  <div id="alarm-vignette"></div>
   <div id="fx-layer"></div>
   <div id="flux-armed-banner">⚡ PULSO FLUX ACTIVO — TOCA CUALQUIER BLOQUE</div>
   <div id="combo-banner">COMBO x2</div>
@@ -1388,6 +1449,7 @@
     </header>
 
     <footer class="hud-bottom">
+      <div id="tray-alarm-banner" role="alert">🚨 ¡ALERTA! SOLO QUEDA 1 HUECO</div>
       <div class="tray-wrap">
         <div class="tray-meta">
           <span data-i18n="trayTitle">Bandeja de espera (no fusiona)</span>
@@ -1512,7 +1574,7 @@
         <button type="button" class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
         <button type="button" class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
       </div>
-      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v2.5 Explosivo · Ediciones Kantero (K4NT3R0)</p>
+      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v2.6 Alarma · Ediciones Kantero (K4NT3R0)</p>
     </div>
   </div>
 
@@ -1819,6 +1881,7 @@
         toastExplodeTray: '💥 ¡Bandeja colapsada! El núcleo ha explotado',
         toastExplodeLock: '💥 ¡Partida bloqueada! El núcleo ha explotado',
         reconstructedMsg: '⚡ ¡Núcleo reconstruido y rutas liberadas!',
+        lastSlotAlarm: '🚨 ¡ALERTA! SOLO QUEDA 1 HUECO',
         adPrivacy: '🛡️ Privacidad de anuncios',
         close: 'Continuar',
         dailyTitle: 'NÚCLEO DIARIO',
@@ -1936,6 +1999,7 @@
         toastExplodeTray: '💥 Tray overloaded! Core exploded',
         toastExplodeLock: '💥 Board locked! Core exploded',
         reconstructedMsg: '⚡ Core rebuilt & paths unlocked!',
+        lastSlotAlarm: '🚨 ALARM! ONLY 1 SLOT LEFT',
         adPrivacy: '🛡️ Ad Privacy',
         close: 'Continue',
         dailyTitle: 'DAILY CORE',
@@ -2134,8 +2198,61 @@
         });
       }
 
+      function makeDistortionCurve(amount) {
+        const samples = 512;
+        const curve = new Float32Array(samples);
+        const k = typeof amount === 'number' ? amount : 55;
+        for (let i = 0; i < samples; i++) {
+          const x = (i * 2) / samples - 1;
+          curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+        }
+        return curve;
+      }
+
+      function playLastSlotAlarm() {
+        haptic([55, 50, 55, 50, 85]);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+
+        // 3 urgent red-alert alarm chirps audible even on phone speakers
+        for (let p = 0; p < 3; p++) {
+          const t0 = now + p * 0.21;
+          const osc = c.createOscillator();
+          const osc2 = c.createOscillator();
+          const bp = c.createBiquadFilter();
+          const g = c.createGain();
+
+          osc.type = 'sawtooth';
+          osc2.type = 'square';
+          osc.frequency.setValueAtTime(920, t0);
+          osc.frequency.linearRampToValueAtTime(1440, t0 + 0.14);
+          osc2.frequency.setValueAtTime(460, t0);
+          osc2.frequency.linearRampToValueAtTime(720, t0 + 0.14);
+
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1350, t0);
+          bp.Q.value = 1.1;
+
+          g.gain.setValueAtTime(0.001, t0);
+          g.gain.linearRampToValueAtTime(0.36, t0 + 0.015);
+          g.gain.setValueAtTime(0.34, t0 + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.165);
+
+          osc.connect(bp);
+          osc2.connect(bp);
+          bp.connect(g);
+          g.connect(c.destination);
+
+          osc.start(t0);
+          osc2.start(t0);
+          osc.stop(t0 + 0.175);
+          osc2.stop(t0 + 0.175);
+        }
+      }
+
       function playCoreOverload() {
-        haptic([25, 30, 35, 25, 50]);
+        haptic([30, 28, 45, 25, 65]);
         const c = ensure();
         if (!c) return;
         const now = c.currentTime;
@@ -2144,12 +2261,12 @@
         const gain = c.createGain();
         osc.type = 'sawtooth';
         osc2.type = 'square';
-        osc.frequency.setValueAtTime(110, now);
-        osc.frequency.exponentialRampToValueAtTime(520, now + 0.40);
-        osc2.frequency.setValueAtTime(82, now);
-        osc2.frequency.exponentialRampToValueAtTime(260, now + 0.40);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.linearRampToValueAtTime(0.18, now + 0.36);
+        osc.frequency.setValueAtTime(125, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.40);
+        osc2.frequency.setValueAtTime(88, now);
+        osc2.frequency.exponentialRampToValueAtTime(340, now + 0.40);
+        gain.gain.setValueAtTime(0.10, now);
+        gain.gain.linearRampToValueAtTime(0.36, now + 0.36);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
         osc.connect(gain);
         osc2.connect(gain);
@@ -2161,44 +2278,115 @@
       }
 
       function playCoreExplosion() {
-        haptic([85, 30, 125, 35, 95]);
+        haptic([120, 25, 170, 30, 130, 25, 90]);
         const c = ensure();
         if (!c) return;
         const now = c.currentTime;
 
-        // 1. Deep sub-bass detonation thump
+        // Master loudness chain: Soft-clipper -> DynamicsCompressor -> Master Gain
+        const master = c.createGain();
+        master.gain.setValueAtTime(1.0, now);
+        const comp = c.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-10, now);
+        comp.knee.setValueAtTime(12, now);
+        comp.ratio.setValueAtTime(14, now);
+        comp.attack.setValueAtTime(0.002, now);
+        comp.release.setValueAtTime(0.22, now);
+        const shaper = c.createWaveShaper();
+        shaper.curve = makeDistortionCurve(70);
+        shaper.oversample = '2x';
+        shaper.connect(comp);
+        comp.connect(master);
+        master.connect(c.destination);
+
+        // 1. Massive Sub-Bass + Sawtooth Detonation Punch
         const sub = c.createOscillator();
         const subGain = c.createGain();
         sub.type = 'sine';
-        sub.frequency.setValueAtTime(135, now);
-        sub.frequency.exponentialRampToValueAtTime(24, now + 0.62);
-        subGain.gain.setValueAtTime(0.36, now);
-        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+        sub.frequency.setValueAtTime(190, now);
+        sub.frequency.exponentialRampToValueAtTime(22, now + 0.85);
+        subGain.gain.setValueAtTime(0.95, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
         sub.connect(subGain);
-        subGain.connect(c.destination);
+        subGain.connect(shaper);
         sub.start(now);
-        sub.stop(now + 0.70);
+        sub.stop(now + 0.95);
 
-        // 2. Explosive low-pass broadband blast noise
-        const bufLen = Math.floor(c.sampleRate * 0.85);
+        const roar = c.createOscillator();
+        const roarGain = c.createGain();
+        roar.type = 'sawtooth';
+        roar.frequency.setValueAtTime(98, now);
+        roar.frequency.exponentialRampToValueAtTime(26, now + 0.72);
+        roarGain.gain.setValueAtTime(0.65, now);
+        roarGain.gain.exponentialRampToValueAtTime(0.001, now + 0.76);
+        roar.connect(roarGain);
+        roarGain.connect(shaper);
+        roar.start(now);
+        roar.stop(now + 0.80);
+
+        // 2. High-energy Mid/High Impact Crack (maximizes loudness on mobile speakers!)
+        const crackLen = Math.floor(c.sampleRate * 0.18);
+        const crackBuf = c.createBuffer(1, crackLen, c.sampleRate);
+        const cData = crackBuf.getChannelData(0);
+        for (let i = 0; i < crackLen; i++) {
+          cData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / crackLen, 0.85);
+        }
+        const crackSrc = c.createBufferSource();
+        crackSrc.buffer = crackBuf;
+        const crackBp = c.createBiquadFilter();
+        crackBp.type = 'bandpass';
+        crackBp.frequency.setValueAtTime(1850, now);
+        crackBp.Q.value = 0.65;
+        const crackGain = c.createGain();
+        crackGain.gain.setValueAtTime(1.0, now);
+        crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+        crackSrc.connect(crackBp);
+        crackBp.connect(crackGain);
+        crackGain.connect(shaper);
+        crackSrc.start(now);
+
+        // 3. Long Roaring Broadband Blast Tail (1.25 s)
+        const bufLen = Math.floor(c.sampleRate * 1.25);
         const buf = c.createBuffer(1, bufLen, c.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < bufLen; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.4);
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.15);
         }
         const noise = c.createBufferSource();
         noise.buffer = buf;
         const filt = c.createBiquadFilter();
         filt.type = 'lowpass';
-        filt.frequency.setValueAtTime(2400, now);
-        filt.frequency.exponentialRampToValueAtTime(180, now + 0.78);
+        filt.frequency.setValueAtTime(4200, now);
+        filt.frequency.exponentialRampToValueAtTime(160, now + 1.18);
         const nGain = c.createGain();
-        nGain.gain.setValueAtTime(0.34, now);
-        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.82);
+        nGain.gain.setValueAtTime(0.95, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.22);
         noise.connect(filt);
         filt.connect(nGain);
-        nGain.connect(c.destination);
+        nGain.connect(shaper);
         noise.start(now);
+
+        // 4. Secondary Flying-Block Shatter Debris Crackles
+        [0.06, 0.14, 0.24, 0.36].forEach((delay, idx) => {
+          const t0 = now + delay;
+          const dLen = Math.floor(c.sampleRate * 0.08);
+          const dBuf = c.createBuffer(1, dLen, c.sampleRate);
+          const dd = dBuf.getChannelData(0);
+          for (let i = 0; i < dLen; i++) dd[i] = (Math.random() * 2 - 1) * (1 - i / dLen);
+          const dSrc = c.createBufferSource();
+          dSrc.buffer = dBuf;
+          const dFilt = c.createBiquadFilter();
+          dFilt.type = 'bandpass';
+          dFilt.frequency.setValueAtTime(2200 + idx * 550, t0);
+          dFilt.Q.value = 1.6;
+          const dGain = c.createGain();
+          dGain.gain.setValueAtTime(0.58 - idx * 0.08, t0);
+          dGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.075);
+          dSrc.connect(dFilt);
+          dFilt.connect(dGain);
+          dGain.connect(comp);
+          dSrc.start(t0);
+        });
       }
 
       function playMagnetSnap() {
@@ -2354,7 +2542,7 @@
       }
 
       return {
-        playExtract, playBlocked, playBombBoom, playFluxZap, playCoreOverload, playCoreExplosion, playMagnetSnap, playRotateTick,
+        playExtract, playBlocked, playBombBoom, playFluxZap, playLastSlotAlarm, playCoreOverload, playCoreExplosion, playMagnetSnap, playRotateTick,
         playFuse, playIceCrack, playCoreCharge, playShootingStarFanfare,
         haptic, suspend, resume
       };
@@ -2553,6 +2741,7 @@
         sel.value = State.colorMode || 'vivid';
       }
       document.getElementById('flux-armed-banner').textContent = t('fluxArmedBanner');
+      document.getElementById('tray-alarm-banner').textContent = t('lastSlotAlarm');
       document.getElementById('btn-lang').textContent = State.lang.toUpperCase();
       document.getElementById('tog-sound').classList.toggle('on', !!State.sound);
       document.getElementById('tog-haptics').classList.toggle('on', !!State.haptics);
@@ -2660,6 +2849,7 @@
     let explodedBlocks = [];     // [{ block, vx, vy, vz, rx, ry, rz }]
     let shockwaves = [];         // 2D expanding blast rings on celebration canvas
     let roundToken = 1;
+    let lastSlotAlarmActive = false;
     let pulseScale = 0;
 
     function keyOf(x, y, z) { return `${x},${y},${z}`; }
@@ -3702,6 +3892,8 @@
       fluxArmed = false;
       closeAllModals();
       stopCelebrationFx();
+      lastSlotAlarmActive = false;
+      setAlarmVisuals(false);
       setSceneBlocksVisible(false);
 
       // Position Golden Core showcase cleanly in the upper-middle behind the logo
@@ -3896,6 +4088,8 @@
       fluxCharge = 0;
       fluxArmed = false;
       deadlockResolving = false;
+      lastSlotAlarmActive = false;
+      setAlarmVisuals(false);
       movesCount = 0;
       undoStack = [];
       comboCount = 0;
@@ -4177,6 +4371,8 @@
       explosionStartMs = performance.now();
       fluxArmed = false;
       deadlockResolving = false;
+      lastSlotAlarmActive = false;
+      setAlarmVisuals(false);
       renderFluxMeter();
       pauseRoundTimer();
 
@@ -5114,6 +5310,8 @@
         isRoundOver = true;
         pauseRoundTimer();
         clearSavedRound();
+        lastSlotAlarmActive = false;
+        setAlarmVisuals(false);
         fluxArmed = false;
         renderFluxMeter();
 
@@ -5519,6 +5717,31 @@
       setTimeout(() => el.classList.remove('pulse-pop'), 220);
     }
 
+    function setAlarmVisuals(on) {
+      const banner = document.getElementById('tray-alarm-banner');
+      const vig = document.getElementById('alarm-vignette');
+      if (banner) {
+        banner.textContent = t('lastSlotAlarm');
+        banner.classList.toggle('show', !!on);
+      }
+      if (vig) vig.classList.toggle('active', !!on);
+    }
+
+    function updateLastSlotAlarm(allowSound) {
+      const cap = getEffectiveTrayCap();
+      const visibleCount = tray.filter(it => !it.hidden).length;
+      const freeSlots = cap - visibleCount;
+      const isLastSlot = !isRoundOver && !inHomeScreen && !explosionActive && cap >= 2 && visibleCount > 0 && freeSlots === 1;
+
+      setAlarmVisuals(isLastSlot);
+      if (isLastSlot && !lastSlotAlarmActive) {
+        lastSlotAlarmActive = true;
+        if (allowSound) SoundEngine.playLastSlotAlarm();
+      } else if (!isLastSlot) {
+        lastSlotAlarmActive = false;
+      }
+    }
+
     function renderTray() {
       const pal = getPalette();
       const syms = useSymbols();
@@ -5527,9 +5750,11 @@
       shell.innerHTML = '';
 
       const cap = getEffectiveTrayCap();
-      const danger = tray.length >= Math.max(1, cap - 1) && tray.length > 0;
+      const visibleCount = tray.filter(it => !it.hidden).length;
+      const isLastSlot = !isRoundOver && !inHomeScreen && !explosionActive && cap >= 2 && visibleCount > 0 && (cap - visibleCount) === 1;
+      const danger = visibleCount >= Math.max(1, cap - 1) && visibleCount > 0;
       shell.classList.toggle('danger', danger);
-      countLbl.textContent = `${tray.length} / ${cap}`;
+      countLbl.textContent = `${visibleCount} / ${cap}`;
       countLbl.classList.toggle('warn', danger);
 
       const totalVisible = baseTraySlots + 1; // base slots + 1 unlockable ad slot
@@ -5564,9 +5789,15 @@
           if (tray[i].colorId === nextGateColor) blk.classList.add('next-match');
           if (syms) blk.textContent = col.sym;
           slot.appendChild(blk);
+        } else if (isLastSlot && i === cap - 1) {
+          // Resalta visualmente el último hueco libre disponible
+          slot.classList.add('last-slot-warn');
+          slot.textContent = '⚠️';
         }
         shell.appendChild(slot);
       }
+
+      updateLastSlotAlarm(true);
     }
 
     function updateProgress() {

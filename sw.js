@@ -1,4 +1,4 @@
-const CACHE = 'fluxcore3d-v12';
+const CACHE = 'fluxcore3d-v13';
 const ASSETS = [
   './',
   './index.html',
