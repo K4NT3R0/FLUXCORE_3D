@@ -1300,6 +1300,411 @@
       0%, 100% { border-color: #fb7185; box-shadow: inset 0 0 8px rgba(239, 68, 68, 0.35); }
       50% { border-color: #fef08a; box-shadow: inset 0 0 16px rgba(251, 191, 36, 0.55), 0 0 12px rgba(239, 68, 68, 0.75); }
     }
+
+    /* =====================================================================
+       FLUXCORE 3D v3.0 — STUDIO 3D TACTILE REALISM UI OVERHAUL
+       ===================================================================== */
+    html, body {
+      background:
+        radial-gradient(ellipse at 50% 24%, rgba(28, 72, 166, 0.42) 0%, transparent 56%),
+        radial-gradient(circle at 50% 48%, #0e204b 0%, #050d22 58%, #02050f 100%);
+    }
+
+    /* Machined 3D metallic-glass pills & bevelled hardware buttons */
+    .pill {
+      background: linear-gradient(180deg, rgba(24, 46, 94, 0.92) 0%, rgba(10, 22, 49, 0.96) 100%);
+      border: 1px solid rgba(147, 197, 253, 0.34);
+      border-top-color: rgba(224, 242, 254, 0.52);
+      box-shadow:
+        0 4px 0 rgba(3, 8, 22, 0.92),
+        0 10px 22px rgba(0, 0, 0, 0.50),
+        inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+
+    .icon-btn {
+      background: linear-gradient(180deg, #1d366d 0%, #0c1938 100%);
+      border: 1px solid rgba(147, 197, 253, 0.36);
+      border-top-color: rgba(224, 242, 254, 0.56);
+      box-shadow:
+        0 4px 0 #040917,
+        0 9px 20px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.30);
+      transition: transform 0.10s ease, box-shadow 0.10s ease;
+    }
+    .icon-btn:active {
+      transform: translateY(3px) scale(0.96);
+      box-shadow:
+        0 1px 0 #040917,
+        0 3px 10px rgba(0, 0, 0, 0.45),
+        inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+    .icon-btn svg, .home-dock-btn svg, .booster-btn svg, .mini-cam-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+    }
+
+    /* Recessed 3D Flow Gate chambers */
+    .flow-gate {
+      background: linear-gradient(180deg, rgba(16, 33, 72, 0.94) 0%, rgba(6, 14, 34, 0.97) 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-top-color: rgba(226, 232, 240, 0.38);
+      box-shadow:
+        0 5px 0 rgba(2, 6, 18, 0.95),
+        0 12px 26px rgba(0, 0, 0, 0.55),
+        inset 0 2px 6px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .gate-pip {
+      background: rgba(2, 6, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
+    }
+    .gate-pip.filled {
+      box-shadow:
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
+        0 0 12px currentColor;
+    }
+
+    .next-gate-box {
+      background: linear-gradient(180deg, rgba(16, 32, 68, 0.95) 0%, rgba(5, 11, 26, 0.98) 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 4px 0 rgba(2, 6, 18, 0.95),
+        inset 0 2px 5px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Recessed 3D Holding Tray deck */
+    .tray-shell {
+      background: linear-gradient(180deg, #0a1736 0%, #050c1e 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.34);
+      border-top-color: rgba(224, 242, 254, 0.42);
+      box-shadow:
+        0 6px 0 #02050f,
+        0 16px 34px rgba(0, 0, 0, 0.68),
+        inset 0 4px 10px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .tray-slot {
+      background: linear-gradient(180deg, rgba(2, 6, 18, 0.85) 0%, rgba(13, 27, 58, 0.55) 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.16);
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .tray-block {
+      border-radius: 10px;
+      border-top: 2px solid rgba(255, 255, 255, 0.78);
+      border-bottom: 2px solid rgba(0, 0, 0, 0.45);
+      box-shadow:
+        0 3px 0 rgba(0, 0, 0, 0.55),
+        inset 0 3px 5px rgba(255, 255, 255, 0.48),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.32);
+    }
+
+    /* 4-Button Tactile 3D Boosters Deck (Undo, Hint, Magnet, Shuffle) */
+    .boosters-row {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .booster-btn {
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 4px 7px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #1b346b 0%, #0b1836 100%);
+      border: 1px solid rgba(147, 197, 253, 0.34);
+      border-top-color: rgba(224, 242, 254, 0.54);
+      font-size: 10.5px;
+      font-weight: 800;
+      box-shadow:
+        0 4px 0 #040917,
+        0 8px 18px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.10s ease, box-shadow 0.10s ease;
+    }
+    .booster-btn:active {
+      transform: translateY(3px) scale(0.96);
+      box-shadow:
+        0 1px 0 #040917,
+        0 3px 8px rgba(0, 0, 0, 0.42),
+        inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+    .booster-btn .b-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .mini-cam-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #1c356b 0%, #0a1632 100%);
+      border: 1px solid rgba(147, 197, 253, 0.38);
+      color: #e0f2fe;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 #040917, 0 5px 12px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.10s ease;
+    }
+    .mini-cam-btn:active { transform: translateY(2px) scale(0.94); }
+    .mini-cam-btn svg { width: 15px; height: 15px; }
+
+    /* Tactile 3D Primary / Gold / Ghost Buttons */
+    .btn-primary, .btn-home-play {
+      border-top: 1.5px solid rgba(255, 255, 255, 0.58);
+      box-shadow:
+        0 5px 0 #0369a1,
+        0 12px 26px rgba(0, 229, 255, 0.38),
+        inset 0 2px 3px rgba(255, 255, 255, 0.42);
+      transition: transform 0.10s ease, box-shadow 0.10s ease;
+    }
+    .btn-primary:active, .btn-home-play:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow:
+        0 2px 0 #0369a1,
+        0 5px 14px rgba(0, 229, 255, 0.30);
+    }
+    .btn-home-play.mode-easy {
+      box-shadow:
+        0 5px 0 #047857,
+        0 12px 26px rgba(16, 185, 129, 0.40),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45);
+    }
+    .btn-home-play.mode-hard {
+      box-shadow:
+        0 5px 0 #9f1239,
+        0 12px 26px rgba(244, 63, 94, 0.45),
+        inset 0 2px 3px rgba(255, 255, 255, 0.38);
+    }
+
+    .btn-gold {
+      border-top: 1.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 5px 0 #b45309,
+        0 12px 24px rgba(245, 158, 11, 0.40),
+        inset 0 2px 3px rgba(255, 255, 255, 0.52);
+      transition: transform 0.10s ease, box-shadow 0.10s ease;
+    }
+    .btn-gold:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 2px 0 #b45309, 0 5px 12px rgba(245, 158, 11, 0.30);
+    }
+
+    .btn-ghost {
+      background: linear-gradient(180deg, rgba(28, 51, 102, 0.55) 0%, rgba(12, 24, 52, 0.75) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      border-top-color: rgba(226, 232, 240, 0.36);
+      box-shadow: 0 4px 0 rgba(2, 6, 18, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.10s ease, box-shadow 0.10s ease;
+    }
+    .btn-ghost:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow: 0 1px 0 rgba(2, 6, 18, 0.85);
+    }
+
+    /* 3D Extruded Home Cards & Dock */
+    .diff-card {
+      background: linear-gradient(180deg, rgba(22, 42, 88, 0.92) 0%, rgba(9, 19, 44, 0.96) 100%);
+      border-top-color: rgba(224, 242, 254, 0.38);
+      box-shadow:
+        0 5px 0 #030816,
+        0 12px 24px rgba(0, 0, 0, 0.50),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .diff-card:active {
+      transform: translateY(3px) scale(0.97);
+      box-shadow: 0 2px 0 #030816;
+    }
+
+    .home-dock {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+    .home-dock-btn {
+      background: linear-gradient(180deg, #1b346b 0%, #0b1836 100%);
+      border-top-color: rgba(224, 242, 254, 0.45);
+      font-size: 9.5px;
+      padding: 9px 2px 8px;
+      box-shadow:
+        0 4px 0 #030816,
+        0 8px 18px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .home-dock-btn:active {
+      transform: translateY(3px) scale(0.96);
+      box-shadow: 0 1px 0 #030816;
+    }
+
+    /* 3D Beveled Modals */
+    .modal-card {
+      background: linear-gradient(180deg, #162b5c 0%, #09132c 100%);
+      border: 1.5px solid rgba(125, 211, 252, 0.36);
+      border-top-color: rgba(224, 242, 254, 0.56);
+      box-shadow:
+        0 8px 0 #030712,
+        0 28px 65px rgba(0, 0, 0, 0.78),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    /* Win Streak Aura Badge on Home */
+    .streak-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.26), rgba(234, 88, 12, 0.14));
+      border: 1px solid rgba(251, 146, 60, 0.62);
+      color: #fed7aa;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 rgba(124, 45, 18, 0.8), 0 0 14px rgba(249, 115, 22, 0.28);
+    }
+    .streak-chip.max-aura {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.35), rgba(239, 68, 68, 0.28));
+      border-color: #fde047;
+      color: #fef08a;
+      box-shadow: 0 3px 0 rgba(153, 27, 27, 0.85), 0 0 18px rgba(251, 191, 36, 0.55);
+    }
+
+    /* 3D Studio Material Skins Grid */
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .skin-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 8px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(20, 39, 82, 0.90) 0%, rgba(8, 17, 38, 0.95) 100%);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 4px 0 #030816, inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      touch-action: manipulation;
+      color: var(--text);
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+    .skin-card:active { transform: translateY(2px) scale(0.97); }
+    .skin-card.equipped {
+      border-color: #00e5ff;
+      box-shadow: 0 4px 0 #0369a1, 0 0 18px rgba(0, 229, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    }
+    .skin-swatch {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border-top: 2px solid rgba(255, 255, 255, 0.72);
+      border-bottom: 3px solid rgba(0, 0, 0, 0.48);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .skin-name { font-size: 12px; font-weight: 900; }
+    .skin-status {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+    .skin-card.equipped .skin-status {
+      background: rgba(0, 229, 255, 0.24);
+      color: #67e8f9;
+    }
+    .skin-card.locked .skin-status {
+      background: rgba(251, 191, 36, 0.20);
+      color: #fde047;
+    }
+
+    /* Daily Quests List */
+    .quest-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .quest-row {
+      padding: 10px 12px;
+      border-radius: 15px;
+      background: linear-gradient(180deg, rgba(20, 39, 82, 0.85) 0%, rgba(9, 18, 42, 0.92) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 3px 0 #030816;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .quest-info { flex: 1; }
+    .quest-title { font-size: 12.5px; font-weight: 800; color: #f8fafc; margin-bottom: 5px; }
+    .quest-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(2, 6, 18, 0.78);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+    .quest-bar i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #00e5ff, #38bdf8);
+      transition: width 0.25s ease;
+    }
+    .quest-row.done .quest-bar i { background: linear-gradient(90deg, #fde047, #f59e0b); }
+    .quest-prog { font-size: 10px; font-weight: 800; color: #94a3b8; margin-top: 3px; }
+    .quest-claim {
+      padding: 7px 11px;
+      border-radius: 11px;
+      border: none;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+    }
+    .quest-claim.ready {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #1c1917;
+      box-shadow: 0 3px 0 #b45309, 0 0 14px rgba(251, 191, 36, 0.45);
+      animation: pulseReady 1.05s ease-in-out infinite;
+    }
+    .quest-claim.claimed {
+      background: rgba(0, 230, 118, 0.18);
+      color: #6ee7b7;
+    }
+
+    .home-brand {
+      padding-top: 104px;
+    }
+    .home-spin-hint {
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(148, 163, 184, 0.85);
+      letter-spacing: 0.4px;
+    }
+    @media (max-height: 690px) {
+      .home-brand { padding-top: 66px; }
+    }
   </style>
 </head>
 <body>
@@ -1332,16 +1737,18 @@
   <div id="hint-chip"></div>
   <div id="toast"></div>
 
-  <!-- HOME SCREEN (MENÚ PRINCIPAL SOBRE NÚCLEO 3D) -->
+  <!-- HOME SCREEN (MENÚ PRINCIPAL 3D INTERACTIVO SOBRE NÚCLEO STUDIO) -->
   <section id="home-screen">
     <div class="home-top">
       <div class="pill coin-pill"><span>💎</span><span id="home-coins">120</span></div>
+      <div class="streak-chip" id="home-streak-chip"><span>🔥</span><span id="home-streak-val">0</span></div>
       <div class="pill" style="color:#fef08a;"><span>⭐</span><span id="home-stars">0</span></div>
     </div>
 
     <div class="home-brand">
       <div class="home-logo">FLUXCORE <span>3D</span></div>
       <div class="home-tagline" data-i18n="homeTagline">Núcleo Magnético · Puzle Táctico 3D</div>
+      <div class="home-spin-hint" data-i18n="homeSpinHint">↺ Arrastra el fondo para girar el núcleo 3D</div>
     </div>
 
     <div class="home-card-stack">
@@ -1379,13 +1786,18 @@
         <span data-i18n="dockDaily">Diario</span>
         <span class="notif-dot" id="home-daily-dot"></span>
       </button>
+      <button type="button" class="home-dock-btn" id="btn-home-quests">
+        <span class="hd-ico">🎯</span>
+        <span data-i18n="dockQuests">Misiones</span>
+        <span class="notif-dot" id="home-quests-dot" style="display:none;"></span>
+      </button>
+      <button type="button" class="home-dock-btn" id="btn-home-studio">
+        <span class="hd-ico">🎨</span>
+        <span data-i18n="dockStudio">Taller 3D</span>
+      </button>
       <button type="button" class="home-dock-btn" id="btn-home-vault">
         <span class="hd-ico">🏆</span>
         <span data-i18n="dockVault">Reliquias</span>
-      </button>
-      <button type="button" class="home-dock-btn" id="btn-home-help">
-        <span class="hd-ico">❓</span>
-        <span data-i18n="dockHelp">Reglas</span>
       </button>
       <button type="button" class="home-dock-btn" id="btn-home-settings">
         <span class="hd-ico">⚙️</span>
@@ -1445,6 +1857,9 @@
           </div>
         </button>
         <div class="remaining-pill"><span>🧊</span><span id="lbl-remaining">18</span></div>
+        <button type="button" class="mini-cam-btn" id="btn-cam-reset" aria-label="Centrar cámara">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+        </button>
       </div>
     </header>
 
@@ -1463,6 +1878,11 @@
           <span class="b-icon">↩️</span>
           <span data-i18n="undo">Deshacer</span>
           <span class="b-badge" id="badge-undo">3</span>
+        </button>
+        <button type="button" class="booster-btn" id="btn-hint">
+          <span class="b-icon">💡</span>
+          <span data-i18n="hint">Pista</span>
+          <span class="b-badge" id="badge-hint">3</span>
         </button>
         <button type="button" class="booster-btn" id="btn-magnet">
           <span class="b-icon">🧲</span>
@@ -1568,13 +1988,18 @@
         <span data-i18n="langLbl">🌐 Idioma</span>
         <button type="button" class="pill pill-btn" id="btn-lang" style="padding:4px 10px;font-size:12px;">ES</button>
       </div>
+      <div class="setting-row">
+        <span data-i18n="assistGlowLbl">✨ Guía visual suave</span>
+        <button type="button" class="toggle on" id="tog-assist"></button>
+      </div>
       <div class="btn-stack" style="margin-top:10px;">
+        <button type="button" class="btn-ghost" id="btn-settings-help" data-i18n="helpBtn">❓ Cómo jugar y reglas</button>
         <button type="button" class="btn-ghost" id="btn-replay-splash" data-i18n="replaySplash">✏️ Ver intro Ediciones Kantero</button>
         <button type="button" class="btn-ghost" id="btn-restart-level" data-i18n="restart">🔄 Reiniciar nivel actual</button>
         <button type="button" class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
         <button type="button" class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
       </div>
-      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v2.6 Alarma · Ediciones Kantero (K4NT3R0)</p>
+      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v3.0 Studio · Ediciones Kantero (K4NT3R0)</p>
     </div>
   </div>
 
@@ -1593,6 +2018,30 @@
         <button type="button" class="btn-gold" id="btn-play-daily" data-i18n="playDaily">Jugar Núcleo de Hoy</button>
         <button type="button" class="btn-ghost" id="btn-play-classic" data-i18n="backClassic">Volver al Modo Campaña</button>
         <button type="button" class="btn-ghost" id="btn-close-daily" data-i18n="close">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D MATERIAL STUDIO / SKINS SHOP MODAL -->
+  <div class="modal-backdrop" id="modal-studio">
+    <div class="modal-card">
+      <div class="modal-title" style="margin-bottom:4px;" data-i18n="studioTitle">🎨 TALLER DE MATERIALES 3D</div>
+      <div class="modal-sub" id="studio-sub" data-i18n="studioSub">Personaliza el acabado realista 3D de todos tus cubos.</div>
+      <div class="skin-grid" id="skin-grid"></div>
+      <div class="btn-stack">
+        <button type="button" class="btn-primary" id="btn-close-studio" data-i18n="close">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY QUESTS / MISIONES MODAL -->
+  <div class="modal-backdrop" id="modal-quests">
+    <div class="modal-card">
+      <div class="modal-title" style="margin-bottom:4px;" data-i18n="questsTitle">🎯 MISIONES DIARIAS</div>
+      <div class="modal-sub" data-i18n="questsSub">Completa retos diarios para ganar Gemas extra.</div>
+      <div class="quest-list" id="quest-list"></div>
+      <div class="btn-stack">
+        <button type="button" class="btn-primary" id="btn-close-quests" data-i18n="close">Continuar</button>
       </div>
     </div>
   </div>
@@ -1882,6 +2331,28 @@
         toastExplodeLock: '💥 ¡Partida bloqueada! El núcleo ha explotado',
         reconstructedMsg: '⚡ ¡Núcleo reconstruido y rutas liberadas!',
         lastSlotAlarm: '🚨 ¡ALERTA! SOLO QUEDA 1 HUECO',
+        hint: 'Pista',
+        dockQuests: 'Misiones',
+        dockStudio: 'Taller 3D',
+        homeSpinHint: '↺ Arrastra el fondo para girar el núcleo 3D',
+        helpBtn: '❓ Cómo jugar y reglas',
+        assistGlowLbl: '✨ Guía visual suave',
+        studioTitle: '🎨 TALLER DE MATERIALES 3D',
+        studioSub: 'Personaliza el acabado realista 3D de todos tus cubos.',
+        skinEquipped: '✓ Equipado',
+        skinEquip: 'Equipar',
+        skinUnlockedMsg: '✨ ¡Nuevo material 3D equipado!',
+        questsTitle: '🎯 MISIONES DIARIAS',
+        questsSub: 'Completa retos diarios para ganar Gemas extra.',
+        qBlocks: 'Extrae 24 bloques',
+        qLevels: 'Completa 2 niveles',
+        qCombos: 'Haz 3 combos o Pulsos Flux',
+        claim: 'Cobrar',
+        claimed: '✓ Cobrado',
+        questClaimedMsg: '🎁 ¡Recompensa de misión cobrada!',
+        hintShown: '💡 ¡Bloque óptimo marcado en oro!',
+        camCentered: '🎯 Cámara centrada',
+        streakBonusToast: '🔥 ¡Aura de Racha! Empiezas con carga ⚡ Flux extra',
         adPrivacy: '🛡️ Privacidad de anuncios',
         close: 'Continuar',
         dailyTitle: 'NÚCLEO DIARIO',
@@ -2000,6 +2471,28 @@
         toastExplodeLock: '💥 Board locked! Core exploded',
         reconstructedMsg: '⚡ Core rebuilt & paths unlocked!',
         lastSlotAlarm: '🚨 ALARM! ONLY 1 SLOT LEFT',
+        hint: 'Hint',
+        dockQuests: 'Quests',
+        dockStudio: '3D Studio',
+        homeSpinHint: '↺ Drag background to spin the 3D core',
+        helpBtn: '❓ How to play & rules',
+        assistGlowLbl: '✨ Subtle playable glow',
+        studioTitle: '🎨 3D MATERIAL STUDIO',
+        studioSub: 'Customize the realistic 3D finish of all your blocks.',
+        skinEquipped: '✓ Equipped',
+        skinEquip: 'Equip',
+        skinUnlockedMsg: '✨ New 3D material equipped!',
+        questsTitle: '🎯 DAILY QUESTS',
+        questsSub: 'Complete daily goals to earn bonus Gems.',
+        qBlocks: 'Extract 24 blocks',
+        qLevels: 'Complete 2 levels',
+        qCombos: 'Trigger 3 combos or Flux Pulses',
+        claim: 'Claim',
+        claimed: '✓ Claimed',
+        questClaimedMsg: '🎁 Quest reward claimed!',
+        hintShown: '💡 Optimal block spotlighted in gold!',
+        camCentered: '🎯 Camera centered',
+        streakBonusToast: '🔥 Win Streak Aura! Bonus starting ⚡ Flux charge',
         adPrivacy: '🛡️ Ad Privacy',
         close: 'Continue',
         dailyTitle: 'DAILY CORE',
@@ -2043,6 +2536,74 @@
           '<b>5. Magnetic Core (🧲):</b> When a block underneath is removed, floating pieces are magnetically pulled inward toward the golden core (Hard mode uses full radial compression).',
           '<b>6. Difficulty Modes:</b> Easy (6 slots), Medium (5 slots, Ice ❄️, Bombs 💣, Twins 🔗 & Rotators ↻), and Hard (4 slots & x2 💎).'
         ]
+      },
+      fr: {
+        level: 'NIVEAU', daily: 'QUOTIDIEN', nextShort: 'SUIV.',
+        trayTitle: 'Zone d’attente (sans fusion)', undo: 'Annuler', hint: 'Indice', magnet: 'Aimant', shuffle: 'Mélanger',
+        coins: 'Gemmes', peakTray: 'Pic Zone', time: 'Temps',
+        winTitle: 'NOYAU LIBÉRÉ !', winDaily: 'DÉFI QUOTIDIEN RÉUSSI !',
+        nextBtn: 'Niveau Suivant ▶', doubleBtn: '🎬 x2 Gemmes (Pub)',
+        selectDiff: 'CHOISIS LA DIFFICULTÉ', diffEasy: 'Facile', diffMedium: 'Moyen', diffHard: 'Difficile',
+        metaEasy: '6 empl. · Sans bombes', metaMedium: '5 empl. · Tactique', metaHard: '4 empl. · Radial x2💎',
+        startLevelBtn: '▶️ LANCER NIVEAU', continueLevelBtn: '▶️ CONTINUER NIVEAU',
+        dockDaily: 'Défi', dockQuests: 'Quêtes', dockStudio: 'Studio 3D', dockVault: 'Reliques', dockSettings: 'Options',
+        homeTagline: 'Noyau Magnétique · Puzzle Tactique 3D', homeSpinHint: '↺ Glisse pour faire pivoter le noyau 3D',
+        settings: 'Paramètres', close: 'Continuer', goHome: '🏠 Menu Principal', exitHome: '🏠 Sauver & Accueil',
+        studioTitle: '🎨 STUDIO MATÉRIAUX 3D', questsTitle: '🎯 QUÊTES DU JOUR',
+        qBlocks: 'Extraire 24 blocs', qLevels: 'Terminer 2 niveaux', qCombos: 'Faire 3 combos ou Flux',
+        claim: 'Prendre', claimed: '✓ Reçu', lastSlotAlarm: '🚨 ALERTE ! PLUS QU’1 PLACE',
+        explodeTrayTitle: 'NOYAU EXPLOSÉ !', explodeDeadlockTitle: 'PARTIE BLOQUÉE !'
+      },
+      pt: {
+        level: 'NÍVEL', daily: 'DIÁRIO', nextShort: 'PRÓX.',
+        trayTitle: 'Bandeja de espera (não funde)', undo: 'Desfazer', hint: 'Dica', magnet: 'Ímã', shuffle: 'Embaralhar',
+        coins: 'Gemas', peakTray: 'Pico Bandeja', time: 'Tempo',
+        winTitle: 'NÚCLEO LIBERADO!', winDaily: 'DESAFIO DIÁRIO CONCLUÍDO!',
+        nextBtn: 'Próximo Nível ▶', doubleBtn: '🎬 x2 Gemas (Anúncio)',
+        selectDiff: 'ESCOLHA A DIFICULDADE', diffEasy: 'Fácil', diffMedium: 'Médio', diffHard: 'Difícil',
+        metaEasy: '6 espaços · Sem bombas', metaMedium: '5 espaços · Tático', metaHard: '4 espaços · Radial x2💎',
+        startLevelBtn: '▶️ INICIAR NÍVEL', continueLevelBtn: '▶️ CONTINUAR NÍVEL',
+        dockDaily: 'Diário', dockQuests: 'Missões', dockStudio: 'Estúdio 3D', dockVault: 'Relíquias', dockSettings: 'Ajustes',
+        homeTagline: 'Núcleo Magnético · Puzzle Tático 3D', homeSpinHint: '↺ Arraste para girar o núcleo 3D',
+        settings: 'Configurações', close: 'Continuar', goHome: '🏠 Menu Principal', exitHome: '🏠 Salvar e Início',
+        studioTitle: '🎨 ESTÚDIO DE MATERIAIS 3D', questsTitle: '🎯 MISSÕES DIÁRIAS',
+        qBlocks: 'Extrair 24 blocos', qLevels: 'Completar 2 níveis', qCombos: 'Fazer 3 combos ou Flux',
+        claim: 'Resgatar', claimed: '✓ Resgatado', lastSlotAlarm: '🚨 ALERTA! SÓ RESTA 1 ESPAÇO',
+        explodeTrayTitle: 'NÚCLEO EXPLODIU!', explodeDeadlockTitle: 'JOGO BLOQUEADO!'
+      },
+      it: {
+        level: 'LIVELLO', daily: 'GIORNALIERO', nextShort: 'PROSS.',
+        trayTitle: 'Vassoio d’attesa (non fonde)', undo: 'Annulla', hint: 'Aiuto', magnet: 'Magnete', shuffle: 'Mischia',
+        coins: 'Gemme', peakTray: 'Picco Vassoio', time: 'Tempo',
+        winTitle: 'NUCLEO LIBERATO!', winDaily: 'SFIDA GIORNALIERA COMPLETATA!',
+        nextBtn: 'Prossimo Livello ▶', doubleBtn: '🎬 x2 Gemme (Pubblicità)',
+        selectDiff: 'SCEGLI DIFFICOLTÀ', diffEasy: 'Facile', diffMedium: 'Medio', diffHard: 'Difficile',
+        metaEasy: '6 posti · Senza bombe', metaMedium: '5 posti · Tattico', metaHard: '4 posti · Radiale x2💎',
+        startLevelBtn: '▶️ AVVIA LIVELLO', continueLevelBtn: '▶️ CONTINUA LIVELLO',
+        dockDaily: 'Sfida', dockQuests: 'Missioni', dockStudio: 'Studio 3D', dockVault: 'Reliquie', dockSettings: 'Opzioni',
+        homeTagline: 'Nucleo Magnetico · Puzzle Tattico 3D', homeSpinHint: '↺ Trascina per ruotare il nucleo 3D',
+        settings: 'Impostazioni', close: 'Continua', goHome: '🏠 Menu Principale', exitHome: '🏠 Salva e Home',
+        studioTitle: '🎨 STUDIO MATERIALI 3D', questsTitle: '🎯 MISSIONI GIORNALIERE',
+        qBlocks: 'Estrai 24 blocchi', qLevels: 'Completa 2 livelli', qCombos: 'Fai 3 combo o Flux',
+        claim: 'Riscuoti', claimed: '✓ Preso', lastSlotAlarm: '🚨 ALLARME! SOLO 1 POSTO LIBERO',
+        explodeTrayTitle: 'NUCLEO ESPLOSO!', explodeDeadlockTitle: 'PARTITA BLOCCATA!'
+      },
+      de: {
+        level: 'LEVEL', daily: 'TÄGLICH', nextShort: 'NÄCH.',
+        trayTitle: 'Ablage (keine Fusion)', undo: 'Zurück', hint: 'Tipp', magnet: 'Magnet', shuffle: 'Mischen',
+        coins: 'Juwelen', peakTray: 'Max. Ablage', time: 'Zeit',
+        winTitle: 'KERN BEFREIT!', winDaily: 'TAGESKERN GELÖST!',
+        nextBtn: 'Nächstes Level ▶', doubleBtn: '🎬 x2 Juwelen (Werbung)',
+        selectDiff: 'SCHWIERIGKEIT WÄHLEN', diffEasy: 'Leicht', diffMedium: 'Mittel', diffHard: 'Schwer',
+        metaEasy: '6 Felder · Ohne Bomben', metaMedium: '5 Felder · Taktisch', metaHard: '4 Felder · Radial x2💎',
+        startLevelBtn: '▶️ LEVEL STARTEN', continueLevelBtn: '▶️ LEVEL FORTSETZEN',
+        dockDaily: 'Täglich', dockQuests: 'Quests', dockStudio: '3D-Studio', dockVault: 'Relikte', dockSettings: 'Optionen',
+        homeTagline: 'Magnetkern · Taktisches 3D-Puzzle', homeSpinHint: '↺ Ziehen zum Drehen des 3D-Kerns',
+        settings: 'Einstellungen', close: 'Weiter', goHome: '🏠 Hauptmenü', exitHome: '🏠 Speichern & Menü',
+        studioTitle: '🎨 3D-MATERIALSTUDIO', questsTitle: '🎯 TAGESQUESTS',
+        qBlocks: '24 Blöcke entfernen', qLevels: '2 Level lösen', qCombos: '3 Kombos oder Flux',
+        claim: 'Holen', claimed: '✓ Erhalten', lastSlotAlarm: '🚨 ALARM! NUR NOCH 1 FELD',
+        explodeTrayTitle: 'KERN EXPLODIERT!', explodeDeadlockTitle: 'SPIEL BLOCKIERT!'
       }
     };
 
@@ -2595,23 +3156,74 @@
       }
     };
 
+    const MATERIAL_SKINS = [
+      { id: 'crystal',  nameES: 'Cristal Neón',    nameEN: 'Neon Crystal',   ico: '💎', price: 0,   rough: 0.14, metal: 0.22, swBg: 'linear-gradient(135deg,#00e5ff,#0284c7)' },
+      { id: 'wood',     nameES: 'Madera & Latón',  nameEN: 'Wood & Brass',   ico: '🪵', price: 150, rough: 0.44, metal: 0.08, swBg: 'linear-gradient(135deg,#b45309,#451a03)' },
+      { id: 'obsidian', nameES: 'Obsidiana & Oro', nameEN: 'Obsidian Gold',  ico: '🪨', price: 300, rough: 0.26, metal: 0.58, swBg: 'linear-gradient(135deg,#334155,#020617)' },
+      { id: 'ceramic',  nameES: 'Porcelana Cromo', nameEN: 'Gloss Ceramic',  ico: '🧊', price: 450, rough: 0.09, metal: 0.16, swBg: 'linear-gradient(135deg,#f8fafc,#94a3b8)' }
+    ];
+
     const DEFAULT_STATE = {
       level: 1,
       difficulty: 'medium',
       levels: { easy: 1, medium: 1, hard: 1 },
       coins: 120,
       totalStars: 0,
+      winStreak: 0,
       undoCount: 3,
+      hintCount: 3,
       magnetCount: 2,
       shuffleCount: 2,
+      skin: 'crystal',
+      unlockedSkins: ['crystal'],
+      assistGlow: true,
+      questsDate: '',
+      quests: { blocks: 0, levels: 0, combos: 0, claimed: [false, false, false] },
       dailyStreak: 0,
       lastDailyDate: '',
       sound: true,
       haptics: true,
       colorMode: 'vivid',
-      lang: (navigator.language || 'es').toLowerCase().startsWith('en') ? 'en' : 'es',
+      lang: detectInitialLang(),
       adsRemoved: false
     };
+
+    function ensureDailyQuests() {
+      const today = getTodayKey();
+      if (!State.quests || State.questsDate !== today) {
+        State.questsDate = today;
+        State.quests = { blocks: 0, levels: 0, combos: 0, claimed: [false, false, false] };
+        saveState();
+      }
+      if (!Array.isArray(State.quests.claimed) || State.quests.claimed.length !== 3) {
+        State.quests.claimed = [false, false, false];
+      }
+    }
+
+    function getQuestDefs() {
+      ensureDailyQuests();
+      return [
+        { idx: 0, titleKey: 'qBlocks', cur: State.quests.blocks || 0, target: 24, reward: 40 },
+        { idx: 1, titleKey: 'qLevels', cur: State.quests.levels || 0, target: 2,  reward: 60 },
+        { idx: 2, titleKey: 'qCombos', cur: State.quests.combos || 0, target: 3,  reward: 50 }
+      ];
+    }
+
+    function hasClaimableQuests() {
+      return getQuestDefs().some(q => q.cur >= q.target && !State.quests.claimed[q.idx]);
+    }
+
+    function trackQuestProgress(field, delta) {
+      ensureDailyQuests();
+      State.quests[field] = (State.quests[field] || 0) + (delta || 1);
+      saveState();
+      const qDot = document.getElementById('home-quests-dot');
+      if (qDot) qDot.style.display = hasClaimableQuests() ? 'block' : 'none';
+    }
+
+    function getActiveSkinObj() {
+      return MATERIAL_SKINS.find(s => s.id === State.skin) || MATERIAL_SKINS[0];
+    }
 
     function loadState() {
       try {
@@ -2629,6 +3241,9 @@
           };
         }
         if (!DIFFICULTY_PROFILES[merged.difficulty]) merged.difficulty = 'medium';
+        if (!Array.isArray(merged.unlockedSkins) || !merged.unlockedSkins.includes('crystal')) merged.unlockedSkins = ['crystal'];
+        if (!MATERIAL_SKINS.some(s => s.id === merged.skin)) merged.skin = 'crystal';
+        if (!SUPPORTED_LANGS.includes(merged.lang)) merged.lang = 'es';
         return merged;
       } catch (e) {
         return { ...DEFAULT_STATE, levels: { ...DEFAULT_STATE.levels } };
@@ -2661,8 +3276,15 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(State)); } catch (e) {}
     }
 
+    const SUPPORTED_LANGS = ['es', 'en', 'fr', 'pt', 'it', 'de'];
+    function detectInitialLang() {
+      const n = (navigator.language || 'es').toLowerCase().slice(0, 2);
+      return SUPPORTED_LANGS.includes(n) ? n : 'en';
+    }
     function t(key) {
-      return (I18N[State.lang] && I18N[State.lang][key]) || I18N.es[key] || key;
+      if (I18N[State.lang] && I18N[State.lang][key] !== undefined) return I18N[State.lang][key];
+      if (State.lang !== 'es' && I18N.en[key] !== undefined) return I18N.en[key];
+      return I18N.es[key] !== undefined ? I18N.es[key] : key;
     }
 
     function getTodayKey() {
@@ -2745,6 +3367,8 @@
       document.getElementById('btn-lang').textContent = State.lang.toUpperCase();
       document.getElementById('tog-sound').classList.toggle('on', !!State.sound);
       document.getElementById('tog-haptics').classList.toggle('on', !!State.haptics);
+      const ta = document.getElementById('tog-assist');
+      if (ta) ta.classList.toggle('on', !!State.assistGlow);
       renderPalettePreview();
       renderHelpRules();
       updateTopHud();
@@ -2776,7 +3400,13 @@
     const ROT_CYCLE_XZ = [0, 4, 1, 5]; // +X -> +Z -> -X -> -Z
     const ROT_CYCLE_YZ = [2, 4, 3, 5]; // +Y -> +Z -> -Y -> -Z
 
-    let scene, camera, renderer, coreGroup, goldenCore, coreRing, coreHalo, ambientStars;
+    let scene, camera, renderer, coreGroup, goldenCore, coreRing, coreRing2, coreHalo, ambientStars;
+    let homeOrbitGroup, hintBeaconMesh;
+    let hintTargetBlock = null;
+    let hintTargetStartMs = 0;
+    let lastInteractionMs = Date.now();
+    let targetCamZ = 9.8;
+    let smoothRotTarget = null;
     let blockGeo, iceGeo, iceEdgesGeo, bombRingGeo;
     let colorMaterialSets = [];  // Array[colorId] -> Array[6] of MeshStandardMaterial (oriented so local +Z is arrow!)
     let rotatorMaterialSets = [];
@@ -2871,34 +3501,103 @@
       cv.height = 256;
       const g = cv.getContext('2d');
 
-      const grad = g.createLinearGradient(0, 0, 256, 256);
-      grad.addColorStop(0, colorObj.hex);
-      grad.addColorStop(1, colorObj.dark);
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 256, 256);
+      const skinId = (State && State.skin) || 'crystal';
 
-      // Crisp specular beveled rim
-      g.strokeStyle = isHighContrast ? 'rgba(0,0,0,0.72)' : 'rgba(255,255,255,0.52)';
-      g.lineWidth = isHighContrast ? 16 : 12;
-      g.strokeRect(10, 10, 236, 236);
+      if (skinId === 'obsidian' && !isHighContrast) {
+        // Volcanic obsidian metallic stone base with vivid color bezel & glowing inlay
+        const bg = g.createLinearGradient(0, 0, 256, 256);
+        bg.addColorStop(0, '#273449');
+        bg.addColorStop(0.5, '#111827');
+        bg.addColorStop(1, '#050814');
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 256, 256);
 
-      // Recessed tile panel
-      const pad = 30;
-      g.fillStyle = 'rgba(0, 0, 0, 0.14)';
-      g.beginPath();
-      if (g.roundRect) g.roundRect(pad, pad, 256 - pad * 2, 256 - pad * 2, 26);
-      else g.rect(pad, pad, 256 - pad * 2, 256 - pad * 2);
-      g.fill();
+        // Subtle brushed-stone diagonal micro-grain
+        g.strokeStyle = 'rgba(255,255,255,0.045)';
+        g.lineWidth = 2;
+        for (let k = -256; k < 512; k += 14) {
+          g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 256, 256); g.stroke();
+        }
 
-      // Top glossy curved sheen
-      const sheen = g.createLinearGradient(0, 22, 0, 118);
-      sheen.addColorStop(0, 'rgba(255,255,255,0.34)');
-      sheen.addColorStop(1, 'rgba(255,255,255,0.0)');
-      g.fillStyle = sheen;
-      g.beginPath();
-      if (g.roundRect) g.roundRect(38, 34, 180, 70, 20);
-      else g.rect(38, 34, 180, 70);
-      g.fill();
+        // Bold vivid neon-colored outer frame so color recognition stays 100% instant!
+        g.strokeStyle = colorObj.hex;
+        g.lineWidth = 34;
+        g.strokeRect(17, 17, 222, 222);
+
+        g.strokeStyle = 'rgba(255,255,255,0.45)';
+        g.lineWidth = 4;
+        g.strokeRect(34, 34, 188, 188);
+      } else if (skinId === 'wood' && !isHighContrast) {
+        // Warm realistic woodgrain tinted distinctly by block color
+        const grad = g.createLinearGradient(0, 0, 256, 256);
+        grad.addColorStop(0, colorObj.hex);
+        grad.addColorStop(1, colorObj.dark);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 256, 256);
+
+        // Organic woodgrain fibers
+        g.save();
+        for (let y = 0; y < 256; y += 7) {
+          g.strokeStyle = (y % 14 === 0) ? 'rgba(30, 12, 0, 0.22)' : 'rgba(255, 240, 200, 0.14)';
+          g.lineWidth = 2.5;
+          g.beginPath();
+          g.moveTo(0, y);
+          g.bezierCurveTo(85, y + Math.sin(y * 0.08) * 9, 170, y - Math.cos(y * 0.06) * 9, 256, y);
+          g.stroke();
+        }
+        g.restore();
+
+        // Brushed-brass chamfer border
+        g.strokeStyle = '#fde68a';
+        g.lineWidth = 10;
+        g.strokeRect(11, 11, 234, 234);
+        g.strokeStyle = 'rgba(69, 26, 3, 0.55)';
+        g.lineWidth = 6;
+        g.strokeRect(20, 20, 216, 216);
+      } else if (skinId === 'ceramic' && !isHighContrast) {
+        // Satin glazed porcelain tile with deep jewel center & pearlescent rim
+        const rad = g.createRadialGradient(92, 80, 18, 128, 128, 180);
+        rad.addColorStop(0, '#ffffff');
+        rad.addColorStop(0.28, colorObj.hex);
+        rad.addColorStop(1, colorObj.dark);
+        g.fillStyle = rad;
+        g.fillRect(0, 0, 256, 256);
+
+        g.strokeStyle = 'rgba(255,255,255,0.85)';
+        g.lineWidth = 14;
+        g.strokeRect(10, 10, 236, 236);
+      } else {
+        // Default: Studio Neon Crystal with realistic inner chamfer & specular lens highlight
+        const grad = g.createLinearGradient(0, 0, 256, 256);
+        grad.addColorStop(0, colorObj.hex);
+        grad.addColorStop(1, colorObj.dark);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 256, 256);
+
+        // Crisp specular beveled rim + bottom shadow edge for 3D depth
+        g.strokeStyle = isHighContrast ? 'rgba(0,0,0,0.78)' : 'rgba(255,255,255,0.58)';
+        g.lineWidth = isHighContrast ? 16 : 12;
+        g.strokeRect(10, 10, 236, 236);
+
+        // Recessed chamfered tile panel
+        const pad = 28;
+        g.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        g.beginPath();
+        if (g.roundRect) g.roundRect(pad, pad, 256 - pad * 2, 256 - pad * 2, 28);
+        else g.rect(pad, pad, 256 - pad * 2, 256 - pad * 2);
+        g.fill();
+
+        // Top glossy curved studio softbox reflection
+        const sheen = g.createLinearGradient(0, 20, 0, 122);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.42)');
+        sheen.addColorStop(0.55, 'rgba(255,255,255,0.10)');
+        sheen.addColorStop(1, 'rgba(255,255,255,0.0)');
+        g.fillStyle = sheen;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(36, 32, 184, 78, 22);
+        else g.rect(36, 32, 184, 78);
+        g.fill();
+      }
 
       // Draw directional arrow on the 4 side faces
       if (faceType === 'L' || faceType === 'R' || faceType === 'D' || faceType === 'U') {
@@ -2922,7 +3621,7 @@
         g.lineJoin = 'round';
         g.strokeStyle = 'rgba(5, 10, 24, 0.78)';
         g.stroke();
-        g.fillStyle = '#ffffff';
+        g.fillStyle = (skinId === 'wood' || skinId === 'obsidian') && !isHighContrast ? '#fef08a' : '#ffffff';
         g.fill();
         g.restore();
 
@@ -3039,13 +3738,15 @@
 
     function buildMaterialArrayForColor(colorObj, showSymbol, isHC, tagKind, bombNum) {
       // Exact Three.js BoxGeometry 6-material order: [+X, -X, +Y, -Y, +Z, -Z]
+      const skin = getActiveSkinObj();
       const faceTypes = ['L', 'R', 'D', 'U', 'FRONT', 'BACK'];
       return faceTypes.map(ft => new THREE.MeshStandardMaterial({
         map: createDirectionalFaceTexture(colorObj, ft, showSymbol, isHC, tagKind, bombNum),
-        roughness: 0.20,
-        metalness: 0.11,
+        roughness: skin.rough,
+        metalness: skin.metal,
+        envMapIntensity: 1.15,
         emissive: new THREE.Color(colorObj.num),
-        emissiveIntensity: isHC ? 0.05 : 0.10
+        emissiveIntensity: isHC ? 0.04 : (skin.id === 'obsidian' ? 0.14 : 0.08)
       }));
     }
 
@@ -3191,6 +3892,11 @@
       gridMap.forEach(b => {
         if (b.mesh) b.mesh.material = getMaterialForBlock(b);
       });
+      if (homeOrbitGroup && homeOrbitGroup.children) {
+        homeOrbitGroup.children.forEach((m, idx) => {
+          m.material = colorMaterialSets[idx % colorMaterialSets.length];
+        });
+      }
     }
 
     function applyBlockOrientation(block) {
@@ -3222,13 +3928,43 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.06;
 
-      scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x0b1630, 0.82));
-      const dir1 = new THREE.DirectionalLight(0xffffff, 1.10);
-      dir1.position.set(6, 10, 9);
+      // Procedural 3D Studio Softbox Reflection Environment Map (lightweight, 0 external assets!)
+      try {
+        const envCv = document.createElement('canvas');
+        envCv.width = 512;
+        envCv.height = 256;
+        const eg = envCv.getContext('2d');
+        const bgGrad = eg.createLinearGradient(0, 0, 0, 256);
+        bgGrad.addColorStop(0, '#1e3a8a');
+        bgGrad.addColorStop(0.45, '#0f172a');
+        bgGrad.addColorStop(1, '#020617');
+        eg.fillStyle = bgGrad;
+        eg.fillRect(0, 0, 512, 256);
+        // Overhead softboxes & studio rim lights
+        eg.fillStyle = '#ffffff';
+        eg.fillRect(60, 18, 150, 34);
+        eg.fillStyle = '#bae6fd';
+        eg.fillRect(290, 26, 165, 28);
+        eg.fillStyle = '#fde68a';
+        eg.fillRect(20, 108, 90, 18);
+        eg.fillStyle = '#38bdf8';
+        eg.fillRect(390, 122, 105, 20);
+        const envTex = new THREE.CanvasTexture(envCv);
+        envTex.mapping = THREE.EquirectangularReflectionMapping;
+        if (THREE.sRGBEncoding !== undefined) envTex.encoding = THREE.sRGBEncoding;
+        scene.environment = envTex;
+      } catch (e) {}
+
+      scene.add(new THREE.HemisphereLight(0xf8fafc, 0x0b1630, 0.85));
+      const dir1 = new THREE.DirectionalLight(0xffffff, 1.15);
+      dir1.position.set(6, 11, 10);
       scene.add(dir1);
-      const dir2 = new THREE.DirectionalLight(0x38bdf8, 0.45);
-      dir2.position.set(-8, -5, -4);
+      const dir2 = new THREE.DirectionalLight(0x38bdf8, 0.55);
+      dir2.position.set(-8, -4, -5);
       scene.add(dir2);
+      const rimLight = new THREE.DirectionalLight(0xfde047, 0.38);
+      rimLight.position.set(0, -9, 6);
+      scene.add(rimLight);
 
       blockGeo = buildSmoothCubeGeometry(0.92, 0.13, 3);
       iceGeo = buildSmoothCubeGeometry(1.01, 0.08, 2);
@@ -3286,10 +4022,40 @@
       coreRing = new THREE.Mesh(ringGeo, ringMat);
       coreGroup.add(coreRing);
 
+      const ring2Geo = new THREE.TorusGeometry(0.86, 0.026, 10, 42);
+      const ring2Mat = new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xf59e0b, emissiveIntensity: 0.65, metalness: 0.85, roughness: 0.18, transparent: true, opacity: 0.72 });
+      coreRing2 = new THREE.Mesh(ring2Geo, ring2Mat);
+      coreRing2.rotation.x = Math.PI * 0.4;
+      coreGroup.add(coreRing2);
+
       const haloGeo = new THREE.SphereGeometry(0.66, 16, 16);
       const haloMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.16 });
       coreHalo = new THREE.Mesh(haloGeo, haloMat);
       coreGroup.add(coreHalo);
+
+      // 3D Pulsing Golden Beacon for Smart Hint target
+      const beaconGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.12, 1.12, 1.12));
+      const beaconMat = new THREE.LineBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.98 });
+      hintBeaconMesh = new THREE.LineSegments(beaconGeo, beaconMat);
+      hintBeaconMesh.visible = false;
+      coreGroup.add(hintBeaconMesh);
+
+      // Interactive 3D Floating Orbital Mini-Blocks for the Home Screen Showcase
+      homeOrbitGroup = new THREE.Group();
+      const miniGeo = buildSmoothCubeGeometry(0.38, 0.06, 2);
+      const orbitOffsets = [
+        [1.55, 0.45, 0.3], [-1.55, -0.35, 0.4],
+        [0.45, 1.35, -0.6], [-0.55, -1.25, -0.5],
+        [1.15, -0.85, -0.9], [-1.15, 0.95, -0.8]
+      ];
+      orbitOffsets.forEach((off, idx) => {
+        const m = new THREE.Mesh(miniGeo, colorMaterialSets[idx % colorMaterialSets.length]);
+        m.position.set(off[0], off[1], off[2]);
+        m.userData = { base: off.slice(), phase: idx * 1.05 };
+        homeOrbitGroup.add(m);
+      });
+      homeOrbitGroup.position.set(0, 1.55, 0);
+      coreGroup.add(homeOrbitGroup);
 
       const starGeo = new THREE.BufferGeometry();
       const starPos = new Float32Array(80 * 3);
@@ -3338,7 +4104,9 @@
       if (!camera) return;
       const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
       const baseZ = gridRadius >= 2 ? 12.2 : 9.0;
-      camera.position.z = aspect < 0.54 ? baseZ * 1.15 : (aspect < 0.62 ? baseZ * 1.06 : baseZ);
+      const desired = aspect < 0.54 ? baseZ * 1.15 : (aspect < 0.62 ? baseZ * 1.06 : baseZ);
+      targetCamZ = desired;
+      camera.position.z = desired;
     }
 
     // =========================================================================
@@ -3573,6 +4341,13 @@
         coreRing.material.color.setHex(0x00e5ff);
         coreRing.material.opacity = 0.82;
       }
+      if (coreRing2) {
+        coreRing2.visible = true;
+        coreRing2.position.set(0, 0, 0);
+        coreRing2.scale.setScalar(1);
+        coreRing2.material.opacity = 0.72;
+      }
+      clearHintBeacon();
       if (coreHalo) {
         coreHalo.visible = true;
         coreHalo.position.set(0, 0, 0);
@@ -3861,6 +4636,12 @@
 
       const dot = document.getElementById('home-daily-dot');
       if (dot) dot.style.display = (State.lastDailyDate === getTodayKey()) ? 'none' : 'block';
+      const qDot = document.getElementById('home-quests-dot');
+      if (qDot) qDot.style.display = hasClaimableQuests() ? 'block' : 'none';
+      const stChip = document.getElementById('home-streak-chip');
+      const stVal = document.getElementById('home-streak-val');
+      if (stVal) stVal.textContent = State.winStreak || 0;
+      if (stChip) stChip.classList.toggle('max-aura', (State.winStreak || 0) >= 3);
 
       const selDiff = State.difficulty || 'medium';
       ['easy', 'medium', 'hard'].forEach(d => {
@@ -3898,10 +4679,13 @@
 
       // Position Golden Core showcase cleanly in the upper-middle behind the logo
       if (coreGroup) coreGroup.rotation.set(0.35, -0.5, 0);
+      clearHintBeacon();
       if (goldenCore) { goldenCore.visible = true; goldenCore.position.set(0, 1.55, 0); }
       if (coreRing) { coreRing.visible = true; coreRing.position.set(0, 1.55, 0); coreRing.scale.setScalar(1.38); coreRing.material.opacity = 0.85; }
+      if (coreRing2) { coreRing2.visible = true; coreRing2.position.set(0, 1.55, 0); coreRing2.scale.setScalar(1.38); coreRing2.material.opacity = 0.72; }
       if (coreHalo) { coreHalo.visible = true; coreHalo.position.set(0, 1.55, 0); coreHalo.scale.setScalar(1.45); coreHalo.material.opacity = 0.22; }
-      if (camera) camera.position.z = 8.4;
+      if (homeOrbitGroup) homeOrbitGroup.visible = true;
+      if (camera) { camera.position.z = 8.4; targetCamZ = 8.4; }
 
       document.getElementById('app').classList.add('is-hidden');
       document.getElementById('home-screen').classList.remove('is-hidden');
@@ -3914,8 +4698,10 @@
       document.getElementById('home-screen').classList.add('is-hidden');
       document.getElementById('app').classList.remove('is-hidden');
 
+      if (homeOrbitGroup) homeOrbitGroup.visible = false;
       if (goldenCore) goldenCore.position.set(0, 0, 0);
       if (coreRing) { coreRing.position.set(0, 0, 0); coreRing.scale.setScalar(1); }
+      if (coreRing2) { coreRing2.position.set(0, 0, 0); coreRing2.scale.setScalar(1); }
       if (coreHalo) { coreHalo.position.set(0, 0, 0); coreHalo.scale.setScalar(1); }
 
       const slotKey = daily ? 'daily' : State.difficulty;
@@ -4283,6 +5069,14 @@
       renderGates();
       renderTray();
       renderFluxMeter();
+      // Win Streak Aura: consecutive wins start you with bonus ⚡ Flux pips (up to 3)!
+      const streakBonus = Math.min(3, State.winStreak || 0);
+      if (streakBonus > 0) {
+        fluxCharge = streakBonus;
+        renderFluxMeter();
+        setTimeout(() => { if (!inHomeScreen && !isRoundOver) showToast(t('streakBonusToast')); }, 650);
+      }
+      lastInteractionMs = Date.now();
       updateProgress();
       showLevelHint(lvlNum);
       saveActiveRound();
@@ -4379,6 +5173,7 @@
       const myToken = roundToken;
       velX = 0;
       velY = 0;
+      if (State.winStreak > 0) { State.winStreak = 0; saveState(); }
       SoundEngine.playCoreOverload();
       showToast(explosionReason === 'deadlock' ? t('toastExplodeLock') : t('toastExplodeTray'));
 
@@ -4404,6 +5199,7 @@
         launchExplosionParticles(centerScreen.x, centerScreen.y);
 
         if (goldenCore) goldenCore.visible = false;
+        if (coreRing2) coreRing2.visible = false;
         if (coreHalo) {
           coreHalo.visible = true;
           coreHalo.material.color.setHex(0xffffff);
@@ -4668,6 +5464,7 @@
 
       applyMagneticPull();
       undoStack = [];
+      trackQuestProgress('combos', 1);
       showToast(t('fluxUsed'));
       renderTray();
       renderGates();
@@ -4746,6 +5543,9 @@
       const myToken = roundToken;
 
       // 1) Extrae lógicamente el bloque pero mantiene su malla 3D para deslizarla primero en el sentido de su flecha
+      clearHintBeacon();
+      lastInteractionMs = Date.now();
+      trackQuestProgress('blocks', 1);
       removeBlockFromGrid(block, true);
       processNeighborsAfterExtract(block.x, block.y, block.z);
       applyMagneticPull(0.11);
@@ -5028,6 +5828,7 @@
       saveState();
       updateTopHud();
 
+      if (comboCount >= 2) trackQuestProgress('combos', 1);
       if (comboCount >= 2) {
         const cb = document.getElementById('combo-banner');
         cb.textContent = `COMBO x${comboCount}! +${bonusCoins + comboCount * 2} 💎`;
@@ -5335,6 +6136,8 @@
         lastWinReward = baseWin + starBonus;
         State.coins += lastWinReward;
         State.totalStars = (State.totalStars || 0) + stars;
+        if (!usedRescue) State.winStreak = (State.winStreak || 0) + 1;
+        trackQuestProgress('levels', 1);
 
         if (isDailyMode) {
           const today = getTodayKey();
@@ -5523,6 +6326,165 @@
       saveActiveRound();
     }
 
+    function clearHintBeacon() {
+      hintTargetBlock = null;
+      if (hintBeaconMesh) hintBeaconMesh.visible = false;
+    }
+
+    function findOptimalHintBlock() {
+      const legal = [];
+      gridMap.forEach(b => {
+        if (b.frozen <= 0 && !getFirstBlockerAlongArrow(b)) legal.push(b);
+      });
+      if (legal.length === 0) return null;
+
+      const openGateColors = gates
+        .filter(g => g.colorId !== null && (g.count + g.pending) < 3)
+        .map(g => g.colorId);
+
+      let best = legal[0];
+      let bestScore = -1e9;
+      legal.forEach(b => {
+        let score = 0;
+        if (openGateColors.includes(b.colorId)) score += 100;
+        else if (b.colorId === nextGateColor) score += 45;
+        if (b.bomb > 0) score += (20 - b.bomb) * 8; // Urgent bombs first!
+        // Reward blocks adjacent to frozen blocks
+        for (let d = 0; d < DIRS.length; d++) {
+          const nb = gridMap.get(keyOf(b.x + DIRS[d][0], b.y + DIRS[d][1], b.z + DIRS[d][2]));
+          if (nb && nb.frozen > 0) score += 28;
+        }
+        // Slight preference for outer blocks
+        score += (b.x * b.x + b.y * b.y + b.z * b.z);
+        if (score > bestScore) {
+          bestScore = score;
+          best = b;
+        }
+      });
+      return best;
+    }
+
+    function focusCameraOnBlock(block) {
+      if (!block || !coreGroup) return;
+      // Rotate coreGroup smoothly so block faces toward +Z camera
+      const v = block.mesh.position.clone().normalize();
+      if (v.lengthSq() < 0.001) return;
+      const yaw = -Math.atan2(v.x, v.z);
+      const pitch = Math.asin(Math.max(-0.88, Math.min(0.88, v.y)));
+      smoothRotTarget = { x: pitch, y: yaw, t: 0 };
+      velX = 0;
+      velY = 0;
+    }
+
+    function useHint() {
+      if (isRoundOver || flyingCount > 0 || explosionActive) return;
+      const target = findOptimalHintBlock();
+      if (!target) {
+        checkAndResolveDeadlock();
+        return;
+      }
+      if (State.hintCount <= 0) {
+        AdBridge.showRewardedAd('hint', () => {
+          State.hintCount += 2;
+          saveState();
+          updateTopHud();
+          useHint();
+        }, () => showToast(t('adUnavailable')));
+        return;
+      }
+
+      State.hintCount--;
+      saveState();
+      updateTopHud();
+
+      hintTargetBlock = target;
+      hintTargetStartMs = performance.now();
+      if (hintBeaconMesh) {
+        hintBeaconMesh.position.copy(target.mesh.position);
+        hintBeaconMesh.visible = true;
+      }
+      focusCameraOnBlock(target);
+      SoundEngine.playFuse(3);
+      showToast(t('hintShown'));
+    }
+
+    function openStudioModal() {
+      const grid = document.getElementById('skin-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      const isEN = State.lang !== 'es';
+      MATERIAL_SKINS.forEach(sk => {
+        const unlocked = Array.isArray(State.unlockedSkins) && State.unlockedSkins.includes(sk.id);
+        const equipped = State.skin === sk.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'skin-card' + (equipped ? ' equipped' : (!unlocked ? ' locked' : ''));
+        const nm = isEN ? sk.nameEN : sk.nameES;
+        const stTxt = equipped ? t('skinEquipped') : (unlocked ? t('skinEquip') : `💎 ${sk.price}`);
+        btn.innerHTML =
+          `<div class="skin-swatch" style="background:${sk.swBg}">${sk.ico}</div>` +
+          `<div class="skin-name">${nm}</div>` +
+          `<div class="skin-status">${stTxt}</div>`;
+        btn.onclick = () => {
+          if (equipped) return;
+          if (!unlocked) {
+            if (State.coins < sk.price) {
+              showToast(t('noCoins'));
+              SoundEngine.playBlocked();
+              return;
+            }
+            State.coins -= sk.price;
+            State.unlockedSkins.push(sk.id);
+          }
+          State.skin = sk.id;
+          saveState();
+          rebuildColorMaterials();
+          updateTopHud();
+          SoundEngine.playFuse(4);
+          showToast(t('skinUnlockedMsg'));
+          openStudioModal();
+        };
+        grid.appendChild(btn);
+      });
+      openModalEl('modal-studio');
+    }
+
+    function openQuestsModal() {
+      const list = document.getElementById('quest-list');
+      if (!list) return;
+      list.innerHTML = '';
+      const defs = getQuestDefs();
+      defs.forEach(q => {
+        const done = q.cur >= q.target;
+        const claimed = !!State.quests.claimed[q.idx];
+        const pct = Math.min(100, Math.round((q.cur / q.target) * 100));
+        const row = document.createElement('div');
+        row.className = 'quest-row' + (done ? ' done' : '');
+        const btnCls = claimed ? 'quest-claim claimed' : (done ? 'quest-claim ready' : 'quest-claim');
+        const btnTxt = claimed ? t('claimed') : (done ? `${t('claim')} +${q.reward}💎` : `+${q.reward}💎`);
+        row.innerHTML =
+          `<div class="quest-info">` +
+            `<div class="quest-title">${t(q.titleKey)}</div>` +
+            `<div class="quest-bar"><i style="width:${pct}%"></i></div>` +
+            `<div class="quest-prog">${Math.min(q.cur, q.target)} / ${q.target}</div>` +
+          `</div>` +
+          `<button type="button" class="${btnCls}">${btnTxt}</button>`;
+        const claimBtn = row.querySelector('button');
+        claimBtn.onclick = () => {
+          if (!done || claimed) return;
+          State.quests.claimed[q.idx] = true;
+          State.coins += q.reward;
+          saveState();
+          updateTopHud();
+          SoundEngine.playFuse(4);
+          showToast(t('questClaimedMsg'));
+          openQuestsModal();
+        };
+        list.appendChild(row);
+      });
+      openModalEl('modal-quests');
+    }
+
     function useMagnet() {
       if (isRoundOver || flyingCount > 0 || (gridMap.size === 0 && tray.length === 0)) return;
       if (State.magnetCount <= 0) {
@@ -5636,6 +6598,7 @@
         else { el.textContent = '🎬'; el.classList.add('ad-badge'); }
       };
       setBadge('badge-undo', State.undoCount);
+      setBadge('badge-hint', State.hintCount);
       setBadge('badge-magnet', State.magnetCount);
       setBadge('badge-shuffle', State.shuffleCount);
     }
@@ -5931,10 +6894,33 @@
     function bindPointerEvents(canvas) {
       const axisY = new THREE.Vector3(0, 1, 0);
       const axisX = new THREE.Vector3(1, 0, 0);
+      const activePts = new Map();
+      let pinchStartDist = 0;
+      let pinchStartZ = 9.8;
+      let didPinch = false;
+
+      function getPinchDist() {
+        const arr = Array.from(activePts.values());
+        if (arr.length < 2) return 0;
+        return Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+      }
 
       canvas.addEventListener('pointerdown', e => {
-        if (celebActive || inHomeScreen || explosionActive) return;
+        if (celebActive || explosionActive) return;
+        activePts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        smoothRotTarget = null;
+        lastInteractionMs = Date.now();
+
+        if (activePts.size === 2 && !inHomeScreen) {
+          isDragging = false;
+          didPinch = true;
+          pinchStartDist = getPinchDist() || 1;
+          pinchStartZ = camera ? camera.position.z : targetCamZ;
+          return;
+        }
+
         isDragging = true;
+        didPinch = false;
         downX = lastX = e.clientX;
         downY = lastY = e.clientY;
         downTime = performance.now();
@@ -5947,6 +6933,17 @@
       });
 
       canvas.addEventListener('pointermove', e => {
+        if (activePts.has(e.pointerId)) {
+          activePts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (activePts.size === 2 && !inHomeScreen && !celebActive && !explosionActive) {
+          const curDist = getPinchDist();
+          if (curDist > 10 && pinchStartDist > 10) {
+            const ratio = pinchStartDist / curDist;
+            targetCamZ = Math.max(5.8, Math.min(16.2, pinchStartZ * ratio));
+          }
+          return;
+        }
         if (!isDragging || celebActive) return;
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
@@ -5954,7 +6951,7 @@
         lastY = e.clientY;
         totalMove += Math.hypot(dx, dy);
 
-        if (totalMove >= 8) {
+        if (totalMove >= 9) {
           const rotY = dx * 0.0082;
           const rotX = dy * 0.0082;
           coreGroup.rotateOnWorldAxis(axisY, rotY);
@@ -5969,10 +6966,17 @@
       });
 
       const handleUp = e => {
+        activePts.delete(e.pointerId);
+        if (activePts.size < 2 && didPinch) {
+          if (activePts.size === 0) didPinch = false;
+          isDragging = false;
+          return;
+        }
         if (!isDragging) return;
         isDragging = false;
+        if (inHomeScreen) return;
         const dt = performance.now() - downTime;
-        if (totalMove < 10 && dt < 320 && !celebActive) {
+        if (totalMove < 11 && dt < 330 && !celebActive && !explosionActive) {
           const rect = canvas.getBoundingClientRect();
           pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
           pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -5985,7 +6989,44 @@
       };
 
       canvas.addEventListener('pointerup', handleUp);
-      canvas.addEventListener('pointercancel', () => { isDragging = false; });
+      canvas.addEventListener('pointercancel', e => {
+        activePts.delete(e.pointerId);
+        isDragging = false;
+        if (activePts.size === 0) didPinch = false;
+      });
+
+      // Desktop/tablet wheel zoom support
+      canvas.addEventListener('wheel', e => {
+        if (inHomeScreen || celebActive || explosionActive) return;
+        targetCamZ = Math.max(5.8, Math.min(16.2, targetCamZ + e.deltaY * 0.008));
+      }, { passive: true });
+
+      // Allow spinning the 3D Golden Core directly by dragging empty background on Home Screen!
+      const homeEl = document.getElementById('home-screen');
+      if (homeEl) {
+        let hDrag = false, hLx = 0, hLy = 0;
+        homeEl.addEventListener('pointerdown', e => {
+          if (e.target.closest('button, .diff-card, .pill, .modal-card')) return;
+          hDrag = true;
+          hLx = e.clientX;
+          hLy = e.clientY;
+        });
+        homeEl.addEventListener('pointermove', e => {
+          if (!hDrag || !inHomeScreen) return;
+          const dx = e.clientX - hLx;
+          const dy = e.clientY - hLy;
+          hLx = e.clientX;
+          hLy = e.clientY;
+          if (coreGroup) {
+            coreGroup.rotateOnWorldAxis(axisY, dx * 0.008);
+            coreGroup.rotateOnWorldAxis(axisX, dy * 0.006);
+            velY = dx * 0.008;
+            velX = dy * 0.006;
+          }
+        });
+        homeEl.addEventListener('pointerup', () => { hDrag = false; });
+        homeEl.addEventListener('pointercancel', () => { hDrag = false; });
+      }
     }
 
     // =========================================================================
@@ -6170,6 +7211,58 @@
           coreRing.rotation.x = nowSec * 1.2;
           coreRing.rotation.z = nowSec * 0.7;
         }
+      }
+
+      // Smooth pinch-to-zoom & camera reset interpolation
+      if (camera && Math.abs(camera.position.z - targetCamZ) > 0.01) {
+        camera.position.z += (targetCamZ - camera.position.z) * 0.16;
+      }
+
+      // Smooth Hint Camera Turn toward recommended optimal block
+      if (smoothRotTarget && coreGroup && !isDragging) {
+        smoothRotTarget.t += 0.075;
+        coreGroup.rotation.x += (smoothRotTarget.x - coreGroup.rotation.x) * 0.16;
+        coreGroup.rotation.y += (smoothRotTarget.y - coreGroup.rotation.y) * 0.16;
+        if (smoothRotTarget.t >= 1) smoothRotTarget = null;
+      }
+
+      // Dual gyroscopic golden ring & Home 3D floating orbital cubes
+      if (coreRing2 && coreRing2.visible && !explosionActive) {
+        coreRing2.rotation.y = -nowSec * 1.1;
+        coreRing2.rotation.x = Math.PI * 0.38 + Math.sin(nowSec * 0.9) * 0.25;
+      }
+      if (homeOrbitGroup && homeOrbitGroup.visible) {
+        homeOrbitGroup.rotation.y = nowSec * 0.42;
+        homeOrbitGroup.children.forEach(m => {
+          const ph = m.userData.phase || 0;
+          m.rotation.x = nowSec * 0.7 + ph;
+          m.rotation.y = nowSec * 0.9 + ph;
+          m.position.y = m.userData.base[1] + Math.sin(nowSec * 1.8 + ph) * 0.14;
+        });
+      }
+
+      // Pulsing 3D Smart Hint Beacon
+      if (hintBeaconMesh && hintBeaconMesh.visible) {
+        if (!hintTargetBlock || !gridMap.has(keyOf(hintTargetBlock.x, hintTargetBlock.y, hintTargetBlock.z))) {
+          clearHintBeacon();
+        } else {
+          hintBeaconMesh.position.copy(hintTargetBlock.mesh.position);
+          const pulse = 1.04 + Math.sin(nowSec * 9.5) * 0.09;
+          hintBeaconMesh.scale.setScalar(pulse);
+        }
+      }
+
+      // Subtle Assist Glow on playable matching blocks after 4.5s of idle thinking
+      if (State.assistGlow && !inHomeScreen && !isRoundOver && !explosionActive && gridMap.size > 0 && (Date.now() - lastInteractionMs > 4500)) {
+        const assistPulse = 0.045 * (0.5 + 0.5 * Math.sin(nowSec * 5.2));
+        const openCols = gates.filter(g => g.colorId !== null && (g.count + g.pending) < 3).map(g => g.colorId);
+        gridMap.forEach(b => {
+          if (b.frozen <= 0 && openCols.includes(b.colorId) && !getFirstBlockerAlongArrow(b)) {
+            b.mesh.scale.setScalar(1 + assistPulse);
+          } else if (!flashBlocker.some(f => f.mesh === b.mesh)) {
+            b.mesh.scale.setScalar(1);
+          }
+        });
       }
 
       if (ambientStars) ambientStars.rotation.y = nowSec * (celebActive ? 0.16 : 0.03);
@@ -6379,8 +7472,16 @@
 
     function bindUiEvents() {
       bindTap('btn-undo', useUndo);
+      bindTap('btn-hint', useHint);
       bindTap('btn-magnet', useMagnet);
       bindTap('btn-shuffle', useShuffle);
+      bindTap('btn-cam-reset', () => {
+        if (inHomeScreen || explosionActive) return;
+        smoothRotTarget = { x: 0.45, y: -0.62, t: 0 };
+        adjustCameraDistance();
+        SoundEngine.haptic(12);
+        showToast(t('camCentered'));
+      });
 
       // Home Screen controls
       ['easy', 'medium', 'hard'].forEach(d => {
@@ -6393,9 +7494,11 @@
       });
       bindTap('btn-home-play', () => enterGame(false, false));
       bindTap('btn-home-daily', openDailyModal);
+      bindTap('btn-home-quests', openQuestsModal);
+      bindTap('btn-home-studio', openStudioModal);
       bindTap('btn-home-vault', openVaultModal);
-      bindTap('btn-home-help', openHelpModal);
       bindTap('btn-home-settings', openSettingsModal);
+      bindTap('btn-settings-help', () => { closeAllModals(); openHelpModal(); });
 
       // In-game Home & Pause/Restart controls
       bindTap('btn-home', () => showHomeScreen());
@@ -6442,9 +7545,11 @@
       bindTap('btn-close-daily', closeAllModals);
       bindTap('btn-close-vault', closeAllModals);
       bindTap('btn-close-help', closeAllModals);
+      bindTap('btn-close-studio', closeAllModals);
+      bindTap('btn-close-quests', closeAllModals);
 
       // Cerrar modal al tocar fuera solo si el toque empezó realmente sobre el fondo (anti ghost-click)
-      ['modal-settings', 'modal-daily', 'modal-vault', 'modal-help', 'modal-exit'].forEach(mid => {
+      ['modal-settings', 'modal-daily', 'modal-vault', 'modal-help', 'modal-exit', 'modal-studio', 'modal-quests'].forEach(mid => {
         const bd = document.getElementById(mid);
         if (!bd) return;
         let downOnBackdrop = false;
@@ -6488,7 +7593,13 @@
         if (State.haptics) SoundEngine.haptic(18);
       };
       document.getElementById('btn-lang').onclick = () => {
-        State.lang = State.lang === 'es' ? 'en' : 'es';
+        const curIdx = SUPPORTED_LANGS.indexOf(State.lang);
+        State.lang = SUPPORTED_LANGS[(curIdx + 1) % SUPPORTED_LANGS.length];
+        saveState();
+        applyI18n();
+      };
+      document.getElementById('tog-assist').onclick = () => {
+        State.assistGlow = !State.assistGlow;
         saveState();
         applyI18n();
       };
