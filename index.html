@@ -1999,7 +1999,7 @@
         <button type="button" class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
         <button type="button" class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
       </div>
-      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v3.0 Studio · Ediciones Kantero (K4NT3R0)</p>
+      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v3.0.1 Studio · Ediciones Kantero (K4NT3R0)</p>
     </div>
   </div>
 
@@ -2069,6 +2069,18 @@
   </div>
 
   <script>
+  window.addEventListener('error', function (ev) {
+    var sp = document.getElementById('boot-splash');
+    if (sp && sp.parentNode && !sp.classList.contains('hide')) {
+      sp.innerHTML =
+        '<div style="padding:24px;text-align:center;max-width:320px;">' +
+        '<div style="font-size:20px;font-weight:900;color:#fbbf24;margin-bottom:10px;">FLUXCORE 3D</div>' +
+        '<div style="font-size:12.5px;color:#fca5a5;margin-bottom:16px;line-height:1.45;">Error de arranque: ' +
+        String(ev && ev.message ? ev.message : 'desconocido') + '</div>' +
+        '<button onclick="location.reload()" style="padding:11px 22px;border-radius:12px;border:none;background:#00e5ff;color:#020617;font-weight:800;font-size:14px;">Reintentar</button>' +
+        '</div>';
+    }
+  });
   (function () {
     'use strict';
 
@@ -3163,6 +3175,12 @@
       { id: 'ceramic',  nameES: 'Porcelana Cromo', nameEN: 'Gloss Ceramic',  ico: '🧊', price: 450, rough: 0.09, metal: 0.16, swBg: 'linear-gradient(135deg,#f8fafc,#94a3b8)' }
     ];
 
+    const SUPPORTED_LANGS = ['es', 'en', 'fr', 'pt', 'it', 'de'];
+    function detectInitialLang() {
+      const n = (navigator.language || 'es').toLowerCase().slice(0, 2);
+      return SUPPORTED_LANGS.includes(n) ? n : 'en';
+    }
+
     const DEFAULT_STATE = {
       level: 1,
       difficulty: 'medium',
@@ -3276,11 +3294,6 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(State)); } catch (e) {}
     }
 
-    const SUPPORTED_LANGS = ['es', 'en', 'fr', 'pt', 'it', 'de'];
-    function detectInitialLang() {
-      const n = (navigator.language || 'es').toLowerCase().slice(0, 2);
-      return SUPPORTED_LANGS.includes(n) ? n : 'en';
-    }
     function t(key) {
       if (I18N[State.lang] && I18N[State.lang][key] !== undefined) return I18N[State.lang][key];
       if (State.lang !== 'es' && I18N.en[key] !== undefined) return I18N.en[key];
