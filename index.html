@@ -1705,6 +1705,75 @@
     @media (max-height: 690px) {
       .home-brand { padding-top: 66px; }
     }
+
+    /* ===== HYBRID ANTI-SPAM HUD: CORE SHIELDS + 3-MISS CRYO OVERLOAD ===== */
+    .stability-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(20, 39, 82, 0.92) 0%, rgba(8, 17, 38, 0.96) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-top-color: rgba(224, 242, 254, 0.48);
+      box-shadow: 0 3px 0 #040917, inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 900;
+      color: #e0f2fe;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.16s ease;
+    }
+    .stability-pill.warn {
+      border-color: rgba(251, 146, 60, 0.85);
+      box-shadow: 0 3px 0 #7c2d12, 0 0 12px rgba(251, 146, 60, 0.45);
+    }
+    .stability-pill.critical {
+      border-color: rgba(255, 46, 99, 0.95);
+      box-shadow: 0 3px 0 #881337, 0 0 16px rgba(255, 46, 99, 0.72);
+      animation: stabilityPulse 0.65s ease-in-out infinite;
+    }
+    @keyframes stabilityPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .shield-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      font-size: 11px;
+      line-height: 1;
+    }
+    .shield-icons .sh-lost {
+      opacity: 0.22;
+      filter: grayscale(1);
+    }
+    .miss-pips {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 2px;
+      padding-left: 5px;
+      border-left: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .miss-pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .miss-pip.lit {
+      background: #fb923c;
+      border-color: #fef08a;
+      box-shadow: 0 0 7px #fb923c;
+      transform: scale(1.18);
+    }
+    .miss-pip.danger {
+      background: #ff2e63;
+      border-color: #ffffff;
+      box-shadow: 0 0 9px #ff2e63;
+      transform: scale(1.25);
+    }
   </style>
 </head>
 <body>
@@ -1856,6 +1925,12 @@
             <div class="flux-pip"></div><div class="flux-pip"></div><div class="flux-pip"></div>
           </div>
         </button>
+        <div class="stability-pill" id="stability-pill" aria-label="Estabilidad del núcleo">
+          <div class="shield-icons" id="shield-icons">🛡️🛡️</div>
+          <div class="miss-pips" id="miss-pips">
+            <div class="miss-pip"></div><div class="miss-pip"></div><div class="miss-pip"></div>
+          </div>
+        </div>
         <div class="remaining-pill"><span>🧊</span><span id="lbl-remaining">18</span></div>
         <button type="button" class="mini-cam-btn" id="btn-cam-reset" aria-label="Centrar cámara">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
@@ -1999,7 +2074,7 @@
         <button type="button" class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
         <button type="button" class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
       </div>
-      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v3.0.1 Studio · Ediciones Kantero (K4NT3R0)</p>
+      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v3.1 Táctico · Ediciones Kantero (K4NT3R0)</p>
     </div>
   </div>
 
@@ -2365,6 +2440,12 @@
         hintShown: '💡 ¡Bloque óptimo marcado en oro!',
         camCentered: '🎯 Cámara centrada',
         streakBonusToast: '🔥 ¡Aura de Racha! Empiezas con carga ⚡ Flux extra',
+        missWarn1: '⚠️ Bloque bloqueado (1/3) — ¡lee la flecha!',
+        missWarn2: '🚨 ¡CUIDADO (2/3)! Otro fallo congelará y dañará el núcleo',
+        cryoStrike: '❄️ ¡CHOQUE CRIOGÉNICO! Bloque congelado · Escudos:',
+        explodeOverloadTitle: '¡SOBRECARGA DEL NÚCLEO!',
+        explodeOverloadSub: 'Demasiados fallos en bloques obstruidos rompieron los escudos y detonaron el núcleo. Reconstruye o reintenta.',
+        toastExplodeOverload: '💥 ¡Escudos rotos por sobrecarga! El núcleo ha explotado',
         adPrivacy: '🛡️ Privacidad de anuncios',
         close: 'Continuar',
         dailyTitle: 'NÚCLEO DIARIO',
@@ -2406,7 +2487,8 @@
           '<b>3. Previsión (SIG.):</b> Fíjate en el color siguiente entre las compuertas para decidir qué bloque merece la pena aparcar en bandeja.',
           '<b>4. Pulso Flux (⚡):</b> Encadena 6 aciertos directos a compuerta sin usar bandeja para cargar un rayo gratis que destruye cualquier bloque difícil y su trío.',
           '<b>5. Núcleo Magnético (🧲):</b> Cuando extraes un bloque debajo de otros, las piezas que quedan flotando son atraídas automáticamente hacia el núcleo dorado (en Difícil la compresión radial es total).',
-          '<b>6. Dificultades y retos:</b> Fácil (6 huecos), Medio (5 huecos, Hielo ❄️, Bombas 💣, Gemelos 🔗 y Rotadores ↻) y Difícil (4 huecos y x2 💎).'
+          '<b>6. Anti-azar (Choque Criogénico ❄️ + Escudos 🛡️):</b> Tocar 3 veces seguidas bloques bloqueados congela el cubo, borra tu carga Flux y rompe 1 escudo del núcleo (Fácil: 3, Medio: 2, Difícil: 1). Si pierdes todos los escudos, ¡el núcleo explota! Acertar un bloque libre reinicia los fallos.',
+          '<b>7. Dificultades y retos:</b> Fácil (6 huecos), Medio (5 huecos, Hielo ❄️, Bombas 💣, Gemelos 🔗 y Rotadores ↻) y Difícil (4 huecos y x2 💎).'
         ]
       },
       en: {
@@ -2505,6 +2587,12 @@
         hintShown: '💡 Optimal block spotlighted in gold!',
         camCentered: '🎯 Camera centered',
         streakBonusToast: '🔥 Win Streak Aura! Bonus starting ⚡ Flux charge',
+        missWarn1: '⚠️ Blocked cube (1/3) — read the arrow!',
+        missWarn2: '🚨 WARNING (2/3)! Next miss freezes & damages core!',
+        cryoStrike: '❄️ CRYO SHOCK! Cube frozen · Shields:',
+        explodeOverloadTitle: 'CORE OVERLOAD!',
+        explodeOverloadSub: 'Too many misses on blocked cubes shattered your core shields and detonated the core. Rebuild or retry.',
+        toastExplodeOverload: '💥 Shields shattered! Core exploded from overload',
         adPrivacy: '🛡️ Ad Privacy',
         close: 'Continue',
         dailyTitle: 'DAILY CORE',
@@ -2546,7 +2634,8 @@
           '<b>3. Foresight (NEXT):</b> Watch the next queued color between the gates to park matching blocks smartly.',
           '<b>4. Flux Pulse (⚡):</b> Chain 6 direct gate hits without using the tray to earn a free zap that vaporizes any tricky block and its trio.',
           '<b>5. Magnetic Core (🧲):</b> When a block underneath is removed, floating pieces are magnetically pulled inward toward the golden core (Hard mode uses full radial compression).',
-          '<b>6. Difficulty Modes:</b> Easy (6 slots), Medium (5 slots, Ice ❄️, Bombs 💣, Twins 🔗 & Rotators ↻), and Hard (4 slots & x2 💎).'
+          '<b>6. Anti-Spam (Cryo Shock ❄️ + Shields 🛡️):</b> 3 misses in a row on blocked cubes auto-freeze the cube, reset Flux charge, and shatter 1 core shield (Easy: 3, Medium: 2, Hard: 1). Lose all shields and the core explodes! Any valid tap resets misses.',
+          '<b>7. Difficulty Modes:</b> Easy (6 slots), Medium (5 slots, Ice ❄️, Bombs 💣, Twins 🔗 & Rotators ↻), and Hard (4 slots & x2 💎).'
         ]
       },
       fr: {
@@ -2564,7 +2653,7 @@
         studioTitle: '🎨 STUDIO MATÉRIAUX 3D', questsTitle: '🎯 QUÊTES DU JOUR',
         qBlocks: 'Extraire 24 blocs', qLevels: 'Terminer 2 niveaux', qCombos: 'Faire 3 combos ou Flux',
         claim: 'Prendre', claimed: '✓ Reçu', lastSlotAlarm: '🚨 ALERTE ! PLUS QU’1 PLACE',
-        explodeTrayTitle: 'NOYAU EXPLOSÉ !', explodeDeadlockTitle: 'PARTIE BLOQUÉE !'
+        explodeTrayTitle: 'NOYAU EXPLOSÉ !', explodeDeadlockTitle: 'PARTIE BLOQUÉE !', explodeOverloadTitle: 'SURCHARGE DU NOYAU !', cryoStrike: '❄️ CHOC CRYO ! Bloc gelé · Boucliers :'
       },
       pt: {
         level: 'NÍVEL', daily: 'DIÁRIO', nextShort: 'PRÓX.',
@@ -2581,7 +2670,7 @@
         studioTitle: '🎨 ESTÚDIO DE MATERIAIS 3D', questsTitle: '🎯 MISSÕES DIÁRIAS',
         qBlocks: 'Extrair 24 blocos', qLevels: 'Completar 2 níveis', qCombos: 'Fazer 3 combos ou Flux',
         claim: 'Resgatar', claimed: '✓ Resgatado', lastSlotAlarm: '🚨 ALERTA! SÓ RESTA 1 ESPAÇO',
-        explodeTrayTitle: 'NÚCLEO EXPLODIU!', explodeDeadlockTitle: 'JOGO BLOQUEADO!'
+        explodeTrayTitle: 'NÚCLEO EXPLODIU!', explodeDeadlockTitle: 'JOGO BLOQUEADO!', explodeOverloadTitle: 'SOBRECARGA DO NÚCLEO!', cryoStrike: '❄️ CHOQUE CRIO! Bloco congelado · Escudos:'
       },
       it: {
         level: 'LIVELLO', daily: 'GIORNALIERO', nextShort: 'PROSS.',
@@ -2598,7 +2687,7 @@
         studioTitle: '🎨 STUDIO MATERIALI 3D', questsTitle: '🎯 MISSIONI GIORNALIERE',
         qBlocks: 'Estrai 24 blocchi', qLevels: 'Completa 2 livelli', qCombos: 'Fai 3 combo o Flux',
         claim: 'Riscuoti', claimed: '✓ Preso', lastSlotAlarm: '🚨 ALLARME! SOLO 1 POSTO LIBERO',
-        explodeTrayTitle: 'NUCLEO ESPLOSO!', explodeDeadlockTitle: 'PARTITA BLOCCATA!'
+        explodeTrayTitle: 'NUCLEO ESPLOSO!', explodeDeadlockTitle: 'PARTITA BLOCCATA!', explodeOverloadTitle: 'SOVRACCARICO NUCLEO!', cryoStrike: '❄️ SHOCK CRIO! Blocco congelato · Scudi:'
       },
       de: {
         level: 'LEVEL', daily: 'TÄGLICH', nextShort: 'NÄCH.',
@@ -2615,7 +2704,7 @@
         studioTitle: '🎨 3D-MATERIALSTUDIO', questsTitle: '🎯 TAGESQUESTS',
         qBlocks: '24 Blöcke entfernen', qLevels: '2 Level lösen', qCombos: '3 Kombos oder Flux',
         claim: 'Holen', claimed: '✓ Erhalten', lastSlotAlarm: '🚨 ALARM! NUR NOCH 1 FELD',
-        explodeTrayTitle: 'KERN EXPLODIERT!', explodeDeadlockTitle: 'SPIEL BLOCKIERT!'
+        explodeTrayTitle: 'KERN EXPLODIERT!', explodeDeadlockTitle: 'SPIEL BLOCKIERT!', explodeOverloadTitle: 'KERN-ÜBERLASTUNG!', cryoStrike: '❄️ KRYO-SCHOCK! Block vereist · Schilde:'
       }
     };
 
@@ -3018,6 +3107,42 @@
         });
       }
 
+      function playCryoFreeze() {
+        haptic([35, 30, 65]);
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+
+        // 1. Crystalline downward freeze sweep
+        [2900, 2150, 1480].forEach((f, idx) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          const t0 = now + idx * 0.032;
+          osc.frequency.setValueAtTime(f, t0);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.52, t0 + 0.16);
+          gain.gain.setValueAtTime(0.16, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.19);
+        });
+
+        // 2. Shield-break low metallic thud
+        const thud = c.createOscillator();
+        const tGain = c.createGain();
+        thud.type = 'sawtooth';
+        thud.frequency.setValueAtTime(175, now + 0.04);
+        thud.frequency.exponentialRampToValueAtTime(48, now + 0.28);
+        tGain.gain.setValueAtTime(0.24, now + 0.04);
+        tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+        thud.connect(tGain);
+        tGain.connect(c.destination);
+        thud.start(now + 0.04);
+        thud.stop(now + 0.31);
+      }
+
       function playIceCrack(shattered) {
         haptic(shattered ? [18, 18, 26] : 14);
         const c = ensure();
@@ -3116,7 +3241,7 @@
 
       return {
         playExtract, playBlocked, playBombBoom, playFluxZap, playLastSlotAlarm, playCoreOverload, playCoreExplosion, playMagnetSnap, playRotateTick,
-        playFuse, playIceCrack, playCoreCharge, playShootingStarFanfare,
+        playFuse, playCryoFreeze, playIceCrack, playCoreCharge, playShootingStarFanfare,
         haptic, suspend, resume
       };
     })();
@@ -3130,6 +3255,7 @@
       easy: {
         id: 'easy',
         traySlots: 6,
+        shields: 3,
         magnetMode: 'floating',
         rewardMult: 1.0,
         frozenMinLvl: 6,
@@ -3143,6 +3269,7 @@
       medium: {
         id: 'medium',
         traySlots: 5,
+        shields: 2,
         magnetMode: 'floating',
         rewardMult: 1.3,
         frozenMinLvl: 4,
@@ -3156,6 +3283,7 @@
       hard: {
         id: 'hard',
         traySlots: 4,
+        shields: 1,
         magnetMode: 'radial',
         rewardMult: 2.0,
         frozenMinLvl: 2,
@@ -3493,6 +3621,10 @@
     let shockwaves = [];         // 2D expanding blast rings on celebration canvas
     let roundToken = 1;
     let lastSlotAlarmActive = false;
+    let maxCoreShields = 2;
+    let coreShields = 2;
+    let missStreak = 0;
+    let coreFlashRedT = 0;
     let pulseScale = 0;
 
     function keyOf(x, y, z) { return `${x},${y},${z}`; }
@@ -4451,6 +4583,9 @@
         maxTrayUsed,
         usedRescue: !!usedRescue,
         fluxCharge,
+        coreShields,
+        maxCoreShields,
+        missStreak,
         movesCount,
         elapsedMs: getActiveElapsedMs(),
         comboCount,
@@ -4484,6 +4619,9 @@
       maxTrayUsed = snap.maxTrayUsed || savedTray.length;
       usedRescue = !!snap.usedRescue;
       fluxCharge = Math.max(0, Math.min(6, snap.fluxCharge || 0));
+      maxCoreShields = snap.maxCoreShields || getDiffProfile().shields || 2;
+      coreShields = (typeof snap.coreShields === 'number') ? Math.max(1, Math.min(maxCoreShields, snap.coreShields)) : maxCoreShields;
+      missStreak = Math.max(0, Math.min(2, snap.missStreak || 0));
       fluxArmed = false;
       deadlockResolving = false;
       movesCount = snap.movesCount || 0;
@@ -4616,6 +4754,7 @@
         renderGates();
         renderTray();
         renderFluxMeter();
+        renderStabilityHud();
         updateProgress();
         checkTrayLoss();
         if (!isRoundOver) checkAndResolveDeadlock();
@@ -4908,6 +5047,10 @@
 
       const prof = getDiffProfile();
       baseTraySlots = prof.traySlots;
+      maxCoreShields = prof.shields || 2;
+      coreShields = maxCoreShields;
+      missStreak = 0;
+      coreFlashRedT = 0;
       const lvlNum = isDailyMode ? (10 + (parseInt(getTodayKey().slice(-2), 10) % 10)) : getCurrentLevelNum();
       const diffSeedOff = prof.id === 'easy' ? 11111 : (prof.id === 'hard' ? 99991 : 202620);
       const seed = isDailyMode
@@ -5082,6 +5225,7 @@
       renderGates();
       renderTray();
       renderFluxMeter();
+      renderStabilityHud();
       // Win Streak Aura: consecutive wins start you with bonus ⚡ Flux pips (up to 3)!
       const streakBonus = Math.min(3, State.winStreak || 0);
       if (streakBonus > 0) {
@@ -5188,7 +5332,7 @@
       velY = 0;
       if (State.winStreak > 0) { State.winStreak = 0; saveState(); }
       SoundEngine.playCoreOverload();
-      showToast(explosionReason === 'deadlock' ? t('toastExplodeLock') : t('toastExplodeTray'));
+      showToast(explosionReason === 'deadlock' ? t('toastExplodeLock') : (explosionReason === 'overload' ? t('toastExplodeOverload') : t('toastExplodeTray')));
 
       // Start 2D shockwave/ember canvas loop
       if (!celebLoopId) renderCelebrationCanvas();
@@ -5253,10 +5397,11 @@
         setTimeout(() => {
           if (!explosionActive || myToken !== roundToken) return;
           const isLock = explosionReason === 'deadlock';
-          document.getElementById('rescue-title').textContent = isLock ? t('explodeDeadlockTitle') : t('explodeTrayTitle');
-          document.getElementById('rescue-sub').textContent = isLock ? t('explodeDeadlockSub') : t('explodeTraySub');
-          document.getElementById('btn-rescue-ad').textContent = isLock ? t('explodeDeadlockAd') : t('rescueAd');
-          document.getElementById('btn-rescue-coins').textContent = isLock ? t('explodeDeadlockCoins') : t('rescueCoins');
+          const isOverload = explosionReason === 'overload';
+          document.getElementById('rescue-title').textContent = isOverload ? t('explodeOverloadTitle') : (isLock ? t('explodeDeadlockTitle') : t('explodeTrayTitle'));
+          document.getElementById('rescue-sub').textContent = isOverload ? t('explodeOverloadSub') : (isLock ? t('explodeDeadlockSub') : t('explodeTraySub'));
+          document.getElementById('btn-rescue-ad').textContent = (isLock || isOverload) ? t('explodeDeadlockAd') : t('rescueAd');
+          document.getElementById('btn-rescue-coins').textContent = (isLock || isOverload) ? t('explodeDeadlockCoins') : t('rescueCoins');
           document.getElementById('btn-rescue-retry').textContent = t('retry');
           openModalEl('modal-rescue');
         }, 1120);
@@ -5489,6 +5634,115 @@
       }
     }
 
+    function renderStabilityHud() {
+      const pill = document.getElementById('stability-pill');
+      const shEl = document.getElementById('shield-icons');
+      const mpEl = document.getElementById('miss-pips');
+      if (!pill || !shEl || !mpEl) return;
+
+      let shHtml = '';
+      for (let i = 0; i < maxCoreShields; i++) {
+        shHtml += i < coreShields ? '<span>🛡️</span>' : '<span class="sh-lost">🛡️</span>';
+      }
+      shEl.innerHTML = shHtml;
+
+      const pips = mpEl.children;
+      for (let i = 0; i < pips.length; i++) {
+        const lit = i < missStreak;
+        pips[i].classList.toggle('lit', lit && missStreak < 2);
+        pips[i].classList.toggle('danger', lit && missStreak >= 2);
+      }
+
+      pill.classList.toggle('warn', missStreak === 1 || (coreShields === 1 && maxCoreShields > 1 && missStreak === 0));
+      pill.classList.toggle('critical', missStreak >= 2);
+    }
+
+    function freezeBlockByPenalty(preferredBlock) {
+      let target = preferredBlock;
+      if (!target || target.frozen > 0 || !gridMap.has(keyOf(target.x, target.y, target.z))) {
+        let best = null;
+        let bestDist = Infinity;
+        gridMap.forEach(b => {
+          if (b.frozen > 0) return;
+          const d = preferredBlock
+            ? Math.hypot(b.x - preferredBlock.x, b.y - preferredBlock.y, b.z - preferredBlock.z)
+            : (b.x * b.x + b.y * b.y + b.z * b.z);
+          if (d < bestDist) { bestDist = d; best = b; }
+        });
+        target = best;
+      }
+
+      if (!target) return null;
+
+      let adjCount = 0;
+      for (let d = 0; d < DIRS.length; d++) {
+        if (gridMap.has(keyOf(target.x + DIRS[d][0], target.y + DIRS[d][1], target.z + DIRS[d][2]))) adjCount++;
+      }
+      target.frozen = adjCount >= 2 ? 2 : 1;
+
+      if (!target.iceGroup) {
+        target.iceGroup = createIceVisualGroup(target.mesh.position);
+        if (target.frozen === 1) {
+          target.iceGroup.userData.shell.material = iceMatCracked;
+          target.iceGroup.userData.edges.material = iceEdgeMatCracked;
+        }
+        coreGroup.add(target.iceGroup);
+      }
+
+      const p = projectToScreen(target.mesh);
+      spawnIceShards(p.x, p.y, 12);
+      spawnSparks(p.x, p.y, '#7dd3fc', 12);
+      return target;
+    }
+
+    function registerInvalidTap(block, wasAlreadyFrozen) {
+      if (isRoundOver || explosionActive) return;
+
+      missStreak++;
+      coreFlashRedT = 1.0;
+      pulseScale = Math.max(pulseScale, 0.30);
+
+      if (fluxCharge > 0 && fluxCharge < 6) {
+        fluxCharge = 0;
+        renderFluxMeter();
+      }
+
+      if (missStreak < 3) {
+        renderStabilityHud();
+        if (missStreak === 2) {
+          SoundEngine.haptic([24, 30, 32]);
+          showToast(t('missWarn2'));
+        } else {
+          showToast(wasAlreadyFrozen ? t('frozenMsg') : t('missWarn1'));
+        }
+        saveActiveRound();
+        return;
+      }
+
+      // 3rd CONSECUTIVE MISS -> CRYO SHOCK! Auto-freeze block + shatter 1 Core Shield!
+      missStreak = 0;
+      coreShields = Math.max(0, coreShields - 1);
+      freezeBlockByPenalty(block);
+      SoundEngine.playCryoFreeze();
+      renderStabilityHud();
+
+      const cw = document.getElementById('canvas-wrap');
+      if (cw) {
+        cw.classList.remove('shaking');
+        void cw.offsetWidth;
+        cw.classList.add('shaking');
+      }
+
+      if (coreShields <= 0) {
+        triggerCoreExplosion('overload');
+        return;
+      }
+
+      showToast(`${t('cryoStrike')} ${coreShields}/${maxCoreShields}`);
+      saveActiveRound();
+      checkAndResolveDeadlock();
+    }
+
     function onBlockTapped(block, isTwinCascade) {
       if (isRoundOver) return;
       if (!gridMap.has(keyOf(block.x, block.y, block.z))) return;
@@ -5499,19 +5753,21 @@
         return;
       }
 
-      // 1. Frozen check
+      // 1. Frozen check (counts toward hybrid anti-spam miss streak!)
       if (block.frozen > 0) {
         triggerBumpAnim(block, null);
         SoundEngine.playBlocked();
-        if (countLegalMoves() === 0) {
-          checkAndResolveDeadlock();
-        } else {
-          showToast(t('frozenMsg'));
+        if (!isTwinCascade) {
+          if (countLegalMoves() === 0) {
+            checkAndResolveDeadlock();
+          } else {
+            registerInvalidTap(block, true);
+          }
         }
         return;
       }
 
-      // 2. Directional Arrow obstruction check
+      // 2. Directional Arrow obstruction check (counts toward hybrid anti-spam miss streak!)
       const blocker = getFirstBlockerAlongArrow(block);
       if (blocker) {
         triggerBumpAnim(block, blocker);
@@ -5520,10 +5776,16 @@
           if (countLegalMoves() === 0) {
             checkAndResolveDeadlock();
           } else {
-            showToast(t('blockedArrow'));
+            registerInvalidTap(block, false);
           }
         }
         return;
+      }
+
+      // Valid move resets anti-spam miss streak immediately!
+      if (!isTwinCascade && missStreak > 0) {
+        missStreak = 0;
+        renderStabilityHud();
       }
 
       // 3. Determine destination: Active Flow Gate vs Deadly Stasis Tray
@@ -6260,13 +6522,17 @@
 
     function executeSafeRescue(unlockExtraSlot) {
       const wasDeadlock = explosionReason === 'deadlock';
+      const wasOverload = explosionReason === 'overload';
       closeAllModals();
       restoreBlocksAfterExplosion();
       isRoundOver = false;
       usedRescue = true;
+      coreShields = Math.max(1, maxCoreShields);
+      missStreak = 0;
+      renderStabilityHud();
       resumeRoundTimer();
 
-      if (wasDeadlock) {
+      if (wasDeadlock || wasOverload) {
         // Shatter blocking ice & reorient remaining arrows acyclically (strictly non-core!)
         gridMap.forEach(b => { if (b.frozen > 0) shatterFrozenBlockNow(b); });
         const blocks = Array.from(gridMap.values());
@@ -6334,6 +6600,7 @@
       renderGates();
       renderTray();
       renderFluxMeter();
+      renderStabilityHud();
       updateProgress();
       updateTopHud();
       saveActiveRound();
@@ -7219,6 +7486,12 @@
           goldenCore.rotation.x = nowSec * 0.85;
           goldenCore.scale.setScalar(1 + Math.sin(nowSec * 3.4) * 0.08 + pulseScale);
           pulseScale *= 0.86;
+          if (coreFlashRedT > 0.01) {
+            coreFlashRedT = Math.max(0, coreFlashRedT - 0.065);
+            goldenCore.material.color.setHex(coreFlashRedT > 0.2 ? 0xff3b30 : 0xffe600);
+            goldenCore.material.emissive.setHex(coreFlashRedT > 0.2 ? 0xff1e00 : 0xff9d00);
+            goldenCore.material.emissiveIntensity = 1.05 + coreFlashRedT * 1.4;
+          }
         }
         if (coreRing) {
           coreRing.rotation.x = nowSec * 1.2;
