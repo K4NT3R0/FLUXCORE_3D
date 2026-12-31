@@ -59,7 +59,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding-top: max(10px, var(--safe-top));
-      padding-bottom: calc(max(8px, var(--safe-bot)) + var(--ad-banner-h));
+      padding-bottom: calc(max(12px, var(--safe-bot)) + var(--ad-banner-h));
       overflow: hidden;
     }
 
@@ -701,7 +701,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 18px 18px calc(18px + var(--safe-bot) + var(--ad-banner-h));
     }
     .modal-backdrop.open { display: flex; }
 
@@ -956,7 +956,7 @@
     /* TOAST */
     #toast {
       position: fixed;
-      bottom: calc(166px + var(--ad-banner-h));
+      bottom: calc(176px + var(--safe-bot) + var(--ad-banner-h));
       left: 50%;
       transform: translateX(-50%) translateY(16px);
       z-index: 70;
@@ -2074,7 +2074,7 @@
         <button type="button" class="btn-ghost" id="btn-ad-privacy" data-i18n="adPrivacy">🛡️ Privacidad de anuncios</button>
         <button type="button" class="btn-primary" id="btn-close-settings" data-i18n="close">Continuar</button>
       </div>
-      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v3.1 Táctico · Ediciones Kantero (K4NT3R0)</p>
+      <p style="font-size:11px;color:#64748b;margin-top:10px;">FluxCore 3D v3.2 Blindaje · Ediciones Kantero (K4NT3R0)</p>
     </div>
   </div>
 
@@ -2143,6 +2143,7 @@
     </div>
   </div>
 
+  <script src="admob-config.js"></script>
   <script>
   window.addEventListener('error', function (ev) {
     var sp = document.getElementById('boot-splash');
@@ -2160,81 +2161,144 @@
     'use strict';
 
     // =========================================================================
-    // 1. GOOGLE ADMOB BRIDGE (PRODUCCION REAL - pub-6672720525194990)
+    // 1. GOOGLE ADMOB BRIDGE BLINDADO (TEST vs PROD + UMP + BANNER UNICO + COOLDOWN 4 MIN)
     // =========================================================================
-    const ADMOB_CONFIG = {
-      PUBLISHER_ID: 'pub-6672720525194990',
-      APP_ID: 'ca-app-pub-6672720525194990~7508966994',
-      BANNER_ID: 'ca-app-pub-6672720525194990/8219413436',
-      INTERSTITIAL_ID: 'ca-app-pub-6672720525194990/3378150292',
-      REWARDED_ID: 'ca-app-pub-6672720525194990/2213563232',
-      IS_TESTING: false
+    const ADMOB_TEST_DEVICES = [];
+    const TEST_ADMOB_DEFAULTS = {
+      bannerId: 'ca-app-pub-3940256099942544/6300978111',
+      interstitialId: 'ca-app-pub-3940256099942544/1033173712',
+      rewardedId: 'ca-app-pub-3940256099942544/5224354917',
+      isTesting: true,
+      testingDevices: []
     };
 
+    const BANNER_EXTRA_GAP_PX = 16;
     const INTERSTITIAL_MIN_LEVEL = 5;
-    const INTERSTITIAL_COOLDOWN_MS = 120000;
+    const INTERSTITIAL_COOLDOWN_MS = 240000;      // 4 minutos minimo entre intersticiales
+    const INTERSTITIAL_STARTUP_GRACE_MS = 90000;  // 90 s de cortesia tras abrir la app
+    const APP_START_TS = Date.now();
 
     const AdBridge = (() => {
       let initialized = false;
-      let bannerShown = false;
-      let bannerFailCount = 0;
+      let bannerCargado = false;
+      let bannerEnCurso = false;
       let interstitialReady = false;
+      let intersticialEnCurso = false;
       let rewardedReady = false;
-      let showingAd = false;
+      let rewardedEnCurso = false;
       let lastInterstitialTs = 0;
       let rewardGranted = false;
 
       const getPlugin = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
 
-      function setBannerPadding(px) {
-        document.documentElement.style.setProperty('--ad-banner-h', (px > 0 ? px : 0) + 'px');
+      function getCfg() {
+        const ext = window.FLUXCORE_ADMOB_CONFIG || {};
+        const mergedDevices = Array.from(new Set([
+          ...ADMOB_TEST_DEVICES,
+          ...(Array.isArray(ext.testingDevices) ? ext.testingDevices : [])
+        ].filter(Boolean)));
+        return {
+          bannerId: ext.bannerId || TEST_ADMOB_DEFAULTS.bannerId,
+          interstitialId: ext.interstitialId || TEST_ADMOB_DEFAULTS.interstitialId,
+          rewardedId: ext.rewardedId || TEST_ADMOB_DEFAULTS.rewardedId,
+          isTesting: ext.isTesting !== undefined ? !!ext.isTesting : true,
+          testingDevices: mergedDevices
+        };
+      }
+
+      function setBannerPadding(rawH) {
+        const h = Number(rawH) || 0;
+        if (h <= 0) {
+          document.documentElement.style.setProperty('--ad-banner-h', '0px');
+          document.body.classList.remove('has-admob');
+          window.dispatchEvent(new Event('resize'));
+          return;
+        }
+        const dpr = window.devicePixelRatio || 1;
+        const cssH = (h > 120 && dpr > 1) ? Math.ceil(h / dpr) : Math.ceil(h);
+        const finalH = Math.min(136, Math.max(82, cssH + BANNER_EXTRA_GAP_PX));
+        document.documentElement.style.setProperty('--ad-banner-h', finalH + 'px');
+        document.body.classList.add('has-admob');
         window.dispatchEvent(new Event('resize'));
       }
 
       async function preloadInterstitial() {
         const AdMob = getPlugin();
-        if (!AdMob || !initialized) return;
+        if (!AdMob || !initialized || interstitialReady || intersticialEnCurso) return;
+        const cfg = getCfg();
         try {
-          await AdMob.prepareInterstitial({ adId: ADMOB_CONFIG.INTERSTITIAL_ID, isTesting: ADMOB_CONFIG.IS_TESTING });
+          await AdMob.prepareInterstitial({ adId: cfg.interstitialId, isTesting: cfg.isTesting });
           interstitialReady = true;
         } catch (e) { interstitialReady = false; }
       }
 
       async function preloadRewarded() {
         const AdMob = getPlugin();
-        if (!AdMob || !initialized) return;
+        if (!AdMob || !initialized || rewardedReady || rewardedEnCurso) return;
+        const cfg = getCfg();
         try {
-          await AdMob.prepareRewardVideoAd({ adId: ADMOB_CONFIG.REWARDED_ID, isTesting: ADMOB_CONFIG.IS_TESTING });
+          await AdMob.prepareRewardVideoAd({ adId: cfg.rewardedId, isTesting: cfg.isTesting });
           rewardedReady = true;
         } catch (e) { rewardedReady = false; }
       }
 
       async function showBottomBanner() {
         const AdMob = getPlugin();
-        if (!AdMob || !initialized || bannerShown) return;
+        if (!AdMob || !initialized || bannerCargado || bannerEnCurso) return;
         if (window.FluxState && window.FluxState.adsRemoved) return;
+        bannerEnCurso = true;
+        const cfg = getCfg();
         try {
           const safeMargin = !window._nativeInsetsPadded ? 12 : 0;
+          setBannerPadding(64 + safeMargin);
           await AdMob.showBanner({
-            adId: ADMOB_CONFIG.BANNER_ID,
-            adSize: bannerFailCount >= 2 ? 'BANNER' : 'ADAPTIVE_BANNER',
+            adId: cfg.bannerId,
+            adSize: 'ADAPTIVE_BANNER',
             position: 'BOTTOM_CENTER',
             margin: safeMargin,
-            isTesting: ADMOB_CONFIG.IS_TESTING
+            isTesting: cfg.isTesting
           });
-          bannerShown = true;
-          setBannerPadding(58 + safeMargin);
+          bannerCargado = true;
         } catch (e) {
-          bannerShown = false;
-          bannerFailCount++;
+          bannerCargado = false;
           setBannerPadding(0);
-          if (bannerFailCount <= 3) setTimeout(showBottomBanner, 4000);
+        } finally {
+          bannerEnCurso = false;
         }
       }
 
       async function boot() {
         const AdMob = getPlugin();
-        if (!AdMob) return;
+        if (!AdMob || initialized) return;
+        const cfg = getCfg();
+
+        // 1. Listeners antes de cargar anuncios (sin recargas en bucle)
+        try {
+          if (typeof AdMob.addListener === 'function') {
+            AdMob.addListener('bannerAdLoaded', () => {
+              bannerCargado = true;
+              bannerEnCurso = false;
+              if (!document.body.classList.contains('has-admob')) setBannerPadding(64);
+            });
+            AdMob.addListener('bannerAdSizeChanged', info => {
+              if (info && info.height > 0) setBannerPadding(info.height);
+            });
+            AdMob.addListener('bannerAdFailedToLoad', () => {
+              bannerEnCurso = false;
+            });
+            AdMob.addListener('interstitialAdDismissed', () => {
+              interstitialReady = false;
+              intersticialEnCurso = false;
+            });
+            AdMob.addListener('onRewardedVideoAdReward', () => { rewardGranted = true; });
+            AdMob.addListener('onRewardedVideoAdDismissed', () => {
+              rewardedReady = false;
+              rewardedEnCurso = false;
+            });
+          }
+        } catch (e) {}
+
+        // 2. Consentimiento UMP (RGPD) SIEMPRE antes de inicializar AdMob o cargar anuncios
         try {
           if (typeof AdMob.requestConsentInfo === 'function') {
             const consent = await AdMob.requestConsentInfo({});
@@ -2244,24 +2308,22 @@
           }
         } catch (e) {}
 
+        // 3. Inicializar AdMob con testingDevices y modo test/produccion
         try {
-          await AdMob.initialize({ initializeForTesting: ADMOB_CONFIG.IS_TESTING });
+          await AdMob.initialize({
+            initializeForTesting: cfg.isTesting,
+            testingDevices: cfg.testingDevices
+          });
           initialized = true;
-          if (typeof AdMob.addListener === 'function') {
-            AdMob.addListener('bannerAdLoaded', () => { bannerShown = true; bannerFailCount = 0; });
-            AdMob.addListener('bannerAdSizeChanged', info => { if (info && info.height > 0) setBannerPadding(info.height + 6); });
-            AdMob.addListener('bannerAdFailedToLoad', () => { bannerShown = false; setBannerPadding(0); });
-            AdMob.addListener('interstitialAdDismissed', () => { interstitialReady = false; preloadInterstitial(); });
-            AdMob.addListener('onRewardedVideoAdReward', () => { rewardGranted = true; });
-            AdMob.addListener('onRewardedVideoAdDismissed', () => { rewardedReady = false; preloadRewarded(); });
-          }
+          setTimeout(showBottomBanner, 1200);
           preloadInterstitial();
           preloadRewarded();
-          setTimeout(showBottomBanner, 1500);
         } catch (e) {}
       }
 
       function runWebSimReward(onReward) {
+        if (rewardedEnCurso) return;
+        rewardedEnCurso = true;
         const modal = document.getElementById('modal-sim-ad');
         const timerEl = document.getElementById('sim-ad-timer');
         modal.classList.add('open');
@@ -2272,6 +2334,7 @@
           if (sec <= 0) {
             clearInterval(iv);
             modal.classList.remove('open');
+            rewardedEnCurso = false;
             if (typeof onReward === 'function') onReward();
           } else {
             timerEl.textContent = sec + 's';
@@ -2280,10 +2343,10 @@
       }
 
       async function showRewardedAd(placement, onReward, onFail) {
-        if (showingAd) return;
+        if (rewardedEnCurso || intersticialEnCurso) return;
         const AdMob = getPlugin();
         if (!AdMob || !initialized) { runWebSimReward(onReward); return; }
-        showingAd = true;
+        rewardedEnCurso = true;
         rewardGranted = false;
         try {
           if (!rewardedReady) {
@@ -2300,8 +2363,8 @@
           rewardedReady = false;
           if (typeof onFail === 'function') onFail();
         } finally {
-          showingAd = false;
-          setTimeout(preloadRewarded, 800);
+          rewardedEnCurso = false;
+          setTimeout(preloadRewarded, 2000);
         }
       }
 
@@ -2309,19 +2372,21 @@
         const done = () => { if (typeof onClose === 'function') onClose(); };
         if (window.FluxState && window.FluxState.adsRemoved) return done();
         if (currentLevel < INTERSTITIAL_MIN_LEVEL) return done();
-        if (Date.now() - lastInterstitialTs < INTERSTITIAL_COOLDOWN_MS) return done();
+        const now = Date.now();
+        if ((now - APP_START_TS) < INTERSTITIAL_STARTUP_GRACE_MS) return done();
+        if ((now - lastInterstitialTs) < INTERSTITIAL_COOLDOWN_MS) return done();
         const AdMob = getPlugin();
-        if (!AdMob || !initialized || showingAd || !interstitialReady) return done();
-        showingAd = true;
+        if (!AdMob || !initialized || intersticialEnCurso || rewardedEnCurso || !interstitialReady) return done();
+        intersticialEnCurso = true;
         try {
           await AdMob.showInterstitial();
           interstitialReady = false;
           lastInterstitialTs = Date.now();
         } catch (e) { interstitialReady = false; }
         finally {
-          showingAd = false;
+          intersticialEnCurso = false;
           done();
-          setTimeout(preloadInterstitial, 800);
+          setTimeout(preloadInterstitial, 15000);
         }
       }
 

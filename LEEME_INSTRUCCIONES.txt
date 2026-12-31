@@ -1,0 +1,59 @@
+====================================================================
+  FLUXCORE 3D — PAQUETE PRODUCCION ADMOB + SPLASH KANTERO v1.5
+  Ediciones Kantero / K4NT3R0 (com.k4nt3r0.fluxcore3d)
+====================================================================
+
+1. IDENTIFICADORES REALES DE GOOGLE ADMOB INTEGRADOS (IS_TESTING: false)
+------------------------------------------------------------------------
+- Editor (app-ads.txt):  pub-6672720525194990
+- ID de Aplicacion:      ca-app-pub-6672720525194990~7508966994
+- Banner inferior:       ca-app-pub-6672720525194990/8219413436
+- Bonificacion (Video):  ca-app-pub-6672720525194990/2213563232
+- Intersticial:          ca-app-pub-6672720525194990/3378150292
+
+Todos los IDs quedan inyectados automaticamente tanto en index.html como
+en AndroidManifest.xml (no es obligatorio crear el secreto ADMOB_APP_ID,
+aunque si lo creas el workflow lo respetara).
+
+2. SUBIDA A GITHUB Y COMPILACION (APK + AAB)
+--------------------------------------------
+1. Sube todos los archivos de la raiz de este ZIP a tu repositorio
+   K4NT3R0/FluxCore3D (sobrescribiendo los archivos anteriores si ya subiste v1.0):
+   - index.html
+   - sw.js
+   - manifest.json
+   - privacidad.html
+   - app-ads.txt
+   - icon.svg, icon.png, icon-192.png, icon-512.png, icon-maskable-512.png
+   - .github/workflows/android.yml
+2. Configura tus secretos de firma en Settings -> Secrets and variables -> Actions
+   antes de subir a Google Play Console:
+   - KEYSTORE_BASE64
+   - KEYSTORE_PASSWORD (o KEY_PASSWORD)
+   - KEY_ALIAS (opcional, se autodetecta)
+   - GOOGLE_PLAY_SERVICE_ACCOUNT_JSON (opcional, para subida automatica)
+3. Entra en Actions y descarga los artefactos:
+   - FluxCore3D-APK-Instalable (para probar en tu movil)
+   - FluxCore3D-GooglePlay-AAB-FIRMADO (para Google Play Console)
+
+3. AVISO IMPORTANTE SOBRE ANUNCIOS REALES EN FASE DE PRUEBA
+-----------------------------------------------------------
+- Como IS_TESTING ya esta en false (produccion real), NO hagas clic en tus
+  propios anuncios cuando pruebes el APK en tu telefono para proteger tu cuenta
+  de AdMob.
+- Durante la prueba interna/cerrada antes de salir a Produccion en Google Play,
+  es normal que AdMob sirva pocos anuncios o tarde en mostrarlos hasta vincular
+  la ficha publicada de FluxCore 3D en tu panel de AdMob.
+
+4. ANIMATED SPLASH SCREEN EDICIONES KANTERO (v1.5)
+--------------------------------------------------
+- El archivo cantero-splash.js ya esta integrado en index.html, sw.js y
+  .github/workflows/android.yml (1,5 s exactos, trazo a lapiz con audio
+  sintetizado, retirada inmediata del lapiz al romperse la punta, restos
+  exclusivos de carboncillo y tema adaptado a FluxCore 3D).
+- Si quieres usar tu logotipo PNG original (44767.png) en lugar del
+  boceto integrado de respaldo, simplemente sube tu archivo 44767.png a
+  la raiz del repositorio K4NT3R0/FluxCore3D: el splash y el workflow lo
+  detectaran y fundiran automaticamente sobre el fondo oscuro del juego.
+- Puedes repetir la intro en cualquier momento desde Ajustes ->
+  "Ver intro Ediciones Kantero".
