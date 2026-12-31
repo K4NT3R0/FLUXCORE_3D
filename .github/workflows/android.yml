@@ -1,4 +1,4 @@
-name: FluxCore 3D Android Builder (APK + AAB R8)
+name: FluxCore 3D Android Builder (APK Test + AAB R8 -> Releases)
 
 on:
   push:
@@ -17,7 +17,10 @@ on:
       notas_version:
         description: "Notas breves de esta version para Google Play (es-ES, max 500 chars)"
         type: string
-        default: "FluxCore 3D v3.1 Tactico: sistema anti-azar hibrido (3 fallos seguidos provocan Choque Criogenico que congela el bloque y rompe 1 escudo del nucleo hasta explotarlo en 3D), entorno 3D Studio y 6 idiomas."
+        default: "FluxCore 3D v3.2: blindaje anti-trafico no valido de Google AdMob (UMP previo, banner unico con margen anti-clics y enfriamiento de 4 min en intersticiales), sistema anti-azar hibrido y entorno 3D Studio."
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -46,7 +49,7 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6 @capacitor/app@6 three@0.149.0 sharp
 
           mkdir -p www
-          for f in index.html cantero-splash.js 44767.png privacidad.html terminos.html manifest.json sw.js icon.svg icon.png icon-192.png icon-512.png icon-maskable-512.png; do
+          for f in index.html admob-config.js cantero-splash.js 44767.png privacidad.html terminos.html manifest.json sw.js icon.svg icon.png icon-192.png icon-512.png icon-maskable-512.png; do
             if [ -f "$f" ]; then cp "$f" www/; fi
           done
           # Empaquetar three.min.js en local para funcionamiento 100% offline en Android
@@ -128,15 +131,27 @@ jobs:
           EOF
           node inject-android-icons.js
 
-      - name: Configurar SDK 24-36, AdMob, R8 DEX, keep.xml, strings.xml y MainActivity
+      - name: Configurar SDK 24-36, AdMob TEST (Fase 1), R8 DEX, keep.xml, strings.xml y MainActivity
         env:
           RUN_NUMBER: ${{ github.run_number }}
-          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
         run: |
-          python3 - << 'EOF'
-          import os, re
+          python3 - << 'PYTEST'
+          import os, re, json
 
-          # 1. AndroidManifest.xml (AD_ID + AdMob APPLICATION_ID + Portrait lock + Hardware Acceleration)
+          # FASE 1 (APK de pruebas): SIEMPRE IDs oficiales de prueba de Google AdMob (ZERO publicidad real)
+          TEST_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+          test_cfg = {
+              "bannerId": "ca-app-pub-3940256099942544/6300978111",
+              "interstitialId": "ca-app-pub-3940256099942544/1033173712",
+              "rewardedId": "ca-app-pub-3940256099942544/5224354917",
+              "isTesting": True,
+              "testingDevices": []
+          }
+          os.makedirs("www", exist_ok=True)
+          with open("www/admob-config.js", "w", encoding="utf-8") as f:
+              f.write("window.FLUXCORE_ADMOB_CONFIG = " + json.dumps(test_cfg) + ";\n")
+
+          # 1. AndroidManifest.xml (AD_ID + AdMob TEST APPLICATION_ID para Fase 1 + Portrait lock + HW Accel)
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r", encoding="utf-8") as f:
               content = f.read()
@@ -145,12 +160,14 @@ jobs:
           if "com.google.android.gms.permission.AD_ID" not in content:
               content = content.replace("<application", f"    {ad_perm}\n\n    <application", 1)
 
-          app_id = os.environ.get("ADMOB_APP_ID", "").strip()
-          if not app_id or "~" not in app_id:
-              app_id = "ca-app-pub-6672720525194990~7508966994"
-
-          meta_tag = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}"/>'
-          if "com.google.android.gms.ads.APPLICATION_ID" not in content:
+          meta_tag = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{TEST_APP_ID}"/>'
+          if "com.google.android.gms.ads.APPLICATION_ID" in content:
+              content = re.sub(
+                  r'<meta-data[^>]*android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID"[^>]*/>',
+                  meta_tag,
+                  content
+              )
+          else:
               content = content.replace("</application>", f"        {meta_tag}\n    </application>")
 
           if 'android:screenOrientation' not in content:
@@ -200,15 +217,15 @@ jobs:
                   with open(prop_path, "a", encoding="utf-8") as f:
                       f.write("\nandroid.suppressUnsupportedCompileSdk=36\n")
 
-          # 5. android/app/build.gradle (versionCode/Name + R8 minifyEnabled/shrinkResources + signingConfigs por env vars)
+          # 5. android/app/build.gradle (versionCode/Name + R8 minifyEnabled/shrinkResources + signingConfigs)
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r", encoding="utf-8") as f:
               g = f.read()
 
           run_num = int(os.environ.get("RUN_NUMBER", "1"))
-          vc = 120 + run_num
+          vc = 130 + run_num
           g = re.sub(r"versionCode[ \t]+\d+", f"versionCode {vc}", g)
-          g = re.sub(r'versionName[ \t]+"[^"]+"', f'versionName "3.1.{run_num}"', g)
+          g = re.sub(r'versionName[ \t]+"[^"]+"', f'versionName "3.2.{run_num}"', g)
 
           # Activar R8 (cumplimiento obligatorio DEX 2027 > 25% ofuscacion/optimizacion/reduccion)
           g = re.sub(r"minifyEnabled[ \t]+false", "minifyEnabled true", g)
@@ -299,7 +316,9 @@ jobs:
           ])
           with open(os.path.join(raw_dir, "keep.xml"), "w", encoding="utf-8") as f:
               f.write(keep_xml)
-          EOF
+          PYTEST
+
+          npx cap copy android
 
           cat << 'EOF' > android/app/src/main/java/com/k4nt3r0/fluxcore3d/MainActivity.java
           package com.k4nt3r0.fluxcore3d;
@@ -369,13 +388,18 @@ jobs:
           }
           EOF
 
-      - name: Preparar Llave Digital (PKCS12/JKS) y Compilar APK + AAB
+      - name: Fase 1 (APK Pruebas TestAds) y Fase 2 (AAB Produccion Firmado)
         id: build_android
         env:
+          RUN_NUMBER: ${{ github.run_number }}
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
+          ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID }}
           GP_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
           GP_TRACK_INPUT: ${{ inputs.subir_a_google_play }}
         run: |
@@ -410,7 +434,8 @@ jobs:
             keytool -genkeypair -v -storetype PKCS12 -keystore "$KS_PATH" -alias "$DETECTED_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=K4NT3R0, OU=Apps, O=Ediciones Kantero, L=Cadiz, S=Andalucia, C=ES"
           fi
 
-          keytool -export -rfc -keystore "$KS_PATH" -alias "$DETECTED_ALIAS" -file upload_certificate.pem -storepass "$PASS"
+          mkdir -p dist
+          keytool -export -rfc -keystore "$KS_PATH" -alias "$DETECTED_ALIAS" -file dist/upload_certificate.pem -storepass "$PASS"
 
           TARGET_TRACK="${GP_TRACK_INPUT:-no}"
           CAN_AUTO_PLAY="false"
@@ -426,9 +451,67 @@ jobs:
           export SIGN_KEY_PASS="$PASS"
           export SIGN_STORE_TYPE="$STORE_TYPE"
 
+          APP_VER="3.2.${RUN_NUMBER}"
+
+          # ------------------------------------------------------------------
+          # FASE 1: Compilar APK de pruebas SIEMPRE con IDs TEST de Google
+          # ------------------------------------------------------------------
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp -f app/build/outputs/apk/debug/app-debug.apk "../dist/FluxCore3D-v${APP_VER}-APK-Pruebas-TestAds.apk"
+          echo "FASE 1 OK: APK de pruebas compilado con anuncios TEST (cero trafico real)."
+
+          # ------------------------------------------------------------------
+          # FASE 2: Inyectar IDs REALES de AdMob EXCLUSIVAMENTE para el AAB
+          # ------------------------------------------------------------------
+          cd ..
+          python3 - << 'PYPROD'
+          import os, re, json
+
+          app_id = os.environ.get("ADMOB_APP_ID", "").strip()
+          if not app_id or "~" not in app_id:
+              app_id = "ca-app-pub-6672720525194990~7508966994"
+
+          ban_id = os.environ.get("ADMOB_BANNER_ID", "").strip()
+          if not ban_id or "/" not in ban_id:
+              ban_id = "ca-app-pub-6672720525194990/8219413436"
+
+          int_id = os.environ.get("ADMOB_INTERSTITIAL_ID", "").strip()
+          if not int_id or "/" not in int_id:
+              int_id = "ca-app-pub-6672720525194990/3378150292"
+
+          rew_id = os.environ.get("ADMOB_REWARDED_ID", "").strip()
+          if not rew_id or "/" not in rew_id:
+              rew_id = "ca-app-pub-6672720525194990/2213563232"
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              m = f.read()
+          meta_tag = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}"/>'
+          m = re.sub(
+              r'<meta-data[^>]*android:name="com\.google\.android\.gms\.ads\.APPLICATION_ID"[^>]*/>',
+              meta_tag,
+              m
+          )
+          with open(manifest_path, "w", encoding="utf-8") as f:
+              f.write(m)
+
+          prod_cfg = {
+              "bannerId": ban_id,
+              "interstitialId": int_id,
+              "rewardedId": rew_id,
+              "isTesting": False,
+              "testingDevices": []
+          }
+          with open("www/admob-config.js", "w", encoding="utf-8") as f:
+              f.write("window.FLUXCORE_ADMOB_CONFIG = " + json.dumps(prod_cfg) + ";\n")
+
+          print("FASE 2 OK: IDs reales de AdMob (isTesting: false) inyectados exclusivamente para el AAB.")
+          PYPROD
+
+          npx cap copy android
+          cd android
           ./gradlew bundleRelease
 
           AAB_PATH="app/build/outputs/bundle/release/app-release.aab"
@@ -442,25 +525,25 @@ jobs:
               "$AAB_PATH" "$DETECTED_ALIAS"
           fi
           jarsigner -verify -certs "$AAB_PATH"
+          cp -f "$AAB_PATH" "../dist/FluxCore3D-v${APP_VER}-GooglePlay.aab"
           echo "AAB firmado y verificado correctamente."
 
-      - name: Subir APK instalable
-        uses: actions/upload-artifact@v4
+      - name: Publicar APK (Test Ads), AAB (Google Play) y PEM en GitHub Releases (sin cuota de Artifacts)
+        uses: softprops/action-gh-release@v2
         with:
-          name: FluxCore3D-APK-Instalable
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Subir AAB FIRMADO (R8) para Google Play
-        uses: actions/upload-artifact@v4
-        with:
-          name: FluxCore3D-GooglePlay-AAB-FIRMADO
-          path: android/app/build/outputs/bundle/release/app-release.aab
-
-      - name: Subir Certificado PEM
-        uses: actions/upload-artifact@v4
-        with:
-          name: Certificado-PEM-GooglePlay
-          path: upload_certificate.pem
+          tag_name: v3.2.${{ github.run_number }}
+          name: FluxCore 3D v3.2.${{ github.run_number }}
+          body: |
+            Compilacion automatica de **FluxCore 3D** (Ediciones Kantero):
+            - **APK de pruebas (`*-APK-Pruebas-TestAds.apk`):** compilado SIEMPRE con IDs oficiales de prueba de Google AdMob (`isTesting: true`, cero trafico real).
+            - **AAB de Google Play (`*-GooglePlay.aab`):** firmado con llave permanente y con IDs reales de AdMob (`isTesting: false`, UMP previo, banner unico con margen anti-clics y enfriamiento de 4 min en intersticiales).
+            - **Certificado (`upload_certificate.pem`):** clave publica de firma.
+            - Optimizado con R8 DEX, SDK 24-36 y gestion de memoria P90.
+          files: |
+            dist/*.apk
+            dist/*.aab
+            dist/upload_certificate.pem
+          fail_on_unmatched_files: false
 
       - name: Preparar notas de version para Google Play
         if: steps.build_android.outputs.can_auto_play == 'true'
@@ -468,9 +551,9 @@ jobs:
           NOTES_ES: ${{ inputs.notas_version }}
         run: |
           mkdir -p whatsnew
-          TXT="${NOTES_ES:-FluxCore 3D v3.1 Tactico: sistema anti-azar hibrido (3 fallos seguidos provocan Choque Criogenico que congela el bloque y rompe 1 escudo del nucleo hasta explotarlo en 3D), entorno 3D Studio y 6 idiomas.}"
+          TXT="${NOTES_ES:-FluxCore 3D v3.2: blindaje anti-trafico no valido de Google AdMob (UMP previo, banner unico con margen anti-clics y enfriamiento de 4 min en intersticiales), sistema anti-azar hibrido y entorno 3D Studio.}"
           printf "%s\n" "$TXT" > whatsnew/whatsnew-es-ES
-          printf "Official release of FluxCore 3D: tactile 3D puzzle, colorblind modes, realistic ice, R8 optimization and improved background memory.\n" > whatsnew/whatsnew-en-US
+          printf "FluxCore 3D v3.2: hardened AdMob invalid-traffic protection (UMP consent first, single-load banner with safe spacing, 4-minute interstitial cooldown), hybrid anti-spam shield system, and 3D Studio visuals.\n" > whatsnew/whatsnew-en-US
 
       - name: Subir AAB automaticamente a Google Play Console
         if: steps.build_android.outputs.can_auto_play == 'true'
